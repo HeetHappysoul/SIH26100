@@ -1,0 +1,16 @@
+{
+  "bid_number": "GEM/2026/B/6123456",
+  "item": "Gate Valves, Cast Steel, 6\", Class 300",
+  "quantity": 50,
+  "required_docs": ["gst_certificate", "pan_card", "turnover_certificate"],
+  "min_avg_turnover_inr": 12000000,
+  "turnover_years": 3,
+  "mse_exempt": true,
+  "startup_exempt": true,
+  "check_debarment": true,
+  "sources": {
+    "min_avg_turnover_inr": {"page": 1, "quote": "Minimum Average Annual Turnover of the bidder (For 3 Years): 1.2 Crore"},
+    "mse_exempt": {"page": 1, "quote": "MSE Exemption for Years Of Experience and Turnover: Yes"},
+    "startup_exempt": {"page": 1, "quote": "Startup Exemption for Years Of Experience and Turnover: Yes"}
+  }
+}
