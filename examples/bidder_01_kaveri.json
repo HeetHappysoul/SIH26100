@@ -1,0 +1,57 @@
+{
+  "bidder_id": "bidder_01",
+  "bidder_name": "Kaveri Flowtech Private Limited",
+  "documents": [
+    {
+      "doc_type": "gst_certificate",
+      "source_file": "gst_certificate.pdf",
+      "page_count": 3,
+      "gstin": {"value": "33AAKCK4821M1ZB", "page": 1, "quote": "Registration Number: 33AAKCK4821M1ZB"},
+      "legal_name": {"value": "KAVERI FLOWTECH PRIVATE LIMITED", "page": 1, "quote": "1. Legal Name KAVERI FLOWTECH PRIVATE LIMITED"},
+      "trade_name": {"value": "KAVERI FLOWTECH", "page": 1, "quote": "2. Trade Name, if any KAVERI FLOWTECH"},
+      "constitution": {"value": "Private Limited Company", "page": 1, "quote": "4. Constitution of Business Private Limited Company"},
+      "address": {"value": "Plot 14, SIDCO Industrial Estate, Ambattur, Chennai, Tamil Nadu, 600098", "page": 1, "quote": "5. Address of Principal Place of Business Plot 14, SIDCO Industrial Estate, Ambattur, Chennai, Tamil Nadu, 600098"},
+      "date_of_liability": {"value": "01/07/2017", "page": 1, "quote": "6. Date of Liability 01/07/2017"},
+      "valid_to": {"value": "Not Applicable", "page": 1, "quote": "7. Period of Validity From 01/07/2017 To Not Applicable"},
+      "registration_type": {"value": "Regular", "page": 1, "quote": "8. Type of Registration Regular"}
+    },
+    {
+      "doc_type": "pan_card",
+      "source_file": "pan_card.pdf",
+      "page_count": 1,
+      "pan": {"value": "AAKCK4821M", "page": 1, "quote": "Permanent Account Number AAKCK4821M"},
+      "name": {"value": "KAVERI FLOWTECH PRIVATE LIMITED", "page": 1, "quote": "Name KAVERI FLOWTECH PRIVATE LIMITED"},
+      "date_of_incorporation": {"value": "12/03/2014", "page": 1, "quote": "Date of Incorporation / Formation 12/03/2014"}
+    },
+    {
+      "doc_type": "udyam_certificate",
+      "source_file": "udyam_certificate.pdf",
+      "page_count": 2,
+      "udyam_number": {"value": "UDYAM-TN-02-0012345", "page": 1, "quote": "UDYAM REGISTRATION NUMBER UDYAM-TN-02-0012345"},
+      "enterprise_name": {"value": "KAVERI FLOWTECH PRIVATE LIMITED", "page": 1, "quote": "NAME OF ENTERPRISE KAVERI FLOWTECH PRIVATE LIMITED"},
+      "enterprise_type": {"value": "Small", "page": 1, "quote": "2026-27 Small"},
+      "classification_year": {"value": "2026-27", "page": 1, "quote": "2026-27 Small"},
+      "major_activity": {"value": "Manufacturing", "page": 1, "quote": "MAJOR ACTIVITY MANUFACTURING"},
+      "address": {"value": "Plot 14, SIDCO Ind. Estate, Ambattur, Chennai-600098", "page": 1, "quote": "OFFICIAL ADDRESS OF ENTERPRISE Plot 14, SIDCO Ind. Estate, Ambattur, Chennai-600098"},
+      "nic_code": {"value": "28132", "page": 2, "quote": "28132 Manufacture of valves"},
+      "date_of_registration": {"value": "22/09/2020", "page": 1, "quote": "DATE OF UDYAM REGISTRATION 22/09/2020"}
+    },
+    {
+      "doc_type": "turnover_certificate",
+      "source_file": "ca_turnover_cert.pdf",
+      "page_count": 1,
+      "company_name": {"value": "Kaveri Flowtech Private Limited", "page": 1, "quote": "the turnover of Kaveri Flowtech Private Limited"},
+      "pan": {"value": "aakck4821m", "page": 1, "quote": "(PAN aakck4821m)"},
+      "turnover_by_year": [
+        {"financial_year": {"value": "2023-24", "page": 1, "quote": "FY 2023-24 ₹ 1.84 Cr"}, "amount": {"value": "₹ 1.84 Cr", "page": 1, "quote": "FY 2023-24 ₹ 1.84 Cr"}},
+        {"financial_year": {"value": "2024-25", "page": 1, "quote": "FY 2024-25 ₹ 2.31 Cr"}, "amount": {"value": "₹ 2.31 Cr", "page": 1, "quote": "FY 2024-25 ₹ 2.31 Cr"}},
+        {"financial_year": {"value": "2025-26", "page": 1, "quote": "FY 2025-26 ₹ 2.67 Cr"}, "amount": {"value": "₹ 2.67 Cr", "page": 1, "quote": "FY 2025-26 ₹ 2.67 Cr"}}
+      ],
+      "udin": {"value": "26212345AXBYCZ1234", "page": 1, "quote": "UDIN 26212345AXBYCZ1234"},
+      "ca_name": {"value": "M. Iyer", "page": 1, "quote": "Signed CA M. Iyer, M.No. 212345"},
+      "ca_membership_no": {"value": "212345", "page": 1, "quote": "Signed CA M. Iyer, M.No. 212345"},
+      "date_of_issue": {"value": "30/09/2026", "page": 1, "quote": "Date: 30/09/2026"}
+    }
+  ],
+  "unrecognised_files": ["company_brochure.pdf"]
+}
