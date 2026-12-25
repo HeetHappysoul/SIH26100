@@ -27,6 +27,14 @@ def serve_portals(args: argparse.Namespace) -> None:
     uvicorn.run(create_app(portals), host="127.0.0.1", port=args.port)
 
 
+def evaluate(args: argparse.Namespace) -> None:
+    from bidlens.evaluation import evaluate_truth, print_scores
+
+    scores = evaluate_truth(args.world, args.split)
+    print_scores(f"Checks on perfect fields, {args.split} split", scores)
+    print("  Synthetic data. This tests the checks, not document reading.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m bidlens", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -39,6 +47,11 @@ def main() -> None:
     serve.add_argument("--world", type=Path, default=WORLD)
     serve.add_argument("--port", type=int, default=8100)
     serve.set_defaults(run=serve_portals)
+
+    score = commands.add_parser("evaluate", help="score BidLens on the answer key")
+    score.add_argument("--world", type=Path, default=WORLD)
+    score.add_argument("--split", choices=["dev", "test", "all"], default="dev")
+    score.set_defaults(run=evaluate)
 
     args = parser.parse_args()
     args.run(args)

@@ -2,7 +2,7 @@
 
 BidLens helps a procurement officer check tender bids: it reads each bidder's documents, tests every claim against the tender's rules, and shows green, amber or red with proof.
 
-**Status: early development.** The data contracts, 50 synthetic bidders and mock portals exist today. BidLens can't check a bid yet, and there are no accuracy results.
+**Status: early development.** The data contracts, 50 synthetic bidders and mock portals and code checks exist today. BidLens can't read PDFs into fields yet, and there are no accuracy results.
 
 ## The problem
 
@@ -30,9 +30,10 @@ The synthetic world is rebuilt by one command, always with the same result: 5 lo
 
 Every company and ID is invented by code. IDs can pass format checks, but any match with a real one is accidental. Every page is marked as a synthetic specimen.
 
+`evaluate` runs the checks on perfect, already-extracted fields. It tests the check logic only, so its score is **not** an accuracy figure for BidLens. The rules and their sources are in [docs/RULES.md](docs/RULES.md).
+
 ## Planned for version 1
 
-- Checks on GST, PAN, Udyam, turnover, required documents and debarment
 - Document reading with Gemini, plus a benchmark of faults caught and false flags
 - A web page for the officer
 
@@ -48,6 +49,7 @@ cd SIH26100
 uv sync
 uv run python -m pytest
 uv run python -m bidlens build-world
+uv run python -m bidlens evaluate
 uv run python -m bidlens serve-portals
 ```
 
