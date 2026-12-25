@@ -12,7 +12,7 @@ On India's Government e-Marketplace (GeM), each company bidding on a tender uplo
 
 ## Try it in two minutes
 
-In the [live demo](https://sih26100-hjclqmbsdcxkhnr3kgypz5.streamlit.app/), choose **Nine tricky bidders** and select **Try with sample tender**. Open the bidder with "two figures for 2025-26", then select **See it in the document**.
+In the [live demo](https://sih26100-hjclqmbsdcxkhnr3kgypz5.streamlit.app/), choose **Twelve tricky bidders** and select **Try with sample tender**. Open the bidder with "two figures for 2025-26", then select **See it in the document**.
 
 To run it on your own computer, you need [uv](https://docs.astral.sh/uv/). No API key is needed.
 
@@ -46,44 +46,55 @@ flowchart LR
 ```
 
 - The AI only copies values, each with its page and an exact quote. It never sees the question "is this bidder OK?"
+- Scans are read with offline OCR, twice, at two sizes. A number that the two readings don't agree on is never used: the officer reads it.
 - Code checks that the quote is really printed there and holds the whole value. If not, the value is dropped.
 - A gap is never green. Anything missing or contradictory becomes "needs a closer look".
 - BidLens never approves or rejects a bidder. The officer records a decision and a reason in a log that can't be edited.
 
 ## Results
 
-I tested BidLens blind twice, each time on 30 synthetic bidders it had never seen. The code was frozen before each run. The model was `gemini-3.5-flash-lite`, on 25 December 2026.
+I tested BidLens blind three times, each time on 30 synthetic bidders it had never seen. The code was frozen before each run. The model was `gemini-3.5-flash-lite`, on 25 December 2026.
 
-| | Blind test 1 | **Blind test 2** | Regex baseline on test 2* |
-|---|---|---|---|
-| Correct colour | 17/30 | **25/30** | 10/30 |
-| Faults caught for the right reason | 12/13 | **13/13** | 8/13 |
-| Honest bidders flagged by mistake | 12/17 | **5/17** | 17/17 |
-| Bad bidders shown as green | 0 | **0** | 0 |
-| Values copied correctly | 789/793 | **775/792** | 208/792 |
+| | Blind test 1 | Blind test 2 | **Blind test 3** | Regex baseline on test 3* |
+|---|---|---|---|---|
+| Bidders sent as scans | 0 | 0 | **12** | 12 |
+| Correct colour | 17/30 | 25/30 | **28/30** | 11/30 |
+| Faults caught for the right reason | 12/13 | 13/13 | **13/13** | 9/13 |
+| Honest bidders flagged by mistake | 12/17 | 5/17 | **2/17** | 17/17 |
+| Bad bidders shown as green | 0 | 0 | **0** | 0 |
+| Values copied correctly | 789/793 | 775/792 | **783/792** | 364/792 |
 
-<sub>*The baseline was given the correct tender rules, so it had the easier job.</sub>
+<sub>*The baseline was given the correct tender rules, so it had the easier job. It read the scans through the same OCR.</sub>
 
-**Test 1** showed that the AI copied almost everything correctly, but my code failed on two of the three tenders. It couldn't parse "250 Lakh rupees", and it gave up when the AI listed an old figure beside its amendment. After fixes, the same 30 bidders scored 29/30. That number isn't blind, so I don't count it.
+**Test 1** showed that the AI copied almost everything correctly, but my code failed on two of the three tenders. It couldn't parse "250 Lakh rupees", and it gave up when the AI listed an old figure beside its amendment.
 
-**Test 2** checks whether those fixes hold on new material. I froze the code (tag `benchmark-freeze-2`). Then a separate AI agent, which was not shown the code, wrote new [tender and certificate wording](src/bidlens/synth/blind_wording.json). The companies and figures are new, and the mix of planted faults is the same. All 27 tender rules were read correctly. The five misses are all honest bidders:
+**Test 2** had five misses, all honest bidders. Three times the AI left out the enterprise size, so now code asks once more for a field that is missing. Once the AI stopped too early on a company renamed twice, so now code follows every unexplained name. One was caution on purpose, and I kept it.
 
-- **Three went amber** because the AI left out the enterprise size.
-- **One went amber on purpose.** When a later clause changes an exemption, BidLens asks the officer to read it.
-- **One went red.** The company had changed its name twice, and the AI stopped after one lookup.
+**Test 3** checks those fixes, and scans, on new material. I froze the code (tag `benchmark-freeze-3`). Then a separate AI agent, which was not shown the code, wrote new [wording](src/bidlens/synth/blind_wording_3.json) and chose how poor each scanner is. Of the 12 scanned bidders, 11 came out right. The two misses are honest bidders sent to the officer:
 
-I haven't fixed these against test 2, so 25/30 stands as measured. With only 30 bidders per test, treat the scores as rough. The certificate layouts also come from the same generator as the practice set, and only their wording is new.
+- **One on purpose.** When a later clause changes an exemption, BidLens asks the officer to read it.
+- **One poor scan.** The two OCR readings disagreed on a number, so BidLens didn't guess.
+
+One tender rule of 27 was also wrong: the AI listed the Udyam certificate as required for everyone. It changed no result here, but it could flag an honest bidder.
+
+After the fixes, tests 1 and 2 score 29/30 each. Those runs aren't blind, so they don't count.
+
+How far to trust this:
+
+- 30 bidders per test is few, so the scores are rough.
+- The certificate layouts, the mix of faults and the scans all come from my own generator. Only the wording, companies and figures are new.
+- Test 3 ran twice. The first time, my test builder crashed before it made the scans, so all 30 bidders were text PDFs: 29/30. I fixed the builder, not BidLens, and ran it again. Both runs are in [results/](results/).
 
 Two comparisons on the 20 practice bidders:
 
 - **Without the name investigation,** a company that had legally changed its name was marked red (19/20 right). With it, 20/20.
 - **Searching the tender for relevant clauses first (BM25)** found the same rules as reading all of it, with 2,000 tokens per tender instead of 8,900. That is only two tenders, so whole-tender reading stays the default.
 
-One bidder costs 1 AI call and about 2,900 tokens. Every run is saved in [results/](results/).
+One bidder costs 1 or 2 AI calls and about 3,000 tokens. Every run is saved in [results/](results/).
 
 ## What went wrong, and what I changed
 
-The practice bidders were too tidy: plain regular expressions got all 20 right. So I wrote nine traps and ran them on a real model (`gemini-3.5-flash-lite`). It got 5 of 9 right, and one failure was dangerous.
+The practice bidders were too tidy: plain regular expressions got all 20 right. So I wrote nine traps (now twelve) and ran them on a real model (`gemini-3.5-flash-lite`). It got 5 of 9 right, and one failure was dangerous.
 
 | Trap | What happened | Fix |
 |---|---|---|
@@ -102,17 +113,18 @@ The lesson: a fake AI in tests proves the parts fit together. It can't show how 
 
 - **All data is invented:** companies, documents and portals. Real certificates are messier, so expect lower scores on them.
 - **A forged document that agrees with itself** is caught only if a portal record contradicts it. The portals here are mock ones.
-- **Text PDFs only.** A scan becomes "needs a closer look".
+- **Scans:** only printed text, in bidder documents. A page that is too poor becomes "needs a closer look". Handwriting isn't supported, and the tender itself must be a text PDF. The scans I tested are made by code, not by a real scanner.
 - **Yes/no tender rules,** such as "MSEs are exempt", are read by the AI. Code checks that the quote exists, not that it means yes. The page shows each quote so the officer can.
 - There is no login, so this is for local use and demos. [How the public demo is kept safe](docs/HOSTING.md).
 
 ## Under the hood
 
-Python, Pydantic, LangGraph, Gemini, Streamlit, SQLite, FastAPI (mock portals), pytest, Docker, and GitHub Actions on Windows and Linux. CI also builds the Docker image and uses the page inside it.
+Python, Pydantic, LangGraph, Gemini, RapidOCR, Streamlit, SQLite, FastAPI (mock portals), pytest, Docker, and GitHub Actions on Windows and Linux. CI also builds the Docker image and uses the page inside it.
 
 | Part | Where |
 |---|---|
 | Reading documents and checking quotes | [reading/extract.py](src/bidlens/reading/extract.py), [pdf_text.py](src/bidlens/pdf_text.py) |
+| Reading scans twice | [scans.py](src/bidlens/scans.py) |
 | Every pass or flag, in plain code | [checks/engine.py](src/bidlens/checks/engine.py), sources in [docs/RULES.md](docs/RULES.md) |
 | The three-step name investigation | [agent/](src/bidlens/agent/) |
 | Synthetic bidders with an answer key | [synth/](src/bidlens/synth/) |
@@ -123,8 +135,8 @@ Python, Pydantic, LangGraph, Gemini, Streamlit, SQLite, FastAPI (mock portals), 
 uv run python -m pytest                          # all tests, no key needed
 uv run python -m bidlens build-world             # make the 50 synthetic bidders
 uv run python -m bidlens evaluate --source regex # score the baseline
-uv run python -m bidlens build-world --blind     # make the 30 bidders of blind test 2
-uv run python -m bidlens hard                    # the nine traps, regex baseline
+uv run python -m bidlens build-world --blind 3   # make the 30 bidders of blind test 3
+uv run python -m bidlens hard                    # the twelve traps, regex baseline
 ```
 
 To use real Gemini, copy `.env.example` to `.env`, paste your key after `GEMINI_API_KEY=`, and run `uv run python -m bidlens check-key`. Then add `--source gemini` to the commands above. Google may use free-tier content to improve its products, so send synthetic data only.

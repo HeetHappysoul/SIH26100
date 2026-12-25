@@ -18,11 +18,13 @@ Checked against public guidance on 25 December 2026, mostly through search summa
 | F12 | Required document missing | `documents.required` | Red |
 | F13 | A portal does not answer | that portal's check | Amber |
 
-Three more rules came from testing with a real model:
+These rules came from testing with a real model, and from adding scans:
 
 - Two different figures for one year on a certificate: `turnover.minimum`, amber, with both quotes.
 - A later clause changes an MSE or startup exemption, and that exemption decides the result: `turnover.minimum`, amber.
 - The tender's debarment rule could not be read: the list is still searched, and the bidder can't go green.
+- A number on a scan is unclear, or the page is too poor to read: `documents.scan` or `documents.required`, never green.
+- An ID on a scan has a broken format: amber, not red, because OCR can confuse letters and digits such as I and 1.
 
 Clean bidders include near misses: just above the minimum, below it but genuinely exempt, and a ban that has ended.
 
