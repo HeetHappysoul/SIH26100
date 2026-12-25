@@ -2,7 +2,7 @@
 
 BidLens helps a procurement officer check tender bids: it reads each bidder's documents, tests every claim against the tender's rules, and shows green, amber or red with proof.
 
-**Status: early development.** Only the data contracts and their tests exist today. BidLens can't check a bid yet, and there are no accuracy results.
+**Status: early development.** The data contracts, 50 synthetic bidders and mock portals exist today. BidLens can't check a bid yet, and there are no accuracy results.
 
 ## The problem
 
@@ -26,11 +26,12 @@ The schemas in `src/bidlens/schemas/` enforce three ideas:
 2. **No evidence, no result.** A pass or a flag without a source and a quote is refused.
 3. **The verdict is calculated.** Nobody can set it, and "could not verify" is never green.
 
-`examples/` holds one tender and one bidder. Both are invented, and any match with a real company or ID is accidental.
+The synthetic world is rebuilt by one command, always with the same result: 5 long tender packs, 50 fictional bidders with PDF documents, 24 planted faults with an answer key, and mock GST, Udyam, company registry and debarment portals.
+
+Every company and ID is invented by code. IDs can pass format checks, but any match with a real one is accidental. Every page is marked as a synthetic specimen.
 
 ## Planned for version 1
 
-- 50 fictional companies with synthetic documents and mock government portals
 - Checks on GST, PAN, Udyam, turnover, required documents and debarment
 - Document reading with Gemini, plus a benchmark of faults caught and false flags
 - A web page for the officer
@@ -46,7 +47,8 @@ git clone https://github.com/HeetHappysoul/SIH26100.git
 cd SIH26100
 uv sync
 uv run python -m pytest
-uv run python -m bidlens
+uv run python -m bidlens build-world
+uv run python -m bidlens serve-portals
 ```
 
 ## How it is built
