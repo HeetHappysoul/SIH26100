@@ -6,7 +6,7 @@ from pathlib import Path
 from pydantic import Field, ValidationError
 
 from bidlens.ai import AIError, AIProvider, AIRequest, Usage, fingerprint
-from bidlens.pdf_text import UnreadablePDF, quote_on_page, read_pages
+from bidlens.pdf_text import UnreadablePDF, quote_covering, quote_on_page, read_pages
 from bidlens.schemas import (
     BidderFolder,
     DocType,
@@ -22,6 +22,7 @@ type Files = dict[str, list[str]]  # file name -> text of each page
 
 MAX_FILES = 20
 MAX_PAGES = 60
+CUT_SHORT = "the quote does not contain the value"
 
 INSTRUCTIONS = """\
 You copy values out of business documents. You do not judge them.
@@ -57,6 +58,7 @@ class FolderReading(Strict):
     rejected: list[Rejected] = Field(default_factory=list)
     quotes_checked: int = 0
     quotes_correct: int = 0
+    quotes_lengthened: int = 0
     usage: Usage = Field(default_factory=Usage)
     raw_answer: dict = Field(default_factory=dict)
     error: str = Field(default="", description="Why nothing could be read, if so.")
@@ -130,7 +132,7 @@ def _why_rejected(
     if not quote_on_page(quote, page, pages):
         return f"the quote is not on page {page}"
     if not all(_plain(value) and _plain(value) in _plain(quote) for value in values):
-        return "the quote does not contain the value"
+        return CUT_SHORT
     return None
 
 
@@ -194,11 +196,17 @@ def _add_document(
 
     for item in document.fields:
         if item.name in FIELDS[doc_type] and item.value.strip():
-            if check(item.name, [item.value], item.page, item.quote):
+            quote = item.quote
+            why = _why_rejected([item.value], quote, item.page, pages)
+            if why == CUT_SHORT:
+                longer = quote_covering(item.value, quote, pages[item.page - 1])
+                quote = longer or quote
+                reading.quotes_lengthened += longer is not None
+            if check(item.name, [item.value], item.page, quote):
                 accepted[item.name] = {
                     "value": item.value,
                     "page": item.page,
-                    "quote": item.quote,
+                    "quote": quote,
                 }
 
     fields: dict = {name: accepted.get(name, {}) for name in FIELDS[doc_type]}

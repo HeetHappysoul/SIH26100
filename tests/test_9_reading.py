@@ -6,7 +6,8 @@ import pytest
 from bidlens.ai import AIError, AIReply, Usage
 from bidlens.ai.fake import FakeProvider
 from bidlens.checks import Case, run_checks
-from bidlens.evaluation import World, evaluate
+from bidlens.evaluation import World, _same, evaluate
+from bidlens.pdf_text import quote_covering
 from bidlens.reading.answers import DocumentAnswer, FieldAnswer, FolderAnswer
 from bidlens.reading.baseline import read_with_regex
 from bidlens.reading.extract import (
@@ -15,7 +16,7 @@ from bidlens.reading.extract import (
     load_files,
     read_with_ai,
 )
-from bidlens.schemas import BidderReport, DocType, Verdict
+from bidlens.schemas import BidderReport, DocType, Extracted, Verdict
 
 PAGE = "PAN Card\nName: KAVERI FLOWTECH LLP\nPAN: AAKFK4821M\nFormed: 1 May 2014"
 FILES = {"pan.pdf": [PAGE]}
@@ -67,6 +68,44 @@ def test_an_unsupported_value_is_rejected(change, reason):
     reading = read(pan(**change))
     assert reading.folder.documents[0].pan.found is False
     assert reason in reading.rejected[0].reason
+
+
+PAGE = "Name: KAVERI LLP\nAddress: Plot 9, Bhosari, Pune,\n411026\nPhone: 411027\n"
+
+
+def test_a_quote_cut_at_a_line_break_is_lengthened_from_the_page():
+    full = quote_covering("Plot 9, Bhosari, Pune, 411026", "Address: Plot 9,", PAGE)
+    assert full == "Address: Plot 9, Bhosari, Pune,\n411026"
+
+
+@pytest.mark.parametrize(
+    ("value", "quote"),
+    [
+        ("Plot 9, Bhosari, Pune, 411027", "Address: Plot 9,"),  # not printed like that
+        ("KAVERI LLP", "Address: Plot 9,"),  # printed, but somewhere else
+        ("411027", "Pune,"),
+        ("Plot 9", "Address: Plot 7"),  # invented quote
+        ("", "Address"),
+    ],
+)
+def test_a_quote_is_never_stretched_to_reach_other_text(value, quote):
+    assert quote_covering(value, quote, PAGE) is None
+
+
+@pytest.mark.parametrize(
+    ("name", "printed", "same"),
+    [
+        ("ca_name", "CA M. Iyer", True),
+        ("ca_name", "CA M. Iyar", False),
+        ("nic_code", "22199 Manufacture of rubber products", True),
+        ("nic_code", "221990 Manufacture", False),
+        ("legal_name", "CA M. Iyer", False),
+    ],
+)
+def test_scoring_forgives_only_the_two_listed_extras(name, printed, same):
+    truth = {"ca_name": "M. Iyer", "nic_code": "22199", "legal_name": "M. Iyer"}[name]
+    fields = [Extracted(value=v, page=1, quote=v) for v in (truth, printed)]
+    assert _same(name, *fields) is same
 
 
 def test_two_different_values_for_one_field_reject_both():

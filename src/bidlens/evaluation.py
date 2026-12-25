@@ -7,6 +7,7 @@ Where the fields come from:
   gemini  the real AI. The only source of publishable accuracy.
 """
 
+import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -55,6 +56,7 @@ class ReadingScores(Strict):
     field_misses: list[str] = Field(default_factory=list)
     invented_fields: int = 0
     quotes_correct: Rate = Field(default_factory=Rate)
+    quotes_lengthened: int = 0
     rejected: int = 0
     usage: Usage = Field(default_factory=Usage)
 
@@ -127,10 +129,20 @@ def _fields(folder: BidderFolder) -> dict[tuple[str, str], Extracted]:
     return found
 
 
-def _same(truth: Extracted, got: Extracted) -> bool:
+def _core(name: str, value: str) -> str:
+    """Two printed extras don't count as a mistake: the title "CA" before an
+    accountant's name, and the description after an industry (NIC) code."""
+    if name == "ca_name":
+        return re.sub(r"^CA\s+", "", value.strip())
+    if name == "nic_code":
+        return re.sub(r"^(\d+)\b.*", r"\1", value.strip(), flags=re.DOTALL)
+    return value
+
+
+def _same(name: str, truth: Extracted, got: Extracted) -> bool:
     if not got.found:
         return False
-    a, b = truth.value, got.value
+    a, b = _core(name, truth.value), _core(name, got.value)
     if isinstance(truth, ExtractedId):
         return a == b
     for parse in (parse_amount, parse_date):
@@ -150,7 +162,7 @@ def score_reading(
             if not field.found:
                 scores.invented_fields += got.get(key, Extracted()).found
                 continue
-            right = _same(field, got.get(key, Extracted()))
+            right = _same(key[1], field, got.get(key, Extracted()))
             name = "turnover" if key[1].startswith("turnover ") else key[1]
             scores.fields_correct.add(right)
             scores.fields_by_name.setdefault(name, Rate()).add(right)
@@ -165,6 +177,7 @@ def score_reading(
         )
         scores.quotes_correct.hits += reading.quotes_correct
         scores.quotes_correct.total += reading.quotes_checked
+        scores.quotes_lengthened += reading.quotes_lengthened
         scores.rejected += len(reading.rejected)
         scores.usage += reading.usage
     return scores
@@ -302,6 +315,7 @@ def show_record(record: RunRecord) -> str:
         lines += [
             f"  Fields correct     {reading.fields_correct}",
             f"  Quotes on page     {reading.quotes_correct}",
+            f"  Quotes lengthened  {reading.quotes_lengthened}",
             f"  Rejected by code   {reading.rejected}",
             f"  Invented fields    {reading.invented_fields}",
         ]
