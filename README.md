@@ -99,6 +99,7 @@ Python, Pydantic, LangGraph, Gemini, Streamlit, SQLite, FastAPI (mock portals), 
 
 ```
 uv run python -m pytest                          # all tests, no key needed
+uv run python -m bidlens build-world             # make the 50 synthetic bidders
 uv run python -m bidlens evaluate --source regex # score the baseline
 uv run python -m bidlens hard                    # the nine traps, regex baseline
 ```
