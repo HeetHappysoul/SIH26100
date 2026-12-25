@@ -86,6 +86,25 @@ def hard(args: argparse.Namespace) -> None:
     print(f"  Right: {right}/{len(cases)}. Wrongly green: {unsafe}.")
 
 
+def save_samples(args: argparse.Namespace) -> None:
+    """Runs the web page's samples through real Gemini and saves the results."""
+    from bidlens.ai import get_provider
+    from bidlens.samples import SAMPLES, SAVED, SampleData, run_sample
+    from bidlens.settings import load_settings
+
+    data = SampleData.prepare()
+    settings = load_settings().model_copy(update={"ai": "gemini"})
+    provider = get_provider(settings, WORLD)
+    SAVED.mkdir(exist_ok=True)
+    for sample in SAMPLES:
+        run = run_sample(sample.key, provider, data)
+        if failed := [a.bidder_id for a in run.bidders if a.reading.error]:
+            raise SystemExit(f"{sample.key}: Gemini could not read {failed}.")
+        path = SAVED / f"{sample.key}.json"
+        path.write_text(run.model_dump_json(indent=1), encoding="utf-8", newline="\n")
+        print(f"Saved {path} ({len(run.bidders)} bidders, {run.ai_model})")
+
+
 def check_key(args: argparse.Namespace) -> None:
     """One tiny real request, to prove the key and the model name work."""
     import time
@@ -227,6 +246,9 @@ def main() -> None:
     traps.add_argument("--world", type=Path, default=WORLD)
     traps.add_argument("--source", choices=["regex", "gemini"], default="regex")
     traps.set_defaults(run=hard)
+
+    keep = commands.add_parser("save-samples", help="save real runs for the web page")
+    keep.set_defaults(run=save_samples)
 
     search = commands.add_parser("retrieval", help="score keyword search, no AI")
     search.add_argument("--world", type=Path, default=WORLD)

@@ -1,0 +1,90 @@
+"""The sample tenders on the web page, with results saved from real Gemini runs.
+
+Saving them means a visitor sees real AI output at once, without a key and without
+using the free limit. Each file says which model made it and when.
+"""
+
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+from bidlens.ai import AIProvider
+from bidlens.portals import MockPortals
+from bidlens.service import TenderRun, run_tender
+from bidlens.synth.hard import HARD, HardCase, build_hard_cases
+from bidlens.synth.truth import GroundTruth
+from bidlens.synth.world import WORLD, build_world
+
+SAVED = Path(__file__).parent / "web" / "saved"
+
+
+@dataclass(frozen=True)
+class Sample:
+    key: str
+    title: str
+    about: str
+
+
+SAMPLES = [
+    Sample("hard", "Nine tricky bidders", "Forged figures, hidden orders to the AI"),
+    Sample("tender_1", "Gate valves", "10 bidders, 26-page tender"),
+    Sample("tender_2", "Pump sets", "10 bidders, 27-page tender"),
+]
+
+
+@dataclass
+class SampleData:
+    """The generated files behind the samples. The same seed gives the same files."""
+
+    truth: GroundTruth
+    portals: MockPortals
+    hard_portals: MockPortals
+    traps: dict[str, HardCase]
+
+    @classmethod
+    def prepare(cls, world: Path = WORLD, hard: Path = HARD) -> "SampleData":
+        if not (world / "fake_answers.json").exists():
+            build_world(world)
+        cases, hard_portals = build_hard_cases(hard)
+        return cls(
+            truth=GroundTruth.load(world),
+            portals=MockPortals.from_file(world / "portals.json"),
+            hard_portals=hard_portals,
+            traps={case.name: case for case in cases},
+        )
+
+
+def tender_file(key: str, world: Path = WORLD) -> Path:
+    tender = "tender_1" if key == "hard" else key
+    return world / "tenders" / tender / "tender.pdf"
+
+
+def bidder_folder(key: str, bidder_id: str, world: Path = WORLD, hard=HARD) -> Path:
+    if key == "hard":
+        return hard / bidder_id
+    return world / "tenders" / key / "bidders" / bidder_id
+
+
+def run_sample(
+    key: str, provider: AIProvider, data: SampleData, world: Path = WORLD, **options
+) -> TenderRun:
+    if key == "hard":
+        folders = [case.folder for case in data.traps.values()]
+    else:
+        home = world / "tenders" / key / "bidders"
+        folders = sorted(p for p in home.iterdir() if p.is_dir())
+    return run_tender(
+        tender_file(key, world),
+        folders,
+        provider,
+        data.hard_portals if key == "hard" else data.portals,
+        date.fromisoformat(data.truth.as_of),
+        **options,
+    )
+
+
+def load_saved(key: str) -> TenderRun | None:
+    path = SAVED / f"{key}.json"
+    if not path.exists():
+        return None
+    return TenderRun.model_validate_json(path.read_text(encoding="utf-8"))

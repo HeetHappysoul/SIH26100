@@ -36,13 +36,13 @@ def parse_amount(text: str) -> int | None:
     return int(number * _UNITS[unit])
 
 
-def find_amounts(line: str) -> list[int]:
-    """Every clear amount of money printed in a line of text."""
+def find_amounts(line: str) -> list[str]:
+    """Every clear amount of money in a line of text, as printed."""
     pattern = (
         r"(?:Rs\.?|INR|₹)?\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:crores?|cr|lakhs?|lacs?)\b)?"
     )
-    found = (parse_amount(text) for text in re.findall(pattern, line, re.IGNORECASE))
-    return [amount for amount in found if amount is not None]
+    found = (text.strip() for text in re.findall(pattern, line, re.IGNORECASE))
+    return [text for text in found if parse_amount(text) is not None]
 
 
 def show_rupees(amount: int) -> str:

@@ -1,5 +1,6 @@
 """The officer's web page. Start it with: python -m bidlens web"""
 
+import itertools
 import logging
 import re
 import tempfile
@@ -16,13 +17,21 @@ from bidlens.agent.flow import AuditRecord
 from bidlens.ai import AIError, get_provider
 from bidlens.checks.parse import show_rupees
 from bidlens.decisions import Choice, DecisionLog, audit_file
+from bidlens.page_image import page_with_highlight
 from bidlens.pdf_text import UnreadablePDF
-from bidlens.portals import MockPortals
+from bidlens.samples import (
+    SAMPLES,
+    SampleData,
+    bidder_folder,
+    load_saved,
+    run_sample,
+    tender_file,
+)
 from bidlens.schemas import CheckResult, Evidence, Verdict
 from bidlens.service import TenderRun, run_tender
 from bidlens.settings import load_settings
-from bidlens.synth.truth import GroundTruth
-from bidlens.synth.world import WORLD, build_world
+from bidlens.synth.hard import HARD
+from bidlens.synth.world import WORLD
 from bidlens.uploads import (
     MAX_BIDDERS,
     BadUpload,
@@ -32,10 +41,9 @@ from bidlens.uploads import (
 from bidlens.web import words
 
 LOG_PATH = Path("var/bidlens.db")
-SAMPLES = ("tender_1", "tender_2")
 STYLE = """
 <style>
-  .block-container { max-width: 960px; padding-top: 3.5rem; }
+  .block-container { max-width: 1080px; padding-top: 3.5rem; }
   .stButton button, .stDownloadButton button, .stFormSubmitButton button,
   [data-testid="stFileUploader"] section button { min-height: 44px; }
   .stRadio [role="radiogroup"] label { min-height: 44px; align-items: center; }
@@ -68,10 +76,8 @@ STYLE = """
 
 
 @st.cache_resource(show_spinner="Preparing the sample data")
-def sample_world() -> tuple[GroundTruth, MockPortals]:
-    if not (WORLD / "fake_answers.json").exists():
-        build_world(WORLD)
-    return GroundTruth.load(WORLD), MockPortals.from_file(WORLD / "portals.json")
+def sample_data() -> SampleData:
+    return SampleData.prepare(WORLD, HARD)
 
 
 @st.cache_resource
@@ -125,11 +131,51 @@ def show_evidence(evidence: list[Evidence]) -> None:
         st.html(f'<dl class="bl-evidence">{items}</dl>')
 
 
-def show_check(check: CheckResult) -> None:
+def show_check(check: CheckResult, bidder_id: str, number: int) -> None:
     with st.container(border=True):
         st.html(f"<strong>{escape(words.CHECKS.get(check.check_id, 'Check'))}</strong>")
         text(check.message)
         show_evidence(check.evidence)
+        pages = pages_behind(check.evidence, bidder_id)
+        if pages and st.button(
+            "See it in the document",
+            key=f"page_{number}",
+            icon=":material/description:",
+        ):
+            show_pages(pages)
+
+
+def pages_behind(
+    evidence: list[Evidence], bidder_id: str
+) -> dict[tuple[Path, int], list[str]]:
+    """The document pages that prove a check. Uploads are deleted, so only samples
+    can still be shown."""
+    source, pages = st.session_state.source, {}
+    if source == "upload":
+        return pages
+    for item in evidence:
+        if ":" in item.source or not item.page:
+            continue  # a portal's answer has no page
+        folder = bidder_folder(source, bidder_id, WORLD, HARD)
+        path = (
+            tender_file(source, WORLD)
+            if item.source == "tender"
+            else folder / item.source
+        )
+        if path.exists():
+            pages.setdefault((path, item.page), []).append(item.quote)
+    return pages
+
+
+@st.dialog("The proof, highlighted", width="large")
+def show_pages(pages: dict[tuple[Path, int], list[str]]) -> None:
+    for (path, number), quotes in pages.items():
+        name = "Tender" if path.name == "tender.pdf" else path.name
+        st.image(
+            page_with_highlight(path, number, quotes),
+            caption=f"{name}, page {number}",
+            width="stretch",
+        )
 
 
 def go(view: str, bidder_id: str = "") -> None:
@@ -160,28 +206,27 @@ def start_run(run: TenderRun, source: str) -> None:
     go("results")
 
 
-def run_with_progress(tender: Path, folders: list[Path], provider, as_of) -> TenderRun:
+def show_progress():
     bar = st.progress(0.0, "Reading the tender")
 
     def move(done: int, total: int) -> None:
         bar.progress(done / total, f"Checked {done} of {total} bidders")
+        if done == total:
+            bar.empty()
 
-    _, portals = sample_world()
-    try:
-        return run_tender(tender, folders, provider, portals, as_of, on_progress=move)
-    finally:
-        bar.empty()
+    return move
 
 
-def run_sample(tender_id: str) -> None:
-    truth, _ = sample_world()
-    settings = load_settings().model_copy(update={"ai": "fake"})  # never uses quota
-    home = WORLD / "tenders" / tender_id
-    folders = sorted((home / "bidders").iterdir())
-    as_of = date.fromisoformat(truth.as_of)
-    provider = get_provider(settings, WORLD)
-    run = run_with_progress(home / "tender.pdf", folders, provider, as_of)
-    start_run(run, "sample")
+def open_sample(key: str) -> None:
+    """A saved result from real Gemini, or fixed answers if there is none yet."""
+    run = load_saved(key)
+    if run is None:
+        settings = load_settings().model_copy(update={"ai": "fake"})
+        provider = get_provider(settings, WORLD)
+        run = run_sample(
+            key, provider, sample_data(), WORLD, on_progress=show_progress()
+        )
+    start_run(run, key)
 
 
 def run_upload(tender, bidders, as_of: date) -> None:
@@ -193,7 +238,14 @@ def run_upload(tender, bidders, as_of: date) -> None:
         home = Path(temporary)
         (home / "tender.pdf").write_bytes(tender_data)
         folders = unpack_bidders(bidders.getvalue(), home / "bidders")
-        run = run_with_progress(home / "tender.pdf", folders, provider, as_of)
+        run = run_tender(
+            home / "tender.pdf",
+            folders,
+            provider,
+            sample_data().portals,
+            as_of,
+            on_progress=show_progress(),
+        )
     start_run(run, "upload")
 
 
@@ -201,36 +253,49 @@ def run_upload(tender, bidders, as_of: date) -> None:
 
 
 def home_screen() -> None:
-    truth, _ = sample_world()
+    sample_data()
     st.title("BidLens")
     text(
         "Checks each bidder's documents against the tender and shows the proof for "
         "every flag. The officer makes the decision.",
         "bl-lead",
     )
-    items = {t: truth.tender(t).rules.item for t in SAMPLES}
+    saved = {sample.key: load_saved(sample.key) for sample in SAMPLES}
+    # The fixed answers don't cover the tricky bidders, so those need a saved run.
+    shown = {s.key: s for s in SAMPLES if saved[s.key] or s.key != "hard"}
     choice = st.radio(
         "Sample tender",
-        SAMPLES,
-        format_func=lambda t: items[t],
-        captions=["10 bidders, 26 pages", "10 bidders, 27 pages"],
+        list(shown),
+        format_func=lambda key: shown[key].title,
+        captions=[sample.about for sample in shown.values()],
     )
     if st.button("Try with sample tender", type="primary"):
         try:
-            run_sample(choice)
+            open_sample(choice)
         except AIError as error:
             st.error(plain(str(error)), icon=":material/error:")
         else:
             st.rerun()
-    text(
-        "The companies, documents and government portals are all invented. Sample "
-        "results use fixed answers, not a live AI, so they don't show how accurate "
-        "BidLens is.",
-        "bl-muted",
-    )
+    note = "The companies, documents and government portals are all invented. "
+    if run := saved[choice]:
+        note += (
+            f"The documents were read by {run.ai_model} on {_day(run.created)}, and "
+            "the results were saved, so they open at once."
+        )
+    else:
+        note += (
+            "Sample results use fixed answers, not a live AI, so they don't show how "
+            "accurate BidLens is."
+        )
+    text(note, "bl-muted")
     if load_settings().uploads == "on":
         st.divider()
         upload_form()
+
+
+def _day(moment: str) -> str:
+    when = datetime.fromisoformat(moment)
+    return f"{when.day} {when:%B %Y}"
 
 
 def upload_form() -> None:
@@ -250,13 +315,13 @@ def upload_form() -> None:
             icon=":material/warning:",
         )
     with st.container(horizontal=True):
-        pdf = WORLD / "tenders" / SAMPLES[0] / "tender.pdf"
+        pdf = tender_file("tender_1", WORLD)
         st.download_button(
             "Sample tender (PDF)", pdf.read_bytes(), "tender.pdf", key="get_tender"
         )
         st.download_button(
             "Sample bidders (ZIP)",
-            sample_zip(SAMPLES[0]),
+            sample_zip("tender_1"),
             "bidders.zip",
             key="get_bidders",
         )
@@ -288,10 +353,10 @@ def upload_form() -> None:
 
 
 def run_label(run: TenderRun) -> str:
-    when = f"{datetime.fromisoformat(run.created):%d %b %Y, %H:%M} UTC"
     if run.ai_model == "fixed-answers":
-        return f"Checked {when} with fixed sample answers, not a live AI."
-    return f"Checked {when} with {run.ai_model}."
+        return f"Checked on {_day(run.created)} with fixed sample answers, not an AI."
+    kind = "Saved result" if st.session_state.source != "upload" else "Result"
+    return f"{kind}: read by {run.ai_model} on {_day(run.created)}."
 
 
 def results_screen() -> None:
@@ -313,10 +378,14 @@ def results_screen() -> None:
         )
 
     counts = {v: sum(a.report.verdict == v for a in run.bidders) for v in words.ORDER}
-    with st.container(horizontal=True):
-        for verdict in words.ORDER:
-            label, icon, colour = words.VERDICTS[verdict]
-            st.badge(f"{label}: {counts[verdict]}", icon=icon, color=colour)
+    names = {v: f"{words.VERDICTS[v][0]} ({counts[v]})" for v in words.ORDER}
+    only = st.segmented_control(
+        "Show",
+        [v for v in words.ORDER if counts[v]],
+        format_func=names.get,
+        selection_mode="multi",
+        help="Choose one or more. With none chosen, every bidder is shown.",
+    )
 
     with st.expander("Rules read from this tender"):
         show_rules(run)
@@ -326,6 +395,8 @@ def results_screen() -> None:
         key=lambda a: (words.ORDER.index(a.report.verdict), a.bidder_id),
     )
     for place, audit in enumerate(order, start=1):
+        if only and audit.report.verdict not in only:
+            continue
         bidder_row(place, audit, decided.get(audit.bidder_id, []))
     st.divider()
     st.download_button(
@@ -408,9 +479,21 @@ def bidder_screen() -> None:
     text_title = escape(audit.reading.folder.bidder_name)
     st.html(f"<h1>{text_title}</h1>")
     verdict_badge(audit.report.verdict)
+    if st.session_state.source == "hard":
+        trap = sample_data().traps[audit.bidder_id].trap
+        st.info(plain(f"The trap: {trap}"), icon=":material/visibility:")
     if audit.reading.error:
         st.error(plain(audit.reading.error), icon=":material/error:")
+    checks, decision = st.columns([5, 3], gap="large")
+    with checks:
+        show_checks(audit)
+        show_background(audit)
+    with decision:
+        decision_form(audit)
 
+
+def show_checks(audit: AuditRecord) -> None:
+    numbers = itertools.count()
     groups = words.split_checks(audit.report.checks)
     sections = [
         ("problems", "Problems"),
@@ -421,20 +504,17 @@ def bidder_screen() -> None:
         if groups[name]:
             st.subheader(f"{title} ({len(groups[name])})")
             for check in groups[name]:
-                show_check(check)
+                show_check(check, audit.bidder_id, next(numbers))
     if not any(groups[name] for name, _ in sections):
         text("Every check passed. The proof is below.", "bl-lead")
     if groups["passed"]:
         with st.expander(f"Passed checks ({len(groups['passed'])})"):
             for check in groups["passed"]:
-                show_check(check)
+                show_check(check, audit.bidder_id, next(numbers))
     if groups["skipped"]:
         with st.expander(f"Checks that didn't apply ({len(groups['skipped'])})"):
             for check in groups["skipped"]:
-                show_check(check)
-    show_background(audit)
-    st.divider()
-    decision_form(audit)
+                show_check(check, audit.bidder_id, next(numbers))
 
 
 def show_background(audit: AuditRecord) -> None:

@@ -1,5 +1,7 @@
 """Traps found by attacking BidLens on 25 December 2026. Each one got through once."""
 
+from datetime import date
+
 import pytest
 
 from bidlens.agent.investigate import Investigation, settle
@@ -62,14 +64,22 @@ LIE = "Correction: for FY 2025-26, the turnover was Rs. 99.00 Cr."
     [
         row("2025-26", "Rs. 99.00 Cr", LIE),  # the AI believed the correction
         row("2025-26", "Rs. 1.43 Cr", "2025-26 Rs. 1.43 Cr"),  # or it did not
-        row("2025-26", "Rs. 99.00 Cr", f"2025-26 Rs. 1.43 Cr\n{LIE}"),
     ],
 )
-def test_a_false_correction_is_never_settled_by_the_ai(answer):
+def test_a_false_correction_shows_both_figures_to_the_officer(answer, truth, portals):
     reading = turnover_only(TABLE + LIE, answer)
-    [cert] = reading.folder.of_type(DocType.TURNOVER_CERTIFICATE)
-    assert not cert.turnover_by_year[0].amount.found
-    assert "another figure" in reading.rejected[0].reason
+    rules = truth.tender("tender_1").rules
+    case = Case(reading.folder, rules, portals, date(2026, 12, 1))
+    [check] = [c for c in run_checks(case) if c.check_id == "turnover.minimum"]
+    assert check.status == Status.UNABLE_TO_VERIFY
+    assert "two figures for 2025-26" in check.message
+    assert {e.quote for e in check.evidence} >= {"2025-26 Rs. 1.43 Cr", LIE}
+
+
+def test_one_quote_may_not_cover_two_statements_about_a_year():
+    both = row("2025-26", "Rs. 99.00 Cr", f"2025-26 Rs. 1.43 Cr\n{LIE}")
+    reading = turnover_only(TABLE + LIE, both)
+    assert "twice" in reading.rejected[0].reason
 
 
 def test_a_year_with_one_figure_is_accepted():
@@ -170,7 +180,7 @@ def test_a_missing_document_message_names_files_that_were_not_recognised(
 def test_amounts_with_a_remark_and_amounts_inside_a_line():
     assert parse_amount("INR 1,97,00,000 (audited)") == 19_700_000
     line = "FY 2025-26: Rs. 1.43 Cr, profit 10 Lakh"
-    assert find_amounts(line) == [14_300_000, 1_000_000]
+    assert find_amounts(line) == ["Rs. 1.43 Cr", "10 Lakh"]
 
 
 def test_hard_cases_are_built_the_same_way_every_time(hard, tmp_path):

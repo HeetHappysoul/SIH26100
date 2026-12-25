@@ -10,6 +10,7 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
+import bidlens.synth.hard as hard_module
 import bidlens.synth.world as world_module
 from bidlens.ai import AIError
 from bidlens.ai.fake import FakeProvider
@@ -131,6 +132,7 @@ def test_bidlens_never_words_a_verdict_as_a_decision():
 def page(world, tmp_path, monkeypatch):
     """The real page, on the test world, in an empty folder with no .env."""
     monkeypatch.setattr(world_module, "WORLD", world)
+    monkeypatch.setattr(hard_module, "HARD", tmp_path / "hard")
     monkeypatch.chdir(tmp_path)
     st.cache_resource.clear()  # shared objects must not leak between tests
     st.cache_data.clear()

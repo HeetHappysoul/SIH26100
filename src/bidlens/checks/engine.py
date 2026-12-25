@@ -539,6 +539,7 @@ def _average_turnover(
 ) -> tuple[int | None, str, list[Evidence]]:
     amounts: dict[int, int] = {}
     evidence = []
+    proof: dict[int, Evidence] = {}
     for row in cert.turnover_by_year:
         if not _usable(row.financial_year) or not _usable(row.amount):
             return None, "A turnover row could not be read.", evidence
@@ -549,8 +550,13 @@ def _average_turnover(
             unclear = f"{row.financial_year.value}: {row.amount.value}"
             return None, f'The turnover "{unclear}" is unclear.', evidence
         if amounts.get(year, amount) != amount:
-            return None, "The certificate gives two figures for one year.", evidence
-        amounts[year] = amount
+            both = [proof[year], _cite(cert, row.amount)]
+            text = (
+                f"The certificate gives two figures for {row.financial_year.value}: "
+                f"{show_rupees(amounts[year])} and {show_rupees(amount)}."
+            )
+            return None, text, both
+        amounts[year], proof[year] = amount, _cite(cert, row.amount)
     last = financial_year_of(case.as_of) - 1
     wanted = [last - i for i in range(case.rules.turnover_years)]
     missing = [y for y in wanted if y not in amounts]

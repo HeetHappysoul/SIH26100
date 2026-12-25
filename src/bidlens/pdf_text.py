@@ -34,7 +34,7 @@ def quote_on_page(quote: str, page: int, pages: list[str]) -> bool:
     return squash(quote) in squash(pages[page - 1])
 
 
-def _spans(needle: str, page: str) -> list[tuple[int, int]]:
+def find_spans(needle: str, page: str) -> list[tuple[int, int]]:
     """Every place where the page prints the text, ignoring case and spacing."""
     letters = [(c, i) for i, char in enumerate(page) for c in squash(char)]
     text, wanted = "".join(c for c, _ in letters), squash(needle)
@@ -49,8 +49,8 @@ def quote_covering(value: str, quote: str, page: str) -> str | None:
     """Lengthens a quote that stops in the middle of the value, as happens when a
     value runs onto a second line. Both must be printed on the page and overlap, and
     the new quote is the page's own text. Otherwise the answer is None."""
-    for quote_start, quote_end in _spans(quote, page):
-        for start, end in _spans(value, page):
+    for quote_start, quote_end in find_spans(quote, page):
+        for start, end in find_spans(value, page):
             if start < quote_end and quote_start < end:
                 return page[min(start, quote_start) : max(end, quote_end)]
     return None
@@ -78,5 +78,5 @@ def states(value: str, quote: str) -> bool:
     return any(
         not _cuts_a_number_or_word(quote, start)
         and not _cuts_a_number_or_word(quote, end)
-        for start, end in _spans(value, quote)
+        for start, end in find_spans(value, quote)
     )

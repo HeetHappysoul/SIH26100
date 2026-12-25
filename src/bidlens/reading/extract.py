@@ -1,6 +1,5 @@
 """Reads one bidder's folder. The AI proposes values; code accepts or rejects them."""
 
-import re
 from pathlib import Path
 
 from pydantic import Field, ValidationError
@@ -24,7 +23,13 @@ from bidlens.schemas import (
     YearAmount,
 )
 
-from .answers import CLASSES, FIELDS, DocumentAnswer, FolderAnswer
+from .answers import (
+    CLASSES,
+    FIELDS,
+    DocumentAnswer,
+    FolderAnswer,
+    TurnoverRowAnswer,
+)
 
 type Files = dict[str, list[str]]  # file name -> text of each page
 
@@ -144,24 +149,28 @@ def _why_rejected(
     return None
 
 
-def _other_figure(year: str, amount: str, quote: str, pages: list[str]) -> bool:
-    """Does the document print another figure for this year, outside the quote?
+def _other_figure(row: TurnoverRowAnswer, pages: list[str]) -> YearAmount | None:
+    """Another figure that the document prints for the same year, outside the quote.
 
     A forged certificate can carry a "corrected" figure, and an AI may simply
-    believe it. Code can't tell which one is true, so it leaves that to the officer.
+    believe it. Code can't tell which one is true, so it keeps both. The checks then
+    report the contradiction, and the officer sees both quotes.
     """
-    wanted, figure = parse_year(year), parse_amount(amount)
-    if len(re.findall(re.escape(squash(year)), squash(quote))) > 1:
-        return True  # the quote itself covers two statements about one year
-    for page in pages:
+    wanted, figure = parse_year(row.financial_year), parse_amount(row.amount)
+    for number, page in enumerate(pages, start=1):
         for line in page.splitlines():
-            if parse_year(line) != wanted or squash(line) in squash(quote):
+            inside = squash(line) in squash(row.quote)
+            around = squash(row.quote) in squash(line)
+            if parse_year(line) != wanted or inside or around:
                 continue
-            if squash(quote) in squash(line):
-                continue
-            if any(found != figure for found in find_amounts(line)):
-                return True
-    return False
+            for text in find_amounts(line):
+                if parse_amount(text) != figure:
+                    where = {"page": number, "quote": line.strip()}
+                    return YearAmount(
+                        financial_year=Extracted(value=row.financial_year, **where),
+                        amount=Extracted(value=text, **where),
+                    )
+    return None
 
 
 def assemble(bidder_id: str, files: Files, answer: FolderAnswer) -> FolderReading:
@@ -248,14 +257,15 @@ def _add_document(
             values = [row.financial_year, row.amount]
             label = f"turnover_by_year[{len(rows)}]"
             good = check(label, values, row.page, row.quote)
-            if good and _other_figure(*values, row.quote, pages):
-                good = False
+            year = squash(row.financial_year)
+            if good and squash(row.quote).count(year) > 1:
+                good = False  # one quote may not cover two statements about a year
                 reading.rejected.append(
                     Rejected(
                         file=document.file,
                         field=label,
                         value=" / ".join(values),
-                        reason="the document gives another figure for this year",
+                        reason="the quote mentions this year twice",
                     )
                 )
             where = {"page": row.page, "quote": row.quote} if good else {}
@@ -267,6 +277,8 @@ def _add_document(
                     amount=Extracted(value=row.amount if good else None, **where),
                 )
             )
+            if good and (other := _other_figure(row, pages)):
+                rows.append(other)
         fields["turnover_by_year"] = rows
     cls = CLASSES[doc_type]
     for name in FIELDS[doc_type]:
