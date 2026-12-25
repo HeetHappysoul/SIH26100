@@ -87,7 +87,7 @@ def test_a_double_rename_needs_two_lookups(truth, portals):
 
 def test_a_planner_that_never_stops_is_stopped(truth, portals):
     target = bidder(truth, "f6")
-    planner = Planner(lookup(target.folder.bidder_name))
+    planner = Planner(lookup(target.folder.bidder_name.upper()))
     audit = run(truth, portals, target, planner)
     assert planner.asked == len(audit.investigation.lookups) == MAX_LOOKUPS
     assert "already looked up" in audit.investigation.lookups[1].outcome

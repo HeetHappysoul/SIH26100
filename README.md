@@ -2,7 +2,7 @@
 
 BidLens helps a procurement officer check tender bids: it reads each bidder's documents, tests every claim against the tender's rules, and shows green, amber or red with proof.
 
-**Status: early development.** The data contracts, 50 synthetic bidders and mock portals, code checks and PDF reading exist today. It runs end to end with a fake AI that has fixed answers. The Gemini provider is written but has not been run with a real key, so there are no accuracy results.
+**Status: early development.** The data contracts, 50 synthetic bidders and mock portals, code checks and PDF reading exist today. It runs end to end, as a LangGraph flow, with a fake AI that has fixed answers. The Gemini provider is written but has not been run with a real key, so there are no accuracy results.
 
 ## The problem
 
@@ -33,6 +33,21 @@ Every company and ID is invented by code. IDs can pass format checks, but any ma
 
 `evaluate` runs the checks on perfect, already-extracted fields. It tests the check logic only, so its score is **not** an accuracy figure for BidLens. The same goes for `--source fake`, which only shows that the parts fit together. The rules and their sources are in [docs/RULES.md](docs/RULES.md).
 
+## How one bidder is checked
+
+```mermaid
+flowchart LR
+    A[Bidder PDFs] --> B[Read fields<br/>AI]
+    B --> C[Verify quotes<br/>code]
+    C --> D[Run checks<br/>code]
+    D -->|names don't match| E[Investigate<br/>max 3 lookups]
+    E --> F[Verdict<br/>code]
+    D --> F
+    F --> G[Officer decides]
+```
+
+The investigation handles one real problem: a company that changed its name looks like two companies. A planner picks which record to look up, and code clears the flag only if the registry links the names **and** the PANs agree. The planner can be the AI or a few lines of plain code. The plain version already handles the three planted name changes, so the benchmark will show whether the AI adds anything.
+
 ## Planned for version 1
 
 - A published benchmark from real Gemini runs: faults caught, false flags, cost
@@ -52,8 +67,17 @@ uv run python -m pytest
 uv run python -m bidlens build-world
 uv run python -m bidlens evaluate
 uv run python -m bidlens evaluate --source fake
+uv run python -m bidlens check
 uv run python -m bidlens serve-portals
 ```
+
+## Use a Gemini key
+
+1. Copy `.env.example` to `.env`. Git ignores `.env`.
+2. Paste your key after `GEMINI_API_KEY=`.
+3. Test it: `uv run python -m bidlens check-key`
+
+Google may use free-tier content to improve its products, so send synthetic data only.
 
 ## How it is built
 
