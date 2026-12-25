@@ -12,9 +12,12 @@ class UnreadablePDF(Exception):
     pass
 
 
-def read_pages(path: Path) -> list[str]:
+def read_pages(path: Path, max_pages: int = 200) -> list[str]:
     try:
-        return [page.extract_text() for page in PdfReader(path).pages]
+        pages = PdfReader(path).pages
+        if len(pages) > max_pages:
+            raise UnreadablePDF(f"{path.name} has more than {max_pages} pages")
+        return [page.extract_text() for page in pages]
     except (PyPdfError, OSError, ValueError, KeyError) as error:
         raise UnreadablePDF(f"{path.name} can't be read as a PDF") from error
 
