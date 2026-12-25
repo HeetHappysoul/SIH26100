@@ -45,7 +45,8 @@ def _folder_answer(folder: BidderFolder) -> dict:
 def _printed_amount(rules: TenderRules) -> str:
     """The minimum as the tender prints it, such as "Rs. 1.50 Crore"."""
     quote = rules.sources["min_avg_turnover_inr"].quote
-    for match in re.finditer(r"(?:Rs\. |INR )?\d[\d,.]*\d(?: Crore| Lakh)?", quote):
+    amounts = r"(?:Rs\. |INR )?\d[\d,.]*\d(?: Crore| Lakh)?"
+    for match in re.finditer(amounts, quote, re.IGNORECASE):
         if parse_amount(match[0]) == rules.min_avg_turnover_inr:
             return match[0]
     raise ValueError(f"no amount in: {quote}")
