@@ -129,6 +129,6 @@ def test_settings_come_from_env_and_never_show_the_key(tmp_path, monkeypatch):
     env.write_text("BIDLENS_AI=gemini\nGEMINI_API_KEY=abc-not-real\nGEMINI_MODEL=\n")
     settings = load_settings(env)
     assert settings.ai == "gemini"
-    assert settings.gemini_model == "gemini-3.8-flash"  # blank means default
+    assert settings.gemini_model == "gemini-3.6-flash"  # blank means default
     assert settings.gemini_api_key.get_secret_value() == "abc-not-real"
     assert "abc-not-real" not in repr(settings) + settings.model_dump_json()

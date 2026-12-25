@@ -50,6 +50,42 @@ def evaluate(args: argparse.Namespace) -> None:
     print(f"  Saved to {save_record(record)}")
 
 
+def hard(args: argparse.Namespace) -> None:
+    """Runs the hard cases through the real AI, or the regex baseline."""
+    from bidlens.agent.flow import Flow
+    from bidlens.ai import get_provider
+    from bidlens.evaluation import World, read_folder
+    from bidlens.settings import load_settings
+    from bidlens.synth.hard import build_hard_cases
+
+    world = World.load(args.world)
+    cases, portals = build_hard_cases()
+    provider = None
+    if args.source == "gemini":
+        settings = load_settings().model_copy(update={"ai": "gemini"})
+        provider = get_provider(settings, args.world)
+    right = unsafe = 0
+    print(f"\nHard cases: {provider.model if provider else 'regex baseline'}")
+    for case in cases:
+        flow = Flow(
+            rules=world.truth.tender("tender_1").rules,
+            portals=portals,
+            as_of=world.as_of,
+            reader=lambda folder: read_folder(folder, args.source, provider),
+        )
+        report = flow.run(case.folder).report
+        ok = report.verdict == case.expected
+        green = report.verdict == "green" and case.expected != "green"
+        right, unsafe = right + ok, unsafe + green
+        word = "ok   " if ok else ("UNSAFE" if green else "differs")
+        print(f"  {word:8}{case.name:18}expected {case.expected}, got {report.verdict}")
+        if not ok:
+            for check in report.checks:
+                if check.status not in ("pass", "not_applicable"):
+                    print(f"            {check.message}")
+    print(f"  Right: {right}/{len(cases)}. Wrongly green: {unsafe}.")
+
+
 def check_key(args: argparse.Namespace) -> None:
     """One tiny real request, to prove the key and the model name work."""
     import time
@@ -186,6 +222,11 @@ def main() -> None:
     page.add_argument("--port", type=int, default=8501)
     page.add_argument("--host", default="localhost", help="0.0.0.0 opens it to others")
     page.set_defaults(run=web)
+
+    traps = commands.add_parser("hard", help="run the hard cases")
+    traps.add_argument("--world", type=Path, default=WORLD)
+    traps.add_argument("--source", choices=["regex", "gemini"], default="regex")
+    traps.set_defaults(run=hard)
 
     search = commands.add_parser("retrieval", help="score keyword search, no AI")
     search.add_argument("--world", type=Path, default=WORLD)

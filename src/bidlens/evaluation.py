@@ -280,14 +280,20 @@ def _read(
 ) -> FolderReading:
     if source == "truth":
         return FolderReading(folder=bidder.folder)
+    return read_folder(world.folder(bidder), source, provider)
+
+
+def read_folder(
+    folder: Path, source: str, provider: AIProvider | None
+) -> FolderReading:
     if source == "regex":
-        files, unreadable = load_files(world.folder(bidder))
-        reading = assemble(bidder.bidder_id, files, read_with_regex(files))
+        files, unreadable = load_files(folder)
+        reading = assemble(folder.name, files, read_with_regex(files))
         reading.unreadable_files += unreadable
         return reading
     if provider is None:
         raise ValueError(f"{source} needs an AI provider")
-    return read_with_ai(world.folder(bidder), provider)
+    return read_with_ai(folder, provider)
 
 
 _CAUTION = {

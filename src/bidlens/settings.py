@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, SecretStr
 class Settings(BaseModel):
     ai: str = "fake"
     gemini_api_key: SecretStr = SecretStr("")  # never printed, even in errors
-    gemini_model: str = "gemini-3.8-flash"
+    gemini_model: str = "gemini-3.6-flash"
     gemini_embedding_model: str = "gemini-embedding-2"
     requests_per_minute: int = Field(default=5, ge=1)
     uploads: str = "on"

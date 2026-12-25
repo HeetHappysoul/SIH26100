@@ -1,5 +1,6 @@
 """Text of a PDF, page by page. Text PDFs only: scans are out of scope."""
 
+import re
 from pathlib import Path
 
 from pypdf import PdfReader
@@ -53,3 +54,29 @@ def quote_covering(value: str, quote: str, page: str) -> str | None:
             if start < quote_end and quote_start < end:
                 return page[min(start, quote_start) : max(end, quote_end)]
     return None
+
+
+def _cuts_a_number_or_word(text: str, at: int) -> bool:
+    """Would splitting the text here break a number, an ID or a word?"""
+    before, after = text[:at], text[at:]
+    if re.search(r"\d\Z", before) and re.match(r"[.,]?\d", after):
+        return True
+    if re.search(r"\d[.,]\Z", before) and re.match(r"\d", after):
+        return True
+    return bool(re.search(r"[A-Za-z]\Z", before) and re.match(r"[A-Za-z]", after))
+
+
+def states(value: str, quote: str) -> bool:
+    """Does the quote print this value, whole?
+
+    Part of a number is a different number: 84,00,000 is not in 1,84,00,000, and
+    15.0 is not 1.50. Text without digits only has to match letter by letter.
+    """
+    if not re.search(r"\d", value):
+        plain = [re.sub(r"[^a-z]", "", text.casefold()) for text in (value, quote)]
+        return bool(plain[0]) and plain[0] in plain[1]
+    return any(
+        not _cuts_a_number_or_word(quote, start)
+        and not _cuts_a_number_or_word(quote, end)
+        for start, end in _spans(value, quote)
+    )

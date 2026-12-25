@@ -182,13 +182,19 @@ def settle(
         Evidence(source="portal:registry", quote=describe(record))
         for record in state.registry
     ]
-    names = {doc.source_file: name.value for doc, name in names_in(case) if name.found}
+    # One file can hold several documents, so the file name alone isn't enough.
+    names = {
+        (doc.source_file, name.page, name.quote): name.value
+        for doc, name in names_in(case)
+        if name.found
+    }
     settled, cleared = [], []
     for check in checks:
         if check.check_id != "name.match" or check.status != Status.FLAG:
             settled.append(check)
             continue
-        name = names[check.evidence[-1].source]
+        cited = check.evidence[-1]
+        name = names[cited.source, cited.page, cited.quote]
         if len(pans) == 1 and proof and split_name(name) in linked:
             cleared.append(name)
             settled.append(

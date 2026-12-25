@@ -163,6 +163,10 @@ def check_required_documents(case: Case) -> Iterator[CheckResult]:
         source=f"folder:{case.folder.bidder_id}",
         quote="Files received: " + (", ".join(sorted(names)) or "none"),
     )
+    others = ""
+    if case.folder.unrecognised_files:
+        unknown = ", ".join(sorted(case.folder.unrecognised_files))
+        others = f" BidLens did not recognise: {unknown}."
     for name in case.unreadable_files:
         yield _unable(check, f"{name} could not be read.", listing)
     for doc_type in case.rules.required_docs:
@@ -183,7 +187,7 @@ def check_required_documents(case: Case) -> Iterator[CheckResult]:
             yield _flag(
                 check,
                 Severity.RED,
-                f"The tender asks for a {_label(doc_type)}. None was found.",
+                f"The tender asks for a {_label(doc_type)}. None was found.{others}",
                 listing,
                 *rule,
                 rule="required_docs",
@@ -463,24 +467,26 @@ def _udyam_class(
 
 def check_debarment(case: Case) -> Iterator[CheckResult]:
     check = "debarment"
-    if not case.rules.check_debarment:
-        yield _skip(check, "This tender has no debarment condition.")
-        return
+    required = case.rules.check_debarment
+    if not required:
+        yield _skip(check, "No debarment condition was found in this tender.")
     pans = dict(case.stated_pans())
-    if not pans:
+    if not pans and required:
         yield _unable(check, "There is no readable PAN to search the debarment list.")
     for pan, printed in pans.items():
         reply = case.portals.debarment(pan)
         if reply.result == PortalResult.UNAVAILABLE:
-            yield _unable(check, "The debarment list did not answer.", printed)
+            if required:
+                yield _unable(check, "The debarment list did not answer.", printed)
             continue
         active = [r for r in reply.records if r.start <= case.as_of <= r.end]
         if active:
             ban = active[0]
             yield _flag(
                 check,
-                Severity.RED,
-                f"Debarred by {ban.authority} until {ban.end:%d %b %Y}.",
+                Severity.RED if required else Severity.AMBER,
+                f"Debarred by {ban.authority} until {ban.end:%d %b %Y}."
+                + ("" if required else " Check whether this tender allows that."),
                 printed,
                 _portal(
                     reply,
@@ -490,6 +496,8 @@ def check_debarment(case: Case) -> Iterator[CheckResult]:
                 *_rule(case, "check_debarment"),
                 rule="check_debarment",
             )
+            continue
+        if not required:
             continue
         past = f" {len(reply.records)} past ban(s) have ended." if reply.records else ""
         found = _portal(reply, f"No ban in force for PAN {pan}.{past}")

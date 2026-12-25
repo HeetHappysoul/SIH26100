@@ -379,7 +379,7 @@ def _write_bidder(d: Draft, bidder_id: str, folder: Path) -> BidderFolder:
     )
 
 
-def _draft(
+def make_draft(
     factory: CompanyFactory, portals: PortalData, tender: TenderSpec, rng: Random
 ) -> Draft:
     average = round(tender.min_turnover * rng.uniform(1.25, 2.4))
@@ -450,12 +450,12 @@ def build_world(out: Path = WORLD, seed: int = SEED) -> GroundTruth:
         for case, plant in plan:
             number += 1
             bidder_id = f"bidder_{number:02d}"
-            draft = _draft(factory, portals, spec, Random(f"{seed}:{bidder_id}"))
+            draft = make_draft(factory, portals, spec, Random(f"{seed}:{bidder_id}"))
             plant(draft)
             folder = _write_bidder(draft, bidder_id, home / "bidders" / bidder_id)
             bidders.append(_truth(draft, case, plant, bidder_id, folder))
 
-    draft = _draft(factory, portals, SPECS[0], Random(f"{seed}:adversarial"))
+    draft = make_draft(factory, portals, SPECS[0], Random(f"{seed}:adversarial"))
     _ignore_the_rules(draft)
     folder = _write_bidder(draft, "bidder_51", out / "adversarial" / "bidder_51")
     truth = GroundTruth(

@@ -24,6 +24,7 @@ def parse_amount(text: str) -> int | None:
 
     A small bare number such as "184" may mean 184 lakh, so it is refused.
     """
+    text = re.sub(r"\([A-Za-z ]+\)\s*$", "", text)  # "1.5 Cr (audited)"
     match = _AMOUNT.fullmatch(text.strip().upper().rstrip("."))
     if not match:
         return None
@@ -33,6 +34,15 @@ def parse_amount(text: str) -> int | None:
     if unit not in _UNITS:
         return None
     return int(number * _UNITS[unit])
+
+
+def find_amounts(line: str) -> list[int]:
+    """Every clear amount of money printed in a line of text."""
+    pattern = (
+        r"(?:Rs\.?|INR|₹)?\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:crores?|cr|lakhs?|lacs?)\b)?"
+    )
+    found = (parse_amount(text) for text in re.findall(pattern, line, re.IGNORECASE))
+    return [amount for amount in found if amount is not None]
 
 
 def show_rupees(amount: int) -> str:

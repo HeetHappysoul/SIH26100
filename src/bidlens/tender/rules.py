@@ -1,13 +1,12 @@
 """Reads the tender into TenderRules. Same deal: AI proposes, code verifies."""
 
-import re
 from pathlib import Path
 
 from pydantic import BaseModel, Field, ValidationError
 
 from bidlens.ai import AIError, AIProvider, AIRequest, Usage, fingerprint
 from bidlens.checks.parse import parse_amount
-from bidlens.pdf_text import UnreadablePDF, quote_on_page, read_pages
+from bidlens.pdf_text import UnreadablePDF, quote_on_page, read_pages, states
 from bidlens.schemas import DocType, RuleSource, Strict, TenderRules
 
 from .clauses import split_clauses
@@ -131,10 +130,6 @@ def _parse(name: str, value: str) -> object:
     return text.lower() == "yes"
 
 
-def _plain(text: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", text.casefold())
-
-
 def verify_rules(answer: TenderAnswer, pages: list[str]) -> TenderReading:
     """A rule we can't confirm becomes a problem. It is never silently dropped."""
     given: dict[str, list[RuleAnswer]] = {}
@@ -160,7 +155,7 @@ def verify_rules(answer: TenderAnswer, pages: list[str]) -> TenderReading:
             continue
         if name in ("bid_number", "item", "quantity", "min_avg_turnover_inr"):
             # The final figure must be in the last clause quoted.
-            if _plain(item.value) not in _plain(good[-1].quote):
+            if not states(item.value, good[-1].quote):
                 problems.append(f"The quote does not support this rule: {label}.")
                 continue
         try:
