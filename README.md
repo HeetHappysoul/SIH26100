@@ -57,6 +57,11 @@ I tuned BidLens on 20 practice bidders. Then I froze the code (tag `benchmark-fr
 
 The last column re-scores the same saved answers after I fixed those faults. I had seen the mistakes by then, so it shows that the fixes work, not how BidLens would do on new tenders. The one remaining miss is deliberate: when a later clause changes an exemption, BidLens asks the officer to read it.
 
+Two comparisons on the 20 practice bidders:
+
+- **Without the name investigation,** a company that had legally changed its name was marked red (19/20 right). With it, 20/20.
+- **Searching the tender for relevant clauses first (BM25)** found the same rules as reading all of it, with 2,000 tokens per tender instead of 8,900. That is only two tenders, so whole-tender reading stays the default.
+
 One bidder costs 1 AI call and about 2,900 tokens. Every run is saved in [results/](results/).
 
 ## What went wrong, and what I changed
