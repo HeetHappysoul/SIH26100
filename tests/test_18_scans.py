@@ -60,6 +60,14 @@ def test_a_number_that_only_the_second_reading_saw_is_reported():
     assert UNCLEAR in agreed(first, second)
 
 
+def test_a_missed_space_is_not_a_disagreement():
+    assert agreed([line("8.2 Turnover")], [line("8.2Turnover")]) == "8.2 Turnover"
+
+
+def test_a_space_inside_a_number_is_a_disagreement():
+    assert UNCLEAR in agreed([line("Rs. 1 43 Cr")], [line("Rs. 143 Cr")])
+
+
 def test_different_spelling_without_digits_is_not_a_problem():
     assert agreed([line("M. lyer")], [line("M. Iyer")]) == "M. lyer"
 

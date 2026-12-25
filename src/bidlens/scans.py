@@ -25,7 +25,7 @@ UNCLEAR = "[unclear]"
 SIZES = (2000, 1500)  # the longest side of the picture, in pixels, for each reading
 PICTURE_SHARE = 0.5  # a page mostly covered by a picture is a scan
 _MOST_UNCLEAR = 2  # more than this on one page, and none of it is trusted
-_VERSION = "2"
+_VERSION = "3"
 
 # PDFium can crash if two threads use it, and each visitor has their own thread.
 PDFIUM = Lock()
@@ -81,7 +81,8 @@ def read_scan(path: Path, number: int) -> str:
         return json.loads(kept.read_text(encoding="utf-8"))
     first, second = (rows(path, number, size) for size in SIZES)
     text = agreed(first, second)
-    if text.count(UNCLEAR) > _MOST_UNCLEAR:
+    # A long item list may have a few more gaps than a certificate.
+    if text.count(UNCLEAR) > max(_MOST_UNCLEAR, len(_NUMBER.findall(text)) // 10):
         text = ""
     if kept:
         kept.parent.mkdir(parents=True, exist_ok=True)
@@ -184,12 +185,33 @@ def _numbers(line: Line) -> list[str]:
     return _NUMBER.findall(as_text(line))
 
 
+def _same_characters(line: Line) -> str:
+    """The row without its spaces, because OCR often misses one: "8.2Turnover". A
+    space between two digits stays, because "1 43" and "143" are different numbers."""
+    return re.sub(r"(?<![\d.,])\s+|\s+(?![\d.,])", "", as_text(line))
+
+
 def agreed(first: list[Line], second: list[Line]) -> str:
     """The first reading, with every number that the second one doesn't confirm
     replaced by [unclear]. A row that only the second one saw is added as unclear."""
-    confirmed = Counter(n for line in second for n in _numbers(line))
-    lines = []
+    same = Counter(map(_same_characters, first)) & Counter(
+        map(_same_characters, second)
+    )
+    left = Counter(same)
+    others = []  # rows of the second reading that the first one doesn't have
+    for line in second:
+        if left[_same_characters(line)] > 0:
+            left[_same_characters(line)] -= 1
+        else:
+            others.append(line)
+    confirmed = Counter(n for line in others for n in _numbers(line))
+    lines, seen = [], 0
     for line in first:
+        if same[_same_characters(line)] > 0:
+            same[_same_characters(line)] -= 1
+            lines.append(as_text(line))
+            continue
+        seen += len(_numbers(line))
 
         def keep(match: re.Match) -> str:
             if confirmed[match[0]] > 0:
@@ -198,7 +220,6 @@ def agreed(first: list[Line], second: list[Line]) -> str:
             return UNCLEAR
 
         lines.append(_NUMBER.sub(keep, as_text(line)))
-    seen = sum(len(_numbers(line)) for line in first)
-    if sum(len(_numbers(line)) for line in second) > seen:
+    if sum(len(_numbers(line)) for line in others) > seen:
         lines.append(UNCLEAR)  # the second reading found a number the first missed
     return "\n".join(lines)
