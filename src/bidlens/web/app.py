@@ -46,7 +46,7 @@ STYLE = """
   .block-container { max-width: 1080px; padding-top: 3.5rem; }
   .stButton button, .stDownloadButton button, .stFormSubmitButton button,
   [data-testid="stFileUploader"] section button { min-height: 44px; }
-  .stRadio [role="radiogroup"] label { min-height: 44px; align-items: center; }
+  .stForm .stRadio [role="radiogroup"] label { min-height: 44px; align-items: center; }
   .bl-lead { font-size: 1.125rem; line-height: 1.6; color: #34414F;
     max-width: 62ch; margin: 0; }
   .bl-muted { color: #465361; margin: 0; }

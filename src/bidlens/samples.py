@@ -4,6 +4,7 @@ Saving them means a visitor sees real AI output at once, without a key and witho
 using the free limit. Each file says which model made it and when.
 """
 
+import json
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -87,4 +88,11 @@ def load_saved(key: str) -> TenderRun | None:
     path = SAVED / f"{key}.json"
     if not path.exists():
         return None
-    return TenderRun.model_validate_json(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    # A verdict can't be loaded, only calculated. A saved one that differs from the
+    # calculation means the file was edited.
+    saved = [bidder["report"].pop("verdict") for bidder in data["bidders"]]
+    run = TenderRun.model_validate_json(json.dumps(data))
+    if saved != [bidder.report.verdict for bidder in run.bidders]:
+        raise ValueError(f"{path.name} was changed after it was saved.")
+    return run

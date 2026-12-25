@@ -156,7 +156,7 @@ def html(app):
 def test_from_first_click_to_recorded_decision(page):
     app = press(page(), "Try with sample tender")
     opens = [b.label for b in app.button if b.label.startswith("Open bidder")]
-    assert len(opens) == len(set(opens)) == 10
+    assert len(opens) == len(set(opens)) == 9
 
     app = press(app, "Open bidder 1")
     assert app.radio[0].value is None  # BidLens never suggests a decision
@@ -234,10 +234,29 @@ def test_a_bad_upload_gets_a_message_and_leaves_no_files(
     assert list(temp_home.glob("bidlens-*")) == []
 
 
-def test_the_sample_never_uses_the_real_ai(page, monkeypatch):
+def test_the_sample_needs_no_live_ai_and_says_who_read_it(page, monkeypatch):
     monkeypatch.setenv("BIDLENS_AI", "gemini")  # and there is no key
+    app = page()
+    assert "were read by gemini-" in html(app) and "saved" in html(app)
+    app = press(app, "Try with sample tender")
+    assert "Saved result: read by gemini-" in html(app)
+
+
+def test_the_forged_certificate_shows_both_figures_and_the_page(page):
     app = press(page(), "Try with sample tender")
-    assert app.session_state.run.ai_model == "fixed-answers"
+    app.session_state.view = "bidder"
+    app.session_state.bidder_id = "false_correction"
+    app = app.run()
+    assert "The trap" in app.info[0].value
+    assert "two figures for" in html(app) and "99.00" in html(app)
+    app = press(app, "See it in the document")
+
+
+def test_uploads_have_no_document_view_because_the_files_are_gone(page):
+    app = press(page(), "Try with sample tender")
+    app.session_state.source = "upload"
+    app = press(app, "Open bidder 1")
+    assert "See it in the document" not in [b.label for b in app.button]
 
 
 def test_text_from_documents_cannot_become_markup(page):

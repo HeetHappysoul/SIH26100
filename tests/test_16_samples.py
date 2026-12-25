@@ -5,6 +5,7 @@ from io import BytesIO
 import pytest
 from PIL import Image, ImageChops
 
+import bidlens.samples as samples_module
 from bidlens.agent.flow import Flow
 from bidlens.page_image import page_with_highlight
 from bidlens.pdf_text import quote_on_page, read_pages
@@ -82,6 +83,16 @@ def test_saved_results_are_what_todays_code_makes_of_the_saved_ai_answers(key, d
         )
         again = flow.run(bidder_folder(key, audit.bidder_id, world, hard))
         assert again.report == audit.report
+
+
+@pytest.mark.skipif(not SAVED, reason="no saved run yet")
+def test_an_edited_verdict_is_refused(tmp_path, monkeypatch):
+    text = (samples_module.SAVED / f"{SAVED[0]}.json").read_text(encoding="utf-8")
+    edited = text.replace('"verdict": "red"', '"verdict": "green"', 1)
+    (tmp_path / "x.json").write_text(edited, encoding="utf-8")
+    monkeypatch.setattr(samples_module, "SAVED", tmp_path)
+    with pytest.raises(ValueError, match="was changed"):
+        load_saved("x")
 
 
 def test_no_saved_hard_case_is_wrongly_green(data):
