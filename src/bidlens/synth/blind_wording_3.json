@@ -1,0 +1,100 @@
+{
+ "labels": {
+  "Registration Number": "GST Regn. No. (15 characters)",
+  "GSTIN": "GST Regn. No. (15 characters)",
+  "GST Identification No": "GST Regn. No. (15 characters)",
+  "Legal Name": "Name of Taxpayer as per Law",
+  "Trade Name, if any": "Business / Trading Style (if used)",
+  "Constitution of Business": "Nature of Constitution",
+  "Address of Principal Place of Business": "Main Business Premises (Address)",
+  "Date of Liability": "GST Registration Effective From",
+  "Valid Until": "Validity Ends On",
+  "Type of Registration": "Taxpayer Category",
+  "Name": "Name of Card Holder",
+  "Date of Incorporation / Formation": "Incorporated / Formed On",
+  "Date of Formation": "Incorporated / Formed On",
+  "Permanent Account Number": "Income Tax PAN",
+  "Udyam Registration Number": "Udyam Regn. No.",
+  "Name of Enterprise": "Enterprise Name (as registered)",
+  "Major Activity": "Principal Line of Activity",
+  "Official Address of Enterprise": "Registered Office of the Unit",
+  "Date of Udyam Registration": "Registered under Udyam On",
+  "Classification Year": "Year of Classification",
+  "Enterprise Type": "MSME Category",
+  "Name of the Entity": "Name of Client / Firm",
+  "PAN": "PAN of the Firm",
+  "Date of Issue": "Certificate Dated",
+  "Financial Year": "F.Y. Ended / Period",
+  "Turnover": "Gross Sales (Rs.)",
+  "Net Profit": "Profit after Tax (Rs.)",
+  "Goods and Services Tax: Registration Record": "GST: Certificate of Enrolment",
+  "GST Registration Details": "Particulars of GST Taxpayer",
+  "Permanent Account Number Card": "PAN Card (Income Tax Department)",
+  "Income Tax: PAN Card": "Income Tax PAN: Holder's Card",
+  "Udyam Registration Record": "Udyam Certificate of Registration",
+  "MSME: Udyam Details": "MSME Unit: Udyam Particulars",
+  "Turnover Certificate": "Chartered Accountant's Sales Certificate",
+  "To Whom It May Concern": "Certificate for Tender Purposes",
+  "prose name": "We have examined the audited books of account of {name} and certify that the figures given below are drawn from them.",
+  "prose pan": "The said concern is assessed to income tax under PAN {pan}.",
+  "prose year": "During the financial year {year} the concern recorded a turnover of {amount}, and its net profit for that year stood at {profit}."
+ },
+ "tenders": {
+  "tender_9": {
+   "item": "Horizontal Centrifugal Water Pump Sets, 15 kW, Cast Iron Casing",
+   "turnover_clause": "The bidder shall have a minimum average annual turnover of Rs. 8.25 crore during the last three financial years. Bids not meeting this requirement shall be summarily rejected.",
+   "mse_clause": "Micro and Small Enterprises shall not be entitled to any exemption from the minimum turnover requirement. Holding a Udyam registration shall not alter this position.",
+   "startup_clause": "Startups recognised by DPIIT shall also be required to satisfy the minimum turnover requirement in full. No exemption shall be granted to them on this account.",
+   "docs_clause": "The bidder shall upload legible copies of the GST registration certificate, the PAN card and a turnover certificate issued by a Chartered Accountant. All three documents are mandatory.",
+   "debarment_clause": "A bidder who stands debarred or blacklisted by any government body as on the date of bid submission shall not be eligible to participate in this tender.",
+   "amendment": "Corrigendum: The condition relating to minimum average annual turnover over the last three financial years is hereby amended. The figure of Rs. 8.25 crore shall be deleted and substituted by Rs. 6.40 crore. All other terms shall remain unchanged."
+  },
+  "tender_10": {
+   "item": "Heavy Duty Slotted Angle Steel Storage Racks, Five Shelf",
+   "turnover_clause": "Please note that we need bidders whose yearly turnover, averaged over the last three financial years, is at least Rs. 1,35,00,000 (Rupees One Crore Thirty Five Lakh only).",
+   "mse_clause": "We are not offering any turnover exemption to Micro and Small Enterprises in this purchase. MSE bidders, including those with Udyam registration, must meet the same turnover figure as everyone else.",
+   "startup_clause": "If you are a DPIIT-recognised startup, you still need to meet the turnover figure. There is no exemption for startups in this purchase.",
+   "docs_clause": "Along with your bid, please attach your GST registration certificate, your PAN card and a turnover certificate signed by a Chartered Accountant. We cannot consider a bid if any of these is missing.",
+   "debarment_clause": "You cannot take part in this bid if any government body has debarred or blacklisted you and that order is still in force.",
+   "amendment": "Change to the condition on Micro and Small Enterprises: we had earlier said that MSEs would get no turnover exemption, and this is now withdrawn. MSEs that hold Udyam registration and manufacture the offered item themselves are exempt from the minimum turnover requirement. Traders will not get this exemption."
+  },
+  "tender_11": {
+   "item": "Three Phase Air Cooled Welding Transformers, 400 A",
+   "turnover_clause": "Financial standing: average annual turnover for the last three financial years to be not less than INR 310 lakh. Firms below this limit will be treated as non-responsive.",
+   "mse_clause": "MSE relaxation: Micro and Small Enterprises with valid Udyam registration, being manufacturers of the tendered item, are exempted from the minimum turnover criterion. Traders and resellers are not covered by this exemption.",
+   "startup_clause": "Startup relaxation: nil. DPIIT-recognised startups are to fulfil the minimum turnover criterion like any other tenderer.",
+   "docs_clause": "Documents to be enclosed with the offer: GST registration certificate; PAN card; annual turnover certificate from a practising Chartered Accountant. Offers received without any of these are liable to be ignored.",
+   "debarment_clause": "Firms presently under debarment or blacklisting by any government body are ineligible, and offers received from such firms will not be evaluated.",
+   "amendment": "Amendment to the startup relaxation condition: for the earlier entry denying relaxation to startups, read as follows. Startups recognised by DPIIT are exempted from the minimum turnover criterion of this tender. Remaining conditions stand as already notified."
+  }
+ },
+ "scanners": {
+  "tender_9": {
+   "dpi": 190,
+   "tilt": 0.4,
+   "blur": 0.35,
+   "noise": 5,
+   "paper": 248,
+   "ink": 24,
+   "quality": 78
+  },
+  "tender_10": {
+   "dpi": 160,
+   "tilt": 1.1,
+   "blur": 0.5,
+   "noise": 10,
+   "paper": 238,
+   "ink": 38,
+   "quality": 62
+  },
+  "tender_11": {
+   "dpi": 130,
+   "tilt": 1.8,
+   "blur": 0.7,
+   "noise": 16,
+   "paper": 228,
+   "ink": 54,
+   "quality": 45
+  }
+ }
+}
