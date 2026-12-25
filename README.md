@@ -77,7 +77,12 @@ I tested BidLens blind three times, each time on 30 synthetic bidders it had nev
 
 One tender rule of 27 was also wrong: the AI listed the Udyam certificate as required for everyone. It changed no result here, but it could flag an honest bidder.
 
-After the fixes, tests 1 and 2 score 29/30 each. Those runs aren't blind, so they don't count.
+Two fixes came after test 3, so no blind test covers them yet:
+
+- **That tender rule.** A clause that only offers an exemption no longer makes a paper required for everyone.
+- **Scanned tenders.** Before, one scanned page inside a text tender was ignored in silence, even if it changed the turnover limit. Now it is read, or no bidder can go green. Three fully scanned practice tenders gave all 27 rules correctly, at about 3 minutes each.
+
+With today's code, tests 1 and 2 score 29/30 each, and test 3 still scores 28/30. Those runs aren't blind, so they don't count.
 
 How far to trust this:
 
@@ -113,7 +118,7 @@ The lesson: a fake AI in tests proves the parts fit together. It can't show how 
 
 - **All data is invented:** companies, documents and portals. Real certificates are messier, so expect lower scores on them.
 - **A forged document that agrees with itself** is caught only if a portal record contradicts it. The portals here are mock ones.
-- **Scans:** only printed text, in bidder documents. A page that is too poor becomes "needs a closer look". Handwriting isn't supported, and the tender itself must be a text PDF. The scans I tested are made by code, not by a real scanner.
+- **Scans:** printed text only, not handwriting. A page that is too poor becomes "needs a closer look". The scans I tested are made by code, not by a real scanner.
 - **Yes/no tender rules,** such as "MSEs are exempt", are read by the AI. Code checks that the quote exists, not that it means yes. The page shows each quote so the officer can.
 - There is no login, so this is for local use and demos. [How the public demo is kept safe](docs/HOSTING.md).
 
