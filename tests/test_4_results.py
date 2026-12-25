@@ -103,3 +103,16 @@ def test_no_checks_is_not_green():
 def test_verdict_cannot_be_set_from_outside():
     with pytest.raises(ValidationError):
         BidderReport(bidder_id="b", checks=[flag(Severity.RED)], verdict="green")
+
+
+def test_only_not_applicable_checks_is_not_green():
+    na = CheckResult(check_id="x", status=Status.NOT_APPLICABLE, message="n/a")
+    assert BidderReport(bidder_id="b", checks=[na]).verdict == Verdict.AMBER
+
+
+@pytest.mark.parametrize(
+    "blank", [{"source": " ", "quote": "x"}, {"source": "a.pdf", "quote": " "}]
+)
+def test_blank_evidence_is_rejected(blank):
+    with pytest.raises(ValidationError):
+        Evidence(**blank)

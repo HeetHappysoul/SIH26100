@@ -1,8 +1,9 @@
 """What the checks produce, and what the officer finally sees."""
 
 from enum import StrEnum
+from typing import Annotated
 
-from pydantic import Field, computed_field, model_validator
+from pydantic import Field, StringConstraints, computed_field, model_validator
 
 from .common import Strict
 
@@ -25,10 +26,13 @@ class Verdict(StrEnum):
     RED = "red"
 
 
+NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
 class Evidence(Strict):
-    source: str = Field(description='A file name, or a portal like "portal:gst".')
+    source: NonBlank = Field(description='A file name, or a portal like "portal:gst".')
     page: int | None = Field(default=None, ge=1)
-    quote: str
+    quote: NonBlank
 
 
 class CheckResult(Strict):
@@ -60,7 +64,7 @@ class BidderReport(Strict):
     @property
     def verdict(self) -> Verdict:
         """Computed by code from the checks. Nobody sets it, not even the LLM."""
-        if not self.checks:
+        if all(c.status == Status.NOT_APPLICABLE for c in self.checks):
             return Verdict.AMBER  # nothing checked is not "safe"
         if any(
             c.status == Status.FLAG and c.severity == Severity.RED for c in self.checks
