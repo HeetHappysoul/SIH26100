@@ -6,9 +6,9 @@ from bidlens.schemas import BidderReport, CheckResult, Evidence, Verdict
 from bidlens.scoring import score
 
 
-def test_checks_on_perfect_fields(world):
+def test_checks_on_perfect_fields_without_the_investigation(world):
     """Only the renamed companies (F8) are wrong. They need the investigation."""
-    scores = evaluate(World.load(world), "all", "truth").scores
+    scores = evaluate(World.load(world), "all", "truth", agent=False).scores
     assert scores.fault_catch.hits == scores.fault_catch.total == 24
     assert {m.case for m in scores.misses} == {"F8"}
     assert scores.false_flags.hits == len(scores.misses) == 3

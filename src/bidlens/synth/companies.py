@@ -10,7 +10,7 @@ from bidlens.ids import gstin_check_digit
 YEARS = ("2023-24", "2024-25", "2025-26")
 LAKH = 100_000
 
-_STARTS = "Kav Nir Tar Vel Zor Mith Ard Sul Prav Bhav Hem Rud Yash Oj Dhar Ish".split()
+_STARTS = "Kelv Nir Tar Vel Zor Mith Ard Sul Prav Bhav Hem Rud Yash Oj Dhar Ish".split()
 _ENDS = "eri onika amba ashtra entu ovya undra ilesh arun evika".split()
 _TRADES = [
     ("Flowtech", "28132", "Manufacture of pumps, compressors, taps and valves"),

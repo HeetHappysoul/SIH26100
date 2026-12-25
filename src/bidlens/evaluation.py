@@ -13,8 +13,11 @@ from pathlib import Path
 
 from pydantic import Field
 
+from bidlens.agent.flow import Flow
+from bidlens.agent.investigate import Investigation
 from bidlens.ai import AIProvider, Usage
-from bidlens.checks import Case, run_checks
+from bidlens.ai.fake import FakeProvider
+from bidlens.ai.scripts import SCRIPTS
 from bidlens.checks.parse import parse_amount, parse_date
 from bidlens.pdf_text import read_pages
 from bidlens.portals import MockPortals
@@ -64,6 +67,7 @@ class RunRecord(Strict):
     model: str
     split: str
     tender_method: str
+    agent: str = "off"
     data: str = "synthetic"
     world_seed: int
     scores: Scores
@@ -72,6 +76,7 @@ class RunRecord(Strict):
     reports: list[BidderReport] = Field(default_factory=list)
     readings: list[FolderReading] = Field(default_factory=list)
     tender_readings: list[TenderReading] = Field(default_factory=list)
+    investigations: dict[str, Investigation] = Field(default_factory=dict)
 
 
 @dataclass
@@ -206,6 +211,7 @@ def evaluate(
     source: str,
     provider: AIProvider | None = None,
     tender_method: str = "whole",
+    agent: bool = True,
 ) -> RunRecord:
     """truth and regex use the tender rules from the answer key, so they test one
     thing at a time. fake and gemini read the tender too."""
@@ -227,24 +233,27 @@ def evaluate(
             score_rules(record.tenders, tender, readings[tender.tender_id])
         record.tender_readings = list(readings.values())
 
+    planner = None
+    if agent:
+        # Without an AI, a plain-code planner chooses the lookups.
+        planner = provider or FakeProvider({}, SCRIPTS)
+    record.agent = planner.model if planner else "off"
     pairs, read_pairs = [], []
     for bidder in world.bidders(split):
-        reading = _read(world, bidder, source, provider)
-        if tender := readings.get(bidder.tender_id):
-            rules, problems = tender.rules, tender.problems
-        else:
-            rules, problems = world.truth.tender(bidder.tender_id).rules, []
-        case = Case(
-            folder=reading.folder,
-            rules=rules,
+        tender = readings.get(bidder.tender_id)
+        flow = Flow(
+            rules=(tender or world.truth.tender(bidder.tender_id)).rules,
+            rule_problems=tender.problems if tender else [],
             portals=world.portals,
             as_of=world.as_of,
-            rule_problems=problems,
-            unreadable_files=reading.unreadable_files,
+            reader=lambda _, b=bidder: _read(world, b, source, provider),
+            planner=planner,
         )
-        report = BidderReport(bidder_id=bidder.bidder_id, checks=run_checks(case))
-        pairs.append((bidder, report))
-        read_pairs.append((bidder, reading))
+        audit = flow.run(world.folder(bidder))
+        pairs.append((bidder, audit.report))
+        read_pairs.append((bidder, audit.reading))
+        if audit.investigation:
+            record.investigations[bidder.bidder_id] = audit.investigation
     record.scores = score(pairs)
     record.reports = [report for _, report in pairs]
     if source != "truth":
@@ -279,9 +288,16 @@ _CAUTION = {
 def show_record(record: RunRecord) -> str:
     lines = [
         f"\n{record.source} ({record.model}), {record.split} split, tender: "
-        f"{record.tender_method}",
+        f"{record.tender_method}, investigation: {record.agent}",
         show(record.scores),
     ]
+    if record.investigations:
+        lines.append("  Investigations")
+        for bidder_id, found in record.investigations.items():
+            lines.append(
+                f"        {bidder_id}: {len(found.lookups)} lookup(s). "
+                f"{found.conclusion}"
+            )
     if reading := record.reading:
         lines += [
             f"  Fields correct     {reading.fields_correct}",
@@ -320,6 +336,8 @@ def save_record(record: RunRecord, home: Path = Path("results")) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     stamp = record.created.replace(":", "").replace("+0000", "Z")
     method = record.tender_method.replace(" ", "-")
-    path = folder / f"{stamp}_{record.source}_{record.split}_{method}.json"
+    agent = "agent-off" if record.agent == "off" else "agent-on"
+    name = f"{stamp}_{record.source}_{record.split}_{method}_{agent}.json"
+    path = folder / name
     path.write_text(record.model_dump_json(indent=1), encoding="utf-8", newline="\n")
     return path

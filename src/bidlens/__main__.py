@@ -6,6 +6,8 @@ from pathlib import Path
 from bidlens.ai import AIError
 from bidlens.synth.world import WORLD
 
+MAX_BIDDERS = 10
+
 
 def build_world(args: argparse.Namespace) -> None:
     from bidlens.synth.world import build_world as build
@@ -43,9 +45,76 @@ def evaluate(args: argparse.Namespace) -> None:
     if args.source in ("fake", "gemini"):
         settings = load_settings().model_copy(update={"ai": args.source})
         provider = get_provider(settings, args.world)
-    record = run(world, args.split, args.source, provider, args.tender)
+    record = run(
+        world, args.split, args.source, provider, args.tender, args.agent == "on"
+    )
     print(show_record(record))
     print(f"  Saved to {save_record(record)}")
+
+
+def check_key(args: argparse.Namespace) -> None:
+    """One tiny real request, to prove the key and the model name work."""
+    import time
+
+    from pydantic import BaseModel
+
+    from bidlens.ai import AIRequest
+    from bidlens.ai.gemini import GeminiProvider
+    from bidlens.settings import load_settings
+
+    class Hello(BaseModel):
+        word: str
+
+    provider = GeminiProvider(load_settings())
+    request = AIRequest(
+        task="hello",
+        instructions="Copy the one word in capitals.",
+        content=f"The word is READY. (check {time.time():.0f})",  # avoids the cache
+        schema=Hello,
+    )
+    reply = provider.ask(request)
+    if reply.data != {"word": "READY"}:
+        raise SystemExit(f"Gemini answered, but not as expected: {reply.data}")
+    print(f"The key works. {provider.model} answered in {reply.usage.seconds} s.")
+
+
+def check(args: argparse.Namespace) -> None:
+    """Checks one tender's bidders and writes the audit record."""
+    from datetime import date
+
+    from bidlens.agent.flow import Flow
+    from bidlens.ai import get_provider
+    from bidlens.portals import MockPortals
+    from bidlens.reading.extract import read_with_ai
+    from bidlens.settings import load_settings
+    from bidlens.tender.rules import read_tender
+
+    folders = sorted(p for p in args.bidders.iterdir() if p.is_dir())
+    if not 1 <= len(folders) <= MAX_BIDDERS:
+        raise SystemExit(f"Expected 1 to {MAX_BIDDERS} bidder folders.")
+    provider = get_provider(load_settings(), args.world)
+    tender = read_tender(args.tender, provider, args.search)
+    print(f"{tender.rules.bid_number}: {tender.rules.item}  (AI: {provider.model})")
+    for problem in tender.problems:
+        print(f"  CHECK THE TENDER: {problem}")
+    flow = Flow(
+        rules=tender.rules,
+        rule_problems=tender.problems,
+        portals=MockPortals.from_file(args.world / "portals.json"),
+        as_of=date.fromisoformat(args.as_of),
+        reader=lambda folder: read_with_ai(folder, provider),
+        planner=provider,
+        writer=provider if args.explain else None,
+    )
+    args.out.mkdir(parents=True, exist_ok=True)
+    for folder in folders:
+        audit = flow.run(folder)
+        path = args.out / f"{folder.name}.json"
+        path.write_text(audit.model_dump_json(indent=1), encoding="utf-8")
+        name = audit.reading.folder.bidder_name
+        print(f"\n[{audit.report.verdict.upper()}] {folder.name}  {name}")
+        print(f"  {audit.summary.text}")
+    print(f"\nAudit records are in {args.out}. The officer decides, not BidLens.")
 
 
 def retrieval(args: argparse.Namespace) -> None:
@@ -79,8 +148,25 @@ def main() -> None:
         "--source", choices=["truth", "regex", "fake", "gemini"], default="truth"
     )
     score.add_argument("--tender", choices=["bm25", "hybrid", "whole"], default="whole")
+    score.add_argument(
+        "--agent", choices=["on", "off"], default="on", help="investigation step"
+    )
     score.add_argument("--final", action="store_true", help="allow the test split")
     score.set_defaults(run=evaluate)
+
+    bids = commands.add_parser("check", help="check the bidders for one tender")
+    sample = WORLD / "tenders" / "tender_1"
+    bids.add_argument("--tender", type=Path, default=sample / "tender.pdf")
+    bids.add_argument("--bidders", type=Path, default=sample / "bidders")
+    bids.add_argument("--world", type=Path, default=WORLD)
+    bids.add_argument("--as-of", default="2026-12-01", help="closing date of the bid")
+    bids.add_argument("--search", choices=["bm25", "hybrid", "whole"], default="whole")
+    bids.add_argument("--explain", action="store_true", help="let the AI summarise")
+    bids.add_argument("--out", type=Path, default=Path("results/local/audit"))
+    bids.set_defaults(run=check)
+
+    key = commands.add_parser("check-key", help="test the Gemini key with one call")
+    key.set_defaults(run=check_key)
 
     search = commands.add_parser("retrieval", help="score keyword search, no AI")
     search.add_argument("--world", type=Path, default=WORLD)
