@@ -56,21 +56,26 @@ def check_key(args: argparse.Namespace) -> None:
 
     from pydantic import BaseModel
 
-    from bidlens.ai import AIRequest
+    from bidlens.ai import AIError, AIRequest
     from bidlens.ai.gemini import GeminiProvider
     from bidlens.settings import load_settings
 
     class Hello(BaseModel):
         word: str
 
-    provider = GeminiProvider(load_settings())
+    # One short try, so a busy model is reported in under a minute.
+    settings = load_settings().model_copy(update={"timeout_s": 45})
+    provider = GeminiProvider(settings, attempts=1)
     request = AIRequest(
         task="hello",
         instructions="Copy the one word in capitals.",
         content=f"The word is READY. (check {time.time():.0f})",  # avoids the cache
         schema=Hello,
     )
-    reply = provider.ask(request)
+    try:
+        reply = provider.ask(request)
+    except AIError as error:
+        raise SystemExit(str(error)) from None
     if reply.data != {"word": "READY"}:
         raise SystemExit(f"Gemini answered, but not as expected: {reply.data}")
     print(f"The key works. {provider.model} answered in {reply.usage.seconds} s.")

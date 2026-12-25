@@ -40,6 +40,7 @@ class GeminiProvider:
         cache: Path = CACHE,
         client: genai.Client | None = None,
         sleep: Callable[[float], None] = time.sleep,
+        attempts: int = _ATTEMPTS,
     ):
         key = settings.gemini_api_key.get_secret_value()
         if not key and client is None:
@@ -53,6 +54,7 @@ class GeminiProvider:
         self._last_call = float("-inf")
         self._cache = cache
         self._sleep = sleep
+        self._attempts = attempts
         self._client = client or genai.Client(
             api_key=key,
             http_options=types.HttpOptions(timeout=settings.timeout_s * 1000),
@@ -114,7 +116,7 @@ class GeminiProvider:
 
     def _call[T](self, send: Callable[[], T]) -> T:
         problem = ""
-        for attempt in range(_ATTEMPTS):
+        for attempt in range(self._attempts):
             self._wait_for_turn()
             try:
                 return send()
@@ -132,9 +134,13 @@ class GeminiProvider:
             except httpx.TransportError as error:
                 problem = f"network problem ({type(error).__name__})"
                 delay = 2.0**attempt * 2
-            if attempt < _ATTEMPTS - 1:
+            if attempt < self._attempts - 1:
                 self._sleep(delay)
-        raise AIError(f"Gemini did not answer after {_ATTEMPTS} tries: {problem}.")
+        raise AIError(
+            f"Gemini did not answer ({problem}, tries: {self._attempts}). The key was "
+            f"not rejected. {self.model} may be busy or over its per-minute limit, so "
+            "try again later."
+        )
 
     def _wait_for_turn(self) -> None:
         wait = self._last_call + self._gap - time.monotonic()

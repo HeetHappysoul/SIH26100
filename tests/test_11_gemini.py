@@ -89,7 +89,7 @@ def test_temporary_errors_are_retried_and_googles_delay_is_respected(make):
 
 def test_it_gives_up_in_the_end(make):
     provider, sent, _ = make(*[error(503)] * 9)
-    with pytest.raises(AIError, match="did not answer after 5 tries"):
+    with pytest.raises(AIError, match="error 503, tries: 5.*not rejected"):
         provider.ask(REQUEST)
     assert len(sent) == 5
 
