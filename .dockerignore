@@ -1,0 +1,9 @@
+# Leave everything out, then add only what the app needs. So .env can't get in.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!.streamlit
+!src
+.streamlit/secrets.toml
+**/__pycache__
