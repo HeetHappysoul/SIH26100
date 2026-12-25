@@ -64,7 +64,7 @@ def test_saved_results_are_what_todays_code_makes_of_the_saved_ai_answers(key, d
     run = load_saved(key)
     for audit in run.bidders:
 
-        def reread(folder):
+        def reread(folder, audit=audit):
             files, unreadable = load_files(folder)
             answer = FolderAnswer.model_validate(audit.reading.raw_answer)
             reading = assemble(folder.name, files, answer)
