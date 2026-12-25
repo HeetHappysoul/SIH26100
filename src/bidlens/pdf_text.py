@@ -46,12 +46,15 @@ def find_spans(needle: str, page: str) -> list[tuple[int, int]]:
 
 
 def quote_covering(value: str, quote: str, page: str) -> str | None:
-    """Lengthens a quote that stops in the middle of the value, as happens when a
-    value runs onto a second line. Both must be printed on the page and overlap, and
-    the new quote is the page's own text. Otherwise the answer is None."""
+    """Lengthens a quote that stops too early: in the middle of a value that runs onto
+    a second line, or at the label just before it. Both must be printed on the page
+    with nothing between them, and the new quote is the page's own text. Otherwise the
+    answer is None."""
     for quote_start, quote_end in find_spans(quote, page):
         for start, end in find_spans(value, page):
-            if start < quote_end and quote_start < end:
+            overlap = start < quote_end and quote_start < end
+            next_to = quote_end <= start and not page[quote_end:start].strip(" \n:")
+            if overlap or next_to:
                 return page[min(start, quote_start) : max(end, quote_end)]
     return None
 

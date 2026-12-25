@@ -19,7 +19,10 @@ class Rate(Strict):
     def __str__(self) -> str:
         if not self.total:
             return "no cases"
-        return f"{self.hits}/{self.total} ({100 * self.hits / self.total:.0f}%)"
+        percent = 100 * self.hits / self.total
+        if percent > 99 and self.hits < self.total:
+            return f"{self.hits}/{self.total} (over 99%)"  # never rounded up to 100
+        return f"{self.hits}/{self.total} ({percent:.0f}%)"
 
 
 class Miss(Strict):

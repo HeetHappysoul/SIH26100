@@ -1,0 +1,94 @@
+"""The web page shows saved AI results. These tests keep them honest."""
+
+from io import BytesIO
+
+import pytest
+from PIL import Image, ImageChops
+
+from bidlens.agent.flow import Flow
+from bidlens.page_image import page_with_highlight
+from bidlens.pdf_text import quote_on_page, read_pages
+from bidlens.reading.answers import FolderAnswer
+from bidlens.reading.extract import assemble, load_files
+from bidlens.samples import (
+    SAMPLES,
+    SampleData,
+    bidder_folder,
+    load_saved,
+    tender_file,
+)
+from bidlens.schemas import Verdict
+
+SAVED = [s.key for s in SAMPLES if load_saved(s.key)]
+
+
+@pytest.fixture(scope="module")
+def data(world, tmp_path_factory):
+    hard = tmp_path_factory.mktemp("samples") / "hard"
+    return SampleData.prepare(world, hard), world, hard
+
+
+def test_only_the_quote_is_highlighted(world):
+    pdf = world / "tenders" / "tender_1" / "tender.pdf"
+    line = next(x for x in read_pages(pdf)[0].splitlines() if "Quantity" in x)
+    plain, marked = (
+        Image.open(BytesIO(page_with_highlight(pdf, 1, quotes)))
+        for quotes in ([], [line])
+    )
+    left, top, right, bottom = ImageChops.difference(plain, marked).getbbox()
+    assert right - left > 100 and bottom - top < 60
+    missing = Image.open(BytesIO(page_with_highlight(pdf, 1, ["not on this page"])))
+    assert ImageChops.difference(plain, missing).getbbox() is None
+
+
+@pytest.mark.parametrize("key", SAVED)
+def test_saved_results_come_from_a_real_model_and_every_quote_is_on_its_page(key, data):
+    _, world, hard = data
+    run = load_saved(key)
+    assert run.ai_model.startswith("gemini-")
+    for audit in run.bidders:
+        for check in audit.report.checks:
+            for item in check.evidence:
+                if ":" in item.source:
+                    continue
+                folder = bidder_folder(key, audit.bidder_id, world, hard)
+                tender = item.source == "tender"
+                path = tender_file(key, world) if tender else folder / item.source
+                assert quote_on_page(item.quote, item.page, read_pages(path))
+
+
+@pytest.mark.parametrize("key", SAVED)
+def test_saved_results_are_what_todays_code_makes_of_the_saved_ai_answers(key, data):
+    """Nobody can edit a saved verdict by hand, or change the code and forget it."""
+    samples, world, hard = data
+    run = load_saved(key)
+    for audit in run.bidders:
+
+        def reread(folder):
+            files, unreadable = load_files(folder)
+            answer = FolderAnswer.model_validate(audit.reading.raw_answer)
+            reading = assemble(folder.name, files, answer)
+            reading.unreadable_files += unreadable
+            return reading
+
+        if audit.investigation:
+            continue  # its lookups were chosen by the AI
+        flow = Flow(
+            rules=run.tender.rules,
+            rule_problems=run.tender.problems,
+            portals=samples.hard_portals if key == "hard" else samples.portals,
+            as_of=run.as_of,
+            reader=reread,
+        )
+        again = flow.run(bidder_folder(key, audit.bidder_id, world, hard))
+        assert again.report == audit.report
+
+
+def test_no_saved_hard_case_is_wrongly_green(data):
+    run = load_saved("hard")
+    if run is None:
+        pytest.skip("no saved run yet")
+    for audit in run.bidders:
+        expected = data[0].traps[audit.bidder_id].expected
+        if audit.report.verdict == Verdict.GREEN:
+            assert expected == Verdict.GREEN

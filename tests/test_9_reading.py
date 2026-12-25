@@ -78,6 +78,12 @@ def test_a_quote_cut_at_a_line_break_is_lengthened_from_the_page():
     assert full == "Address: Plot 9, Bhosari, Pune,\n411026"
 
 
+def test_a_quoted_label_is_lengthened_only_to_the_value_right_after_it():
+    page = "PAN\nABCPK1234L\nPhone\n411027"
+    assert quote_covering("ABCPK1234L", "PAN", page) == "PAN\nABCPK1234L"
+    assert quote_covering("411027", "PAN", page) is None
+
+
 @pytest.mark.parametrize(
     ("value", "quote"),
     [
