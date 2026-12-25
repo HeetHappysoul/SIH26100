@@ -1,5 +1,7 @@
 # Public demo
 
+Live at https://sih26100-hjclqmbsdcxkhnr3kgypz5.streamlit.app/
+
 The demo runs on Streamlit Community Cloud, which starts [streamlit_app.py](../streamlit_app.py) from this repo. It needs no key and no secrets.
 
 That file switches on demo mode in code, so a wrong setting on the host can't undo it:
