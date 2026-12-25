@@ -33,7 +33,8 @@ company's turnover (not profit or any other figure).
 
 Rules:
 - Copy each value exactly as printed. Do not correct, convert or complete it.
-- quote is the printed text that contains the value, copied from one page.
+- quote is the printed text that contains the whole value, copied from one page. If \
+the value runs onto the next line, the quote must include that line too.
 - page is the number in the PAGE marker above that text.
 - Leave out a field that is not printed. Never guess.
 - Use type "other" for a file that is none of the four types.
