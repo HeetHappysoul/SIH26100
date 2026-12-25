@@ -208,7 +208,7 @@ def start_run(run: TenderRun, source: str) -> None:
 
 
 def show_progress():
-    bar = st.progress(0.0, "Reading the tender")
+    bar = st.progress(0.0, "Reading the tender. A scan takes a few seconds a page.")
 
     def move(done: int, total: int) -> None:
         bar.progress(done / total, f"Checked {done} of {total} bidders")
@@ -412,7 +412,7 @@ def results_screen() -> None:
 
 def bidder_row(place: int, audit: AuditRecord, decisions: list) -> None:
     with st.container(key=f"row_{place}"):
-        left, right = st.columns([4, 1], vertical_alignment="center")
+        left, right = st.columns([7, 2], vertical_alignment="center")
         with left, st.container(gap="xsmall"):
             with st.container(horizontal=True, vertical_alignment="center"):
                 verdict_badge(audit.report.verdict)
