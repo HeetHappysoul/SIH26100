@@ -16,7 +16,7 @@ class Settings(BaseModel):
     gemini_embedding_model: str = "gemini-embedding-2"
     requests_per_minute: int = Field(default=5, ge=1)
     uploads: str = "on"
-    timeout_s: int = Field(default=120, ge=1)
+    timeout_s: int = Field(default=60, ge=1)
 
 
 _NAMES = {
