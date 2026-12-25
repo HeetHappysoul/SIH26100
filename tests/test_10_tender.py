@@ -113,3 +113,12 @@ def test_two_figures_with_no_link_between_them_stay_unread():
     reading = amended(TURNOVER, ("Rs. 2,20,00,000", [OLD]), ("Rs. 1,80,00,000", [NEW]))
     assert reading.rules.min_avg_turnover_inr is None
     assert any("minimum average turnover" in p for p in reading.problems)
+
+
+def test_a_change_quoted_before_the_original_still_wins():
+    rows = [{"page": 2, "quote": NEW}, {"page": 1, "quote": OLD}]
+    rule = {"name": TURNOVER, "value": "Rs. 1,80,00,000", "evidence": rows}
+    answer = TenderAnswer.model_validate({"rules": [rule]})
+    rules = verify_rules(answer, [OLD, NEW]).rules
+    assert rules.min_avg_turnover_inr == 18_000_000
+    assert rules.sources[TURNOVER].quote == NEW

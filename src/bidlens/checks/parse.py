@@ -16,9 +16,20 @@ _UNITS = {
     "LAC": 100_000,
     "LACS": 100_000,
 }
-_AMOUNT = re.compile(
-    r"(?:RS\.?|INR|₹)?\s*(\d[\d,]*(?:\.\d+)?)\s*([A-Z]+)?(?:\s+RUPEES)?(?:\s*/-)?"
+_NUMBER = r"\d[\d,]*(?:\.\d+)?"
+_CURRENCY = r"(?:RS\.?|INR|RUPEES|₹)?\s*"
+_ENDING = r"(?:\s*RUPEES)?(?:\s*ONLY)?(?:\s*/-)?(?:\s*ONLY)?"
+_AMOUNT = re.compile(rf"{_CURRENCY}({_NUMBER})\s*([A-Z]+)?{_ENDING}")
+_TWO_PARTS = re.compile(
+    rf"{_CURRENCY}(\d+)\s*(?:CR|CRORES?)\s*(?:AND\s*)?(\d\d?)\s*(?:LAKHS?|LACS?){_ENDING}"
 )
+_SMALL = (
+    "ZERO ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN ELEVEN TWELVE THIRTEEN "
+    "FOURTEEN FIFTEEN SIXTEEN SEVENTEEN EIGHTEEN NINETEEN"
+).split()
+_TENS = "TWENTY THIRTY FORTY FIFTY SIXTY SEVENTY EIGHTY NINETY".split()
+_IN_WORDS = {word: n for n, word in enumerate(_SMALL)}
+_IN_WORDS |= {word: n * 10 for n, word in enumerate(_TENS, start=2)}
 
 
 def parse_amount(text: str) -> int | None:
@@ -26,16 +37,46 @@ def parse_amount(text: str) -> int | None:
 
     A small bare number such as "184" may mean 184 lakh, so it is refused.
     """
-    text = re.sub(r"\([A-Za-z ]+\)\s*$", "", text)  # "1.5 Cr (audited)"
-    match = _AMOUNT.fullmatch(text.strip().upper().rstrip("."))
+    # "1.5 Cr (audited)", or the same amount again in words
+    match = re.fullmatch(r"(.*\S)\s*\(([A-Za-z -]+)\)\s*(?:/-)?", text.strip())
+    if match:
+        again = _amount_in_words(match[2])
+        amount = parse_amount(match[1])
+        # Figures and words that disagree are unclear. So is "2,50,000 (in lakhs)".
+        has_unit = _UNITS.keys() & set(match[2].upper().split())
+        return amount if again == amount or not (again or has_unit) else None
+    text = " ".join(text.upper().rstrip(". ").split())
+    if match := _TWO_PARTS.fullmatch(text):
+        return int(match[1]) * _UNITS["CRORE"] + int(match[2]) * _UNITS["LAKH"]
+    match = _AMOUNT.fullmatch(text)
     if not match:
-        return None
+        return _amount_in_words(text)
     number, unit = Decimal(match[1].replace(",", "")), match[2]
     if unit in (None, "RUPEES", "ONLY"):
         return int(number) if number >= 100_000 else None
     if unit not in _UNITS:
         return None
     return int(number * _UNITS[unit])
+
+
+def _amount_in_words(text: str) -> int | None:
+    """ "Rupees Two Crore Fifty Lakh only" -> 25000000"""
+    words = re.sub(r"[-,]", " ", text.upper()).split()
+    total = part = 0
+    seen_unit = seen_number = False
+    for word in words:
+        if word in ("RUPEES", "RS", "RS.", "INR", "ONLY", "AND"):
+            continue
+        if word in _IN_WORDS:
+            part, seen_number = part + _IN_WORDS[word], True
+        elif word == "HUNDRED" and part:
+            part *= 100
+        elif word in _UNITS and part:
+            total, part, seen_unit = total + part * _UNITS[word], 0, True
+        else:
+            return None
+    # A leftover such as "two crore fifty" is unclear.
+    return total if seen_unit and seen_number and not part else None
 
 
 def find_amounts(line: str) -> list[str]:

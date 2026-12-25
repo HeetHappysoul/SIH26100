@@ -24,6 +24,9 @@ from .companies import Company
 from .sheet import AMOUNT_STYLES, DATE_STYLES, Sheet, show_amount, show_date
 
 _STYLES = ("inline", "table", "stacked")
+PROSE_NAME = "We certify the turnover of {name} from its audited accounts."
+PROSE_PAN = "The company holds PAN {pan}."
+PROSE_YEAR = "For FY {year}, the turnover was {amount} and net profit {profit}."
 _CA_NAMES = ["M. Iyer", "R. Sathe", "P. Banerjee", "S. Kulkarni", "D. Reddy"]
 
 
@@ -90,6 +93,11 @@ def _id(sheet: Sheet, key: str) -> ExtractedId:
     return ExtractedId(**sheet.found[key].model_dump())
 
 
+def _title(rng: Random, labels: dict[str, str], titles: list[str]) -> str:
+    title = rng.choice(titles)
+    return labels.get(title, title)
+
+
 def _get(sheet: Sheet, key: str) -> Extracted:
     return sheet.found.get(key, Extracted())
 
@@ -99,8 +107,10 @@ def _gst(f: Facts, rng: Random, labels: dict[str, str]) -> Rendered:
     style, dates = rng.choice(_STYLES), rng.choice(DATE_STYLES)
     since = show_date(f.gst_since, dates)
     s.title_line(
-        rng.choice(
-            ["Goods and Services Tax: Registration Record", "GST Registration Details"]
+        _title(
+            rng,
+            labels,
+            ["Goods and Services Tax: Registration Record", "GST Registration Details"],
         )
     )
     number_label = rng.choice(["Registration Number", "GSTIN", "GST Identification No"])
@@ -140,7 +150,9 @@ def _gst(f: Facts, rng: Random, labels: dict[str, str]) -> Rendered:
 def _pan(f: Facts, rng: Random, labels: dict[str, str]) -> Rendered:
     s = Sheet(rng, 12, labels)
     style, dates = rng.choice(_STYLES), rng.choice(DATE_STYLES)
-    s.title_line(rng.choice(["Permanent Account Number Card", "Income Tax: PAN Card"]))
+    s.title_line(
+        _title(rng, labels, ["Permanent Account Number Card", "Income Tax: PAN Card"])
+    )
     rows = [
         ("Name", f.pan_name.upper(), "name"),
         (
@@ -169,12 +181,15 @@ def _pan(f: Facts, rng: Random, labels: dict[str, str]) -> Rendered:
 def _udyam(f: Facts, rng: Random, labels: dict[str, str]) -> Rendered:
     s = Sheet(rng, rng.choice([10, 11]), labels)
     style, dates = rng.choice(_STYLES), rng.choice(DATE_STYLES)
-    s.title_line(rng.choice(["Udyam Registration Record", "MSME: Udyam Details"]))
+    s.title_line(
+        _title(rng, labels, ["Udyam Registration Record", "MSME: Udyam Details"])
+    )
     s.pair("Udyam Registration Number", f.udyam, "udyam", style)
     s.pair("Name of Enterprise", f.udyam_name.upper(), "name", style)
     s.line_of("Classification of the enterprise by year:")
     widths = [50, 50]
-    s.row(["Classification Year", "Enterprise Type"], widths, bold=True)
+    heads = ["Classification Year", "Enterprise Type"]
+    s.row([labels.get(head, head) for head in heads], widths, bold=True)
     s.row([f.udyam_year, f.udyam_type], widths)
     quote = f"{f.udyam_year} {f.udyam_type}"
     s.remember("year", f.udyam_year, quote)
@@ -210,15 +225,18 @@ def _turnover(f: Facts, rng: Random, labels: dict[str, str]) -> Rendered:
     code = "".join(rng.choices("ABCDEFGHJKLMNPQRSTUVWXYZ", k=6))
     udin = f"26{member}{code}{rng.randrange(10_000):04d}"
     issued = show_date(date(2026, rng.randrange(8, 12), rng.randrange(1, 29)), dates)
-    s.title_line(rng.choice(["Turnover Certificate", "To Whom It May Concern"]))
+    s.title_line(
+        _title(rng, labels, ["Turnover Certificate", "To Whom It May Concern"])
+    )
     prose = rng.random() < 0.5
     if prose:
         s.line_of(
-            f"We certify the turnover of {f.turnover_name} from its audited accounts.",
+            labels.get("prose name", PROSE_NAME).format(name=f.turnover_name),
             "name",
             f.turnover_name,
         )
-        s.line_of(f"The company holds PAN {f.turnover_pan}.", "pan", f.turnover_pan)
+        pan_line = labels.get("prose pan", PROSE_PAN).format(pan=f.turnover_pan)
+        s.line_of(pan_line, "pan", f.turnover_pan)
     else:
         s.pair("Name of the Entity", f.turnover_name, "name", "inline")
         s.pair("PAN", f.turnover_pan, "pan", "inline")
@@ -227,11 +245,14 @@ def _turnover(f: Facts, rng: Random, labels: dict[str, str]) -> Rendered:
     profit = round(max(f.turnover.values()) * 0.07)
     widths = [45, 60, 60]
     if not prose:
-        s.row(["Financial Year", "Turnover", "Net Profit"], widths, bold=True)
+        heads = ["Financial Year", "Turnover", "Net Profit"]
+        s.row([labels.get(head, head) for head in heads], widths, bold=True)
     for year, amount in f.turnover.items():
         shown, gain = show_amount(amount, amounts), show_amount(profit, amounts)
         if prose:
-            quote = f"For FY {year}, the turnover was {shown} and net profit {gain}."
+            quote = labels.get("prose year", PROSE_YEAR).format(
+                year=year, amount=shown, profit=gain
+            )
             s.line_of(quote)
         else:
             s.row([year, shown, gain], widths)
@@ -309,6 +330,6 @@ NEW_WORDING = {
 
 
 def render(
-    doc_type: DocType, facts: Facts, rng: Random, new_wording: bool = False
+    doc_type: DocType, facts: Facts, rng: Random, labels: dict[str, str] | None = None
 ) -> Rendered:
-    return _RENDERERS[doc_type](facts, rng, NEW_WORDING if new_wording else {})
+    return _RENDERERS[doc_type](facts, rng, labels or {})

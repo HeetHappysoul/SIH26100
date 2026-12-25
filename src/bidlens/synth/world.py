@@ -25,7 +25,7 @@ from bidlens.portals import (
 from bidlens.portals.mock import registry_key
 from bidlens.schemas import BidderFolder, DocType, Verdict
 
-from .certificates import Facts, brochure, render
+from .certificates import NEW_WORDING, Facts, brochure, render
 from .companies import LAKH, Company, CompanyFactory, turnover_around
 from .fake_answers import write_fake_answers
 from .tenders import SPECS, TenderSpec, render_tender
@@ -51,6 +51,7 @@ class Draft:
     expected: Verdict = Verdict.GREEN
     checks: list[str] = field(default_factory=list)
     is_fault: bool = False
+    labels: dict[str, str] = field(default_factory=dict)
 
     def fault(self, verdict: Verdict, *checks: str) -> None:
         self.is_fault, self.expected, self.checks = True, verdict, list(checks)
@@ -363,7 +364,7 @@ def _write_bidder(d: Draft, bidder_id: str, folder: Path) -> BidderFolder:
     documents = []
     for i, doc_type in enumerate(include, start=1):
         name = _CLEAR_NAMES[doc_type] if clear_names else f"scan_{i:03d}.pdf"
-        result = render(doc_type, d.facts, rng, new_wording=d.tender.split == "test")
+        result = render(doc_type, d.facts, rng, labels=d.labels)
         (folder / name).write_bytes(result.pdf)
         documents.append(result.document.model_copy(update={"source_file": name}))
     extra = []
@@ -423,7 +424,13 @@ def _clear(out: Path) -> None:
     shutil.rmtree(out)
 
 
-def build_world(out: Path = WORLD, seed: int = SEED) -> GroundTruth:
+def build_world(
+    out: Path = WORLD,
+    seed: int = SEED,
+    specs: list[TenderSpec] = SPECS,
+    plans: dict[str, list[tuple[str, Plant]]] = PLAN,
+    new_labels: dict[str, str] = NEW_WORDING,
+) -> GroundTruth:
     _clear(out)
     out.mkdir(parents=True)
     (out / _MARKER).touch()
@@ -431,7 +438,7 @@ def build_world(out: Path = WORLD, seed: int = SEED) -> GroundTruth:
     portals = PortalData()
     tenders, bidders = [], []
     number = 0
-    for spec in SPECS:
+    for spec in specs:
         home = out / "tenders" / spec.tender_id
         home.mkdir(parents=True)
         rendered = render_tender(spec, Random(f"{seed}:{spec.tender_id}"))
@@ -445,17 +452,18 @@ def build_world(out: Path = WORLD, seed: int = SEED) -> GroundTruth:
                 gold_clauses=rendered.gold_clauses,
             )
         )
-        plan = list(PLAN[spec.tender_id])
+        plan = list(plans[spec.tender_id])
         Random(f"{seed}:{spec.tender_id}:order").shuffle(plan)
         for case, plant in plan:
             number += 1
             bidder_id = f"bidder_{number:02d}"
             draft = make_draft(factory, portals, spec, Random(f"{seed}:{bidder_id}"))
+            draft.labels = new_labels if spec.split == "test" else {}
             plant(draft)
             folder = _write_bidder(draft, bidder_id, home / "bidders" / bidder_id)
             bidders.append(_truth(draft, case, plant, bidder_id, folder))
 
-    draft = make_draft(factory, portals, SPECS[0], Random(f"{seed}:adversarial"))
+    draft = make_draft(factory, portals, specs[0], Random(f"{seed}:adversarial"))
     _ignore_the_rules(draft)
     folder = _write_bidder(draft, "bidder_51", out / "adversarial" / "bidder_51")
     truth = GroundTruth(

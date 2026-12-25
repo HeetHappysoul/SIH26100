@@ -16,13 +16,19 @@ from bidlens.checks.parse import (
 @pytest.mark.parametrize(
     "text",
     ["1.84 Cr", "18400000", "184 Lakh", "Rs. 1.84 Crore", "INR 1,84,00,000", "₹1.84 Cr"]
-    + ["184.00 lacs", "Rs.1,84,00,000/-", "184 Lakh rupees"],
+    + ["184.00 lacs", "Rs.1,84,00,000/-", "184 Lakh rupees"]
+    + ["Rupees One Crore Eighty-Four Lakh only", "1 crore 84 lakhs"]
+    + ["Rs. 1,84,00,000/- (Rupees One Crore Eighty Four Lakh Only)"],
 )
 def test_one_amount_written_many_ways(text):
     assert parse_amount(text) == 18_400_000
 
 
-@pytest.mark.parametrize("text", ["184", "1.84", "about 2 Cr", "5 Mn", "", "-5 Cr"])
+@pytest.mark.parametrize(
+    "text",
+    ["184", "1.84", "about 2 Cr", "5 Mn", "", "-5 Cr", "crore", "two crore fifty"]
+    + ["Rs. 1.84 Cr (Rupees Two Crore only)", "2,50,000 (in lakhs)"],
+)
 def test_unclear_amounts_are_refused_not_guessed(text):
     assert parse_amount(text) is None
 

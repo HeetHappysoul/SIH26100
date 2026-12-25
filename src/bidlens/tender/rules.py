@@ -44,6 +44,7 @@ above it.
 """.format(rules="\n".join(f"- {name}: {text}" for name, text in RULES.items()))
 
 NOT_STATED = "not stated"
+NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
 MAX_TENDER_PAGES = 120
 
 
@@ -117,7 +118,7 @@ def _parse(name: str, value: str) -> object:
     if name in ("bid_number", "item"):
         return text
     if name in ("quantity", "turnover_years"):
-        return int(text.replace(",", ""))
+        return NUMBERS.get(text.lower()) or int(text.replace(",", ""))
     if name == "min_avg_turnover_inr":
         amount = parse_amount(text)
         if amount is None:
@@ -169,6 +170,7 @@ def verify_rules(answer: TenderAnswer, pages: list[str]) -> TenderReading:
         if not good or len(good) != len(item.evidence):
             problems.append(f"A quote is not in the tender, for this rule: {label}.")
             continue
+        good.sort(key=lambda e: e.page)  # the change comes after what it changes
         if name in ("bid_number", "item", "quantity", "min_avg_turnover_inr"):
             # The final figure must be in the last clause quoted.
             if not states(item.value, good[-1].quote):

@@ -10,7 +10,13 @@ from bidlens.synth.world import WORLD
 def build_world(args: argparse.Namespace) -> None:
     from bidlens.synth.world import build_world as build
 
-    truth = build(args.out)
+    if args.blind:
+        from bidlens.synth.blind import BLIND, build_blind_world
+
+        args.out = BLIND
+        truth = build_blind_world()
+    else:
+        truth = build(args.out)
     faults = sum(b.is_fault for b in truth.bidders)
     print(
         f"Built {len(truth.tenders)} tenders and {len(truth.bidders)} bidders "
@@ -210,6 +216,9 @@ def main() -> None:
 
     build = commands.add_parser("build-world", help="rebuild all synthetic data")
     build.add_argument("--out", type=Path, default=WORLD)
+    build.add_argument(
+        "--blind", action="store_true", help="the second blind test, in data/blind"
+    )
     build.set_defaults(run=build_world)
 
     serve = commands.add_parser("serve-portals", help="run the mock portals over HTTP")
