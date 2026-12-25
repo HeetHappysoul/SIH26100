@@ -1,14 +1,14 @@
 from datetime import date
 
 from bidlens.checks import Case, run_checks
-from bidlens.evaluation import evaluate_truth
+from bidlens.evaluation import World, evaluate
 from bidlens.schemas import BidderReport, CheckResult, Evidence, Verdict
 from bidlens.scoring import score
 
 
 def test_checks_on_perfect_fields(world):
     """Only the renamed companies (F8) are wrong. They need the investigation."""
-    scores = evaluate_truth(world, "all")
+    scores = evaluate(World.load(world), "all", "truth").scores
     assert scores.fault_catch.hits == scores.fault_catch.total == 24
     assert {m.case for m in scores.misses} == {"F8"}
     assert scores.false_flags.hits == len(scores.misses) == 3

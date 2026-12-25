@@ -5,6 +5,8 @@ from pathlib import Path
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
+MARK = "SYNTHETIC SPECIMEN - NOT A REAL DOCUMENT"
+
 
 class UnreadablePDF(Exception):
     pass

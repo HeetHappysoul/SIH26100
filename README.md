@@ -2,7 +2,7 @@
 
 BidLens helps a procurement officer check tender bids: it reads each bidder's documents, tests every claim against the tender's rules, and shows green, amber or red with proof.
 
-**Status: early development.** The data contracts, 50 synthetic bidders and mock portals and code checks exist today. BidLens can't read PDFs into fields yet, and there are no accuracy results.
+**Status: early development.** The data contracts, 50 synthetic bidders and mock portals, code checks and PDF reading exist today. It runs end to end with a fake AI that has fixed answers. The Gemini provider is written but has not been run with a real key, so there are no accuracy results.
 
 ## The problem
 
@@ -14,8 +14,9 @@ The topic comes from problem statement SIH26100 (Smart India Hackathon 2026, pro
 
 **AI reads. Code decides. The officer has the final word.**
 
-- AI will copy values out of documents, each with its page and a quote.
-- Plain code will run every check and calculate the colour.
+- AI copies values out of documents, each with its page and a quote.
+- Plain code checks that each quote is really on that page and contains the value. If not, the value is thrown away.
+- Plain code runs every check and calculates the colour.
 - BidLens never approves, rejects or disqualifies a bidder.
 
 ## What works today
@@ -30,11 +31,11 @@ The synthetic world is rebuilt by one command, always with the same result: 5 lo
 
 Every company and ID is invented by code. IDs can pass format checks, but any match with a real one is accidental. Every page is marked as a synthetic specimen.
 
-`evaluate` runs the checks on perfect, already-extracted fields. It tests the check logic only, so its score is **not** an accuracy figure for BidLens. The rules and their sources are in [docs/RULES.md](docs/RULES.md).
+`evaluate` runs the checks on perfect, already-extracted fields. It tests the check logic only, so its score is **not** an accuracy figure for BidLens. The same goes for `--source fake`, which only shows that the parts fit together. The rules and their sources are in [docs/RULES.md](docs/RULES.md).
 
 ## Planned for version 1
 
-- Document reading with Gemini, plus a benchmark of faults caught and false flags
+- A published benchmark from real Gemini runs: faults caught, false flags, cost
 - A web page for the officer
 
 Out of scope: real government portals, scanned documents, price evaluation and login.
@@ -50,6 +51,7 @@ uv sync
 uv run python -m pytest
 uv run python -m bidlens build-world
 uv run python -m bidlens evaluate
+uv run python -m bidlens evaluate --source fake
 uv run python -m bidlens serve-portals
 ```
 

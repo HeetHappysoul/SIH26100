@@ -94,8 +94,8 @@ def _get(sheet: Sheet, key: str) -> Extracted:
     return sheet.found.get(key, Extracted())
 
 
-def _gst(f: Facts, rng: Random) -> Rendered:
-    s = Sheet(rng, rng.choice([10, 11]))
+def _gst(f: Facts, rng: Random, labels: dict[str, str]) -> Rendered:
+    s = Sheet(rng, rng.choice([10, 11]), labels)
     style, dates = rng.choice(_STYLES), rng.choice(DATE_STYLES)
     since = show_date(f.gst_since, dates)
     s.title_line(
@@ -137,8 +137,8 @@ def _gst(f: Facts, rng: Random) -> Rendered:
     )
 
 
-def _pan(f: Facts, rng: Random) -> Rendered:
-    s = Sheet(rng, 12)
+def _pan(f: Facts, rng: Random, labels: dict[str, str]) -> Rendered:
+    s = Sheet(rng, 12, labels)
     style, dates = rng.choice(_STYLES), rng.choice(DATE_STYLES)
     s.title_line(rng.choice(["Permanent Account Number Card", "Income Tax: PAN Card"]))
     rows = [
@@ -166,8 +166,8 @@ def _pan(f: Facts, rng: Random) -> Rendered:
     )
 
 
-def _udyam(f: Facts, rng: Random) -> Rendered:
-    s = Sheet(rng, rng.choice([10, 11]))
+def _udyam(f: Facts, rng: Random, labels: dict[str, str]) -> Rendered:
+    s = Sheet(rng, rng.choice([10, 11]), labels)
     style, dates = rng.choice(_STYLES), rng.choice(DATE_STYLES)
     s.title_line(rng.choice(["Udyam Registration Record", "MSME: Udyam Details"]))
     s.pair("Udyam Registration Number", f.udyam, "udyam", style)
@@ -203,8 +203,8 @@ def _udyam(f: Facts, rng: Random) -> Rendered:
     )
 
 
-def _turnover(f: Facts, rng: Random) -> Rendered:
-    s = Sheet(rng, 11)
+def _turnover(f: Facts, rng: Random, labels: dict[str, str]) -> Rendered:
+    s = Sheet(rng, 11, labels)
     amounts, dates = rng.choice(AMOUNT_STYLES), rng.choice(DATE_STYLES)
     ca, member = rng.choice(_CA_NAMES), f"{rng.randrange(100_000, 999_999)}"
     code = "".join(rng.choices("ABCDEFGHJKLMNPQRSTUVWXYZ", k=6))
@@ -284,5 +284,31 @@ _RENDERERS = {
 }
 
 
-def render(doc_type: DocType, facts: Facts, rng: Random) -> Rendered:
-    return _RENDERERS[doc_type](facts, rng)
+# Wording that appears only in the test split. Whoever tunes a prompt or a regex on
+# the development split has never seen it, as would happen with real documents.
+NEW_WORDING = {
+    "Registration Number": "GST Reg. No.",
+    "GSTIN": "GST Reg. No.",
+    "GST Identification No": "GST Reg. No.",
+    "Legal Name": "Registered Name of the Taxpayer",
+    "Constitution of Business": "Type of Entity",
+    "Address of Principal Place of Business": "Main Business Premises",
+    "Date of Liability": "Registration Effective From",
+    "Name": "Name of the Holder",
+    "Date of Incorporation / Formation": "Incorporated On",
+    "Date of Formation": "Incorporated On",
+    "Permanent Account Number": "PAN No.",
+    "Udyam Registration Number": "Udyam No.",
+    "Name of Enterprise": "Enterprise",
+    "Major Activity": "Nature of Activity",
+    "Official Address of Enterprise": "Location of Unit",
+    "Date of Udyam Registration": "Registered On",
+    "Name of the Entity": "Client",
+    "Date of Issue": "Certified On",
+}
+
+
+def render(
+    doc_type: DocType, facts: Facts, rng: Random, new_wording: bool = False
+) -> Rendered:
+    return _RENDERERS[doc_type](facts, rng, NEW_WORDING if new_wording else {})

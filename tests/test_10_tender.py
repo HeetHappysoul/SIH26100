@@ -1,0 +1,87 @@
+import copy
+
+import pytest
+
+from bidlens.ai.fake import FakeProvider
+from bidlens.evaluation import World, score_retrieval
+from bidlens.pdf_text import read_pages
+from bidlens.tender.clauses import split_clauses
+from bidlens.tender.rules import TenderAnswer, read_tender, tender_request, verify_rules
+
+
+@pytest.fixture(scope="module")
+def provider(world):
+    return FakeProvider.from_file(world / "fake_answers.json")
+
+
+@pytest.fixture(scope="module")
+def pdf(world):
+    return world / "tenders" / "tender_1" / "tender.pdf"
+
+
+@pytest.fixture
+def answer(provider, pdf):
+    data = provider.ask(tender_request(read_pages(pdf), "whole", provider)).data
+    return copy.deepcopy(data)
+
+
+def rule(answer, name):
+    return next(r for r in answer["rules"] if r["name"] == name)
+
+
+def check(answer, pdf):
+    return verify_rules(TenderAnswer.model_validate(answer), read_pages(pdf))
+
+
+def test_every_clause_is_split_out_with_its_page(world, truth):
+    for tender in truth.tenders:
+        pages = read_pages(world / "tenders" / tender.tender_id / "tender.pdf")
+        clauses = {c.number: c for c in split_clauses(pages)}
+        for numbers in tender.gold_clauses.values():
+            for number in numbers:
+                page, first_line = clauses[number].lines[-1]
+                assert first_line in pages[page - 1]
+
+
+def test_the_amended_figure_wins(provider, pdf):
+    reading = read_tender(pdf, provider, "whole")
+    assert reading.problems == []
+    assert reading.rules.min_avg_turnover_inr == 15_000_000  # first stated as 1.20 Cr
+    assert "revised" in reading.rules.sources["min_avg_turnover_inr"].quote
+
+
+def test_search_sends_far_less_text_than_the_whole_tender(provider, pdf):
+    pages = read_pages(pdf)
+    whole = tender_request(pages, "whole", provider).content
+    searched = tender_request(pages, "bm25", provider).content
+    assert len(searched) < len(whole) / 3
+    assert "--- PAGE" in searched
+
+
+def test_keyword_search_finds_the_rules_in_the_development_tenders(world):
+    scores = score_retrieval(World.load(world), "dev", "bm25")
+    assert scores.clause_misses == []
+
+
+@pytest.mark.parametrize(
+    ("name", "change"),
+    [
+        ("min_avg_turnover_inr", {"value": "Rs. 1.00 Crore"}),
+        ("min_avg_turnover_inr", {"value": "not stated", "evidence": []}),
+        ("mse_exempt", {"evidence": []}),
+        ("mse_exempt", {"evidence": [{"page": 1, "quote": "MSEs are exempt"}]}),
+        ("mse_exempt", {"value": "perhaps"}),
+        ("required_docs", {"value": "horoscope"}),
+        ("quantity", {"value": "fifty"}),
+    ],
+)
+def test_an_unconfirmed_rule_becomes_a_problem(answer, pdf, name, change):
+    rule(answer, name).update(change)
+    reading = check(answer, pdf)
+    assert len(reading.problems) == 1
+    assert name not in reading.rules.sources
+
+
+def test_a_rule_the_ai_left_out_is_never_dropped_silently(answer, pdf):
+    answer["rules"].remove(rule(answer, "check_debarment"))
+    assert len(check(answer, pdf).problems) == 1

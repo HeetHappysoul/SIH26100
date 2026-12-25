@@ -4,6 +4,7 @@ data/world/tenders/tender_1/tender.pdf
 data/world/tenders/tender_1/bidders/bidder_01/*.pdf
 data/world/portals.json        what the mock portals know
 data/world/ground_truth.json   the answer key
+data/world/fake_answers.json   what the fake AI replies, made from the key
 """
 
 import shutil
@@ -26,6 +27,7 @@ from bidlens.schemas import BidderFolder, DocType, Verdict
 
 from .certificates import Facts, brochure, render
 from .companies import LAKH, Company, CompanyFactory, turnover_around
+from .fake_answers import write_fake_answers
 from .tenders import SPECS, TenderSpec, render_tender
 from .truth import BidderTruth, GroundTruth, TenderTruth
 
@@ -361,7 +363,7 @@ def _write_bidder(d: Draft, bidder_id: str, folder: Path) -> BidderFolder:
     documents = []
     for i, doc_type in enumerate(include, start=1):
         name = _CLEAR_NAMES[doc_type] if clear_names else f"scan_{i:03d}.pdf"
-        result = render(doc_type, d.facts, rng)
+        result = render(doc_type, d.facts, rng, new_wording=d.tender.split == "test")
         (folder / name).write_bytes(result.pdf)
         documents.append(result.document.model_copy(update={"source_file": name}))
     extra = []
@@ -465,6 +467,7 @@ def build_world(out: Path = WORLD, seed: int = SEED) -> GroundTruth:
     )
     _write_json(out / "portals.json", portals)
     _write_json(out / "ground_truth.json", truth)
+    write_fake_answers(out, truth)
     return truth
 
 

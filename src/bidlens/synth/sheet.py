@@ -8,16 +8,22 @@ from random import Random
 
 from fpdf import FPDF
 
+from bidlens.pdf_text import MARK
 from bidlens.schemas import Extracted
 
-MARK = "SYNTHETIC SPECIMEN - NOT A REAL DOCUMENT"
 _FIXED_TIME = datetime(2026, 12, 1, tzinfo=UTC)  # same input, same bytes
 
 
 class Sheet(FPDF):
-    def __init__(self, rng: Random, body_size: int = 10):
+    def __init__(
+        self,
+        rng: Random,
+        body_size: int = 10,
+        other_labels: dict[str, str] | None = None,
+    ):
         super().__init__(format="A4")
         self.rng = rng
+        self.other_labels = other_labels or {}
         self.body_size = body_size
         self.font_name = rng.choice(["Helvetica", "Times"])
         self.found: dict[str, Extracted] = {}
@@ -59,6 +65,8 @@ class Sheet(FPDF):
         self.remember(key, value, text)
 
     def pair(self, label: str, value: str, key: str | None, style: str) -> None:
+        if label in self.other_labels and self.rng.random() < 0.5:
+            label = self.other_labels[label]
         if style == "table":
             self.keep_together(8)
             self.body_font(bold=True)
