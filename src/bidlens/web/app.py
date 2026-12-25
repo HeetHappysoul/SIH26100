@@ -41,6 +41,7 @@ from bidlens.uploads import (
 from bidlens.web import words
 
 LOG_PATH = Path("var/bidlens.db")
+REPO = "https://github.com/HeetHappysoul/SIH26100"
 STYLE = """
 <style>
   .block-container { max-width: 1080px; padding-top: 3.5rem; }
@@ -288,6 +289,7 @@ def home_screen() -> None:
             "accurate BidLens is."
         )
     text(note, "bl-muted")
+    st.link_button("Code and test results on GitHub", REPO, icon=":material/code:")
     if load_settings().uploads == "on":
         st.divider()
         upload_form()
@@ -565,10 +567,21 @@ def decision_form(audit: AuditRecord) -> None:
             text(f"Recorded{by} on {when:%d %b %Y, %H:%M} UTC", "bl-muted")
     if past:
         text("A new decision is added below the earlier one. Nothing is erased.")
+    demo = load_settings().demo == "on"
+    if demo:
+        text(
+            "This is a public demo. Please don't type personal details. Decisions are "
+            "erased when the demo restarts.",
+            "bl-muted",
+        )
     with st.form(f"decision_{audit.bidder_id}", clear_on_submit=False):
         choice = st.radio("Decision", list(Choice), index=None)
-        reason = st.text_area("Reason", help="An auditor may read this later.")
-        name = st.text_input("Your name or initials (optional)", max_chars=60)
+        reason = st.text_area(
+            "Reason", help="An auditor may read this later.", max_chars=1000
+        )
+        name = ""
+        if not demo:
+            name = st.text_input("Your name or initials (optional)", max_chars=60)
         sent = st.form_submit_button("Record decision", type="primary")
     if sent:
         try:
@@ -596,11 +609,17 @@ def main() -> None:
         bidder_screen()
 
 
-try:
-    main()
-except Exception:  # the visitor gets a clear message, the log gets the details
-    logging.getLogger(__name__).exception("The page failed")
-    st.error(
-        "Something went wrong and nothing was saved. Reload the page to start again.",
-        icon=":material/error:",
-    )
+def run_page() -> None:
+    try:
+        main()
+    except Exception:  # the visitor gets a clear message, the log gets the details
+        logging.getLogger(__name__).exception("The page failed")
+        st.error(
+            "Something went wrong and nothing was saved. Reload the page to start "
+            "again.",
+            icon=":material/error:",
+        )
+
+
+if __name__ == "__main__":
+    run_page()

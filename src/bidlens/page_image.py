@@ -2,6 +2,7 @@
 
 from io import BytesIO
 from pathlib import Path
+from threading import Lock
 
 import pypdfium2 as pdfium
 from PIL import Image, ImageDraw
@@ -10,10 +11,17 @@ from bidlens.pdf_text import find_spans
 
 SCALE = 1.6
 _YELLOW = (255, 214, 10, 95)
+# PDFium can crash if two threads use it, and each visitor has their own thread.
+_ONE_AT_A_TIME = Lock()
 
 
 def page_with_highlight(path: Path, page_number: int, quotes: list[str]) -> bytes:
     """The page as a PNG, with every quote marked."""
+    with _ONE_AT_A_TIME:
+        return _draw(path, page_number, quotes)
+
+
+def _draw(path: Path, page_number: int, quotes: list[str]) -> bytes:
     document = pdfium.PdfDocument(path)
     try:
         page = document[page_number - 1]
