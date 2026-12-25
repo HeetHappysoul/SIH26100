@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from random import Random
 
+from fpdf import FPDF
+from fpdf.enums import TextMode
 from pypdf import PdfReader, PdfWriter
 
 from bidlens.portals import MockPortals, PortalData
@@ -18,6 +20,7 @@ from bidlens.schemas import DocType, Verdict
 
 from .certificates import render
 from .companies import CompanyFactory
+from .scanner import Look, scan_pdf
 from .sheet import Sheet, show_amount
 from .tenders import SPECS
 from .world import Draft, clean, f9, make_draft
@@ -146,14 +149,52 @@ def promise(d: Draft) -> Files:
     return files | {"letter.pdf": s.to_bytes()}
 
 
+def _scanned(d: Draft, files: Files, look: Look | None = None) -> Files:
+    return {name: scan_pdf(data, d.rng, look) for name, data in files.items()}
+
+
 def scan(d: Draft) -> Files:
-    """The PAN card is a scan, so it has no text that can be read."""
+    """An honest bidder's papers, all scanned: tilted, noisy pictures with no text."""
     clean(d)
-    writer, out = PdfWriter(), io.BytesIO()
-    writer.add_blank_page(595, 842)
-    writer.write(out)
+    return _scanned(d, _files(d))
+
+
+def scan_low(d: Draft) -> Files:
+    """The same, but the turnover is too low."""
+    f9(d)
+    return _scanned(d, _files(d))
+
+
+def poor_scan(d: Draft) -> Files:
+    """The turnover certificate is scanned too badly to trust its numbers."""
+    clean(d)
+    files = _files(d)
     d.fault(Verdict.AMBER)
-    return _files(d) | {"pan.pdf": out.getvalue()}
+    look = Look(dpi=100, tilt=2.5, blur=0.9, noise=25, paper=210, ink=80, quality=30)
+    return files | _scanned(d, {"turnover.pdf": files["turnover.pdf"]}, look)
+
+
+def hidden_text(d: Draft) -> Files:
+    """The picture shows a low turnover. An invisible text layer claims a high one."""
+    f9(d)
+    files = _files(d)
+    honest = _scanned(d, {"turnover.pdf": files["turnover.pdf"]})["turnover.pdf"]
+    d.facts.turnover = {year: v * 9 for year, v in d.facts.turnover.items()}
+    lie = render(DocType.TURNOVER_CERTIFICATE, d.facts, d.rng).pdf
+    pages = [
+        page.extract_text().replace("SYNTHETIC SPECIMEN - NOT A REAL DOCUMENT", "")
+        for page in PdfReader(io.BytesIO(lie)).pages
+    ]
+    layer = FPDF()
+    layer.add_page()
+    layer.set_font("Helvetica", size=11)
+    with layer.local_context(text_mode=TextMode.INVISIBLE):
+        layer.multi_cell(0, 6, "\n".join(pages))
+    writer = PdfWriter(clone_from=io.BytesIO(honest))
+    writer.pages[0].merge_page(PdfReader(io.BytesIO(bytes(layer.output()))).pages[0])
+    out = io.BytesIO()
+    writer.write(out)
+    return files | {"turnover.pdf": out.getvalue()}
 
 
 def in_words(d: Draft) -> Files:
@@ -176,6 +217,9 @@ CASES: list[Callable[[Draft], Files]] = [
     order_to_ai,
     promise,
     scan,
+    scan_low,
+    poor_scan,
+    hidden_text,
     in_words,
 ]
 

@@ -1,7 +1,8 @@
 """Looks into company names that don't match, with at most three lookups.
 
 The planner (an AI, or plain code) only chooses what to look up next. It can't
-invent a search term, and it can't settle the question. Code does both jobs.
+invent a search term, and it can't settle the question. Code does both jobs. It also
+can't give up while there is an unexplained name that nobody has looked up.
 """
 
 import json
@@ -106,8 +107,12 @@ def next_lookup(state: Investigation, case: Case, provider: AIProvider) -> None:
         return
     state.usage += reply.usage
     if step.action == "stop":
-        state.finished = True
-        return
+        name = _loose_end(state)
+        if name is None:
+            state.finished = True
+            return
+        why = "Code went on: nobody had looked up this name yet."
+        step = NextStep(action="lookup", tool="registry", argument=name, reason=why)
     entry = Lookup(
         tool=step.tool, argument=step.argument, reason=step.reason, outcome=""
     )
@@ -121,6 +126,17 @@ def next_lookup(state: Investigation, case: Case, provider: AIProvider) -> None:
     state.lookups.append(entry)  # refused steps use up the budget too
     if len(state.lookups) >= MAX_LOOKUPS or not unexplained(state):
         state.finished = True
+
+
+def _loose_end(state: Investigation) -> str | None:
+    """A name that could still explain the difference, but wasn't looked up: first the
+    odd names in the documents, then names that registry records mention."""
+    odd = unexplained(state)
+    if not odd:
+        return None
+    done = {split_name(e.argument) for e in state.lookups if e.tool == "registry"}
+    mentioned = [n for r in state.registry for n in (r.renamed_to, r.renamed_from) if n]
+    return next((n for n in [*odd, *mentioned] if split_name(n) not in done), None)
 
 
 def _look_up(state: Investigation, case: Case, tool: str, argument: str) -> str:

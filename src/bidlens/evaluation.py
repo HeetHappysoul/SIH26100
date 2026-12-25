@@ -24,7 +24,13 @@ from bidlens.pdf_text import read_pages
 from bidlens.portals import MockPortals
 from bidlens.reading.answers import FIELDS
 from bidlens.reading.baseline import read_with_regex
-from bidlens.reading.extract import FolderReading, assemble, load_files, read_with_ai
+from bidlens.reading.extract import (
+    FolderReading,
+    assemble,
+    finish,
+    load_files,
+    read_with_ai,
+)
 from bidlens.schemas import (
     BidderFolder,
     BidderReport,
@@ -290,7 +296,7 @@ def read_folder(
     if source == "regex":
         files, unreadable = load_files(folder)
         reading = assemble(folder.name, files, read_with_regex(files))
-        reading.unreadable_files += unreadable
+        finish(reading, folder, files, unreadable)
         return reading
     if provider is None:
         raise ValueError(f"{source} needs an AI provider")
@@ -319,6 +325,12 @@ def show_record(record: RunRecord) -> str:
                 f"{found.conclusion}"
             )
     if reading := record.reading:
+        if scans := {r.folder.bidder_id for r in record.readings if r.scanned_files}:
+            wrong = {miss.bidder_id for miss in record.scores.misses}
+            lines.append(
+                f"  Scanned bidders    {len(scans - wrong)}/{len(scans)} correct "
+                f"verdicts"
+            )
         lines += [
             f"  Fields correct     {reading.fields_correct}",
             f"  Quotes on page     {reading.quotes_correct}",

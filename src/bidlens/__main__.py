@@ -13,8 +13,8 @@ def build_world(args: argparse.Namespace) -> None:
     if args.blind:
         from bidlens.synth.blind import BLIND, build_blind_world
 
-        args.out = BLIND
-        truth = build_blind_world()
+        args.out = BLIND[args.blind]
+        truth = build_blind_world(args.blind)
     else:
         truth = build(args.out)
     faults = sum(b.is_fault for b in truth.bidders)
@@ -34,6 +34,13 @@ def serve_portals(args: argparse.Namespace) -> None:
     uvicorn.run(create_app(portals), host="127.0.0.1", port=args.port)
 
 
+def keep_scans() -> None:
+    """Reading a scan takes seconds, so remember it. For synthetic data only."""
+    from bidlens import scans
+
+    scans.CACHE = Path(".cache/bidlens-ocr")
+
+
 def evaluate(args: argparse.Namespace) -> None:
     from bidlens.ai import AIError, get_provider
     from bidlens.evaluation import World, save_record, show_record
@@ -44,6 +51,7 @@ def evaluate(args: argparse.Namespace) -> None:
         raise SystemExit(
             "The test split is for the final run only. Tune on dev, then add --final."
         )
+    keep_scans()
     world = World.load(args.world)
     provider = None
     if args.source in ("fake", "gemini"):
@@ -71,6 +79,7 @@ def hard(args: argparse.Namespace) -> None:
     from bidlens.settings import load_settings
     from bidlens.synth.hard import build_hard_cases
 
+    keep_scans()
     world = World.load(args.world)
     cases, portals = build_hard_cases()
     provider = None
@@ -105,6 +114,7 @@ def save_samples(args: argparse.Namespace) -> None:
     from bidlens.samples import SAMPLES, SAVED, SampleData, run_sample
     from bidlens.settings import load_settings
 
+    keep_scans()
     data = SampleData.prepare()
     settings = load_settings().model_copy(update={"ai": "gemini"})
     provider = get_provider(settings, WORLD)
@@ -217,7 +227,7 @@ def main() -> None:
     build = commands.add_parser("build-world", help="rebuild all synthetic data")
     build.add_argument("--out", type=Path, default=WORLD)
     build.add_argument(
-        "--blind", action="store_true", help="the second blind test, in data/blind"
+        "--blind", type=int, choices=[2, 3], help="build that blind test instead"
     )
     build.set_defaults(run=build_world)
 

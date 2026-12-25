@@ -1,4 +1,5 @@
 import hashlib
+import json
 from collections import Counter
 
 import httpx
@@ -11,8 +12,9 @@ from bidlens.ids import gstin_check_digit, is_gstin_shape, is_pan, is_udyam
 from bidlens.pdf_text import quote_on_page, read_pages
 from bidlens.portals import PortalResult
 from bidlens.portals.http import HttpPortals, create_app
+from bidlens.scans import scanned_pages
 from bidlens.schemas import DocType, Extracted
-from bidlens.synth.blind import build_blind_world
+from bidlens.synth.blind import TESTS, build_blind_world
 from bidlens.synth.sheet import MARK
 from bidlens.synth.world import build_world
 
@@ -152,9 +154,40 @@ def test_a_broken_portal_is_unavailable_and_never_a_pass(handler):
 
 
 def test_the_second_blind_set_has_a_sound_answer_key(tmp_path):
-    truth = build_blind_world(tmp_path / "blind")
+    truth = build_blind_world(2, tmp_path / "blind")
     assert len(truth.bidders) == 30
     assert sum(b.is_fault for b in truth.bidders) == 13
     world = World.load(tmp_path / "blind")
     scores = evaluate(world, "test", "truth", None, "whole", True).scores
     assert scores.verdicts.hits == 30
+
+
+def test_the_third_blind_set_is_sound_and_partly_scanned(tmp_path):
+    """Uses the second set's wording with other amounts, so that the code could be
+    tested before the third set's own wording was written."""
+    old = json.loads(TESTS[2].wording.read_text(encoding="utf-8"))
+    tenders = {}
+    for new, source, before, after in (
+        ("tender_9", "tender_8", "2,75,00,000", "6,40,00,000"),
+        ("tender_10", "tender_7", "95,00,000", "1,35,00,000"),
+        ("tender_11", "tender_6", "4.20", "3.10"),
+    ):
+        text = json.dumps(old["tenders"][source])
+        assert before in text
+        tenders[new] = json.loads(text.replace(before, after))
+    wording = {
+        "labels": old["labels"],
+        "tenders": tenders,
+        "scanners": {name: {"dpi": 120} for name in tenders},
+    }
+    truth = build_blind_world(3, tmp_path / "blind", wording)
+    assert len(truth.bidders) == 30
+    assert sum(b.is_fault for b in truth.bidders) == 13
+    world = World.load(tmp_path / "blind")
+    assert evaluate(world, "test", "truth").scores.verdicts.hits == 30
+    scanned = [
+        bidder.bidder_id
+        for bidder in truth.bidders
+        if all(scanned_pages(p) for p in world.folder(bidder).glob("*.pdf"))
+    ]
+    assert len(scanned) == 12

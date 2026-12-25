@@ -2,35 +2,44 @@
 
 from io import BytesIO
 from pathlib import Path
-from threading import Lock
 
 import pypdfium2 as pdfium
 from PIL import Image, ImageDraw
 
 from bidlens.pdf_text import find_spans
+from bidlens.scans import PDFIUM, UNCLEAR, Line, rows, scanned_pages
 
 SCALE = 1.6
 _YELLOW = (255, 214, 10, 95)
-# PDFium can crash if two threads use it, and each visitor has their own thread.
-_ONE_AT_A_TIME = Lock()
 
 
 def page_with_highlight(path: Path, page_number: int, quotes: list[str]) -> bytes:
     """The page as a PNG, with every quote marked."""
-    with _ONE_AT_A_TIME:
+    if page_number in scanned_pages(path):
+        lines = rows(path, page_number)
+        with PDFIUM:
+            return _draw(path, page_number, quotes, lines)
+    with PDFIUM:
         return _draw(path, page_number, quotes)
 
 
-def _draw(path: Path, page_number: int, quotes: list[str]) -> bytes:
+def _draw(
+    path: Path, page_number: int, quotes: list[str], scan: list[Line] | None = None
+) -> bytes:
     document = pdfium.PdfDocument(path)
     try:
         page = document[page_number - 1]
         picture = page.render(scale=SCALE).to_pil().convert("RGBA")
+        layer = Image.new("RGBA", picture.size, (0, 0, 0, 0))
+        draw = ImageDraw.Draw(layer)
+        if scan is not None:
+            for corners in _words_quoted(scan, quotes):
+                spots = [(x * picture.width, y * picture.height) for x, y in corners]
+                draw.polygon(spots, fill=_YELLOW)
+            quotes = []
         words = page.get_textpage()
         text = words.get_text_range()
         found = [find_spans(quote, text)[:1] for quote in quotes]
-        layer = Image.new("RGBA", picture.size, (0, 0, 0, 0))
-        draw = ImageDraw.Draw(layer)
         height = page.get_height()
         for start, end in (span for spans in found for span in spans):
             for left, bottom, right, top in _lines(words, start, end):
@@ -41,6 +50,22 @@ def _draw(path: Path, page_number: int, quotes: list[str]) -> bytes:
         return out.getvalue()
     finally:
         document.close()
+
+
+def _words_quoted(lines: list[Line], quotes: list[str]) -> list[list]:
+    """Where the quoted words are on a scan. OCR gives the place of each piece of
+    text, not of each letter, so the whole piece is marked."""
+    text, places = "", []
+    for line in lines:
+        for word in line:
+            places.append((len(text), len(text) + len(word.text), word.corners))
+            text += word.text + " "
+        text = text[:-1] + "\n"
+    marked = []
+    for quote in quotes:
+        for start, end in find_spans(quote.replace(UNCLEAR, ""), text)[:1]:
+            marked += [c for a, b, c in places if a < end and start < b]
+    return marked
 
 
 def _lines(words, start: int, end: int) -> list[tuple[float, float, float, float]]:

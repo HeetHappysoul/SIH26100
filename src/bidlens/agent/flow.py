@@ -87,6 +87,8 @@ class Flow:
             as_of=self.as_of,
             rule_problems=self.rule_problems,
             unreadable_files=reading.unreadable_files,
+            scanned_files=reading.scanned_files,
+            unclear_files=reading.unclear_files,
         )
         checks = run_checks(case)
         unclear = None

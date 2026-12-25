@@ -22,7 +22,7 @@ assert not os.environ.get("GEMINI_API_KEY"), "a key got into the image"
 app = AppTest.from_file("src/bidlens/web/app.py", default_timeout=60).run()
 assert not app.exception and not app.error
 app = press(app, "Try with sample tender")
-assert len([b for b in app.button if b.label.startswith("Open bidder")]) == 9
+assert len([b for b in app.button if b.label.startswith("Open bidder")]) == 12
 app = press(app, "Open bidder 1")
 press(app, "See it in the document")
 print("The page works inside the container.")

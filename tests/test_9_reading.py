@@ -213,3 +213,71 @@ def test_regex_answers_go_through_the_same_checks(world, truth):
     reading = assemble("b", files, read_with_regex(files))
     assert reading.quotes_checked == reading.quotes_correct > 0
     assert reading.folder.of_type(DocType.GST_CERTIFICATE)
+
+
+# --- The second look ---
+
+
+class TwoAnswers:
+    name = model = "two-answers"
+
+    def __init__(self, *answers):
+        self.answers, self.requests = list(answers), []
+
+    def ask(self, request):
+        self.requests.append(request)
+        return AIReply(copy.deepcopy(self.answers[len(self.requests) - 1]), Usage())
+
+
+@pytest.fixture
+def left_out(world, truth):
+    """A bidder's perfect answer, and the same one without the enterprise size."""
+    bidder = truth.bidders[0]
+    folder = world / "tenders" / bidder.tender_id / "bidders" / bidder.bidder_id
+    fake = FakeProvider.from_file(world / "fake_answers.json")
+    full = fake.ask(extraction_request(load_files(folder)[0])).data
+    short = copy.deepcopy(full)
+    [udyam] = [d for d in short["documents"] if d["doc_type"] == "udyam_certificate"]
+    [size] = [f for f in udyam["fields"] if f["name"] == "enterprise_type"]
+    udyam["fields"].remove(size)
+    return folder, full, short, udyam["file"], size
+
+
+def second(file, *fields):
+    document = {"file": file, "doc_type": "udyam_certificate", "fields": list(fields)}
+    return {"documents": [document]}
+
+
+def size_in(reading):
+    return reading.folder.of_type(DocType.UDYAM_CERTIFICATE)[0].enterprise_type
+
+
+def test_a_field_the_ai_left_out_is_asked_for_once_more(left_out):
+    folder, _, short, file, size = left_out
+    ai = TwoAnswers(short, second(file, size))
+    reading = read_with_ai(folder, ai)
+    assert size_in(reading).value == size["value"]
+    assert reading.looked_again_for == [f"enterprise_type in {file}"]
+    assert "enterprise_type" in ai.requests[1].content
+    assert len(ai.requests[1].content) < len(ai.requests[0].content)
+
+
+def test_a_complete_answer_needs_no_second_look(left_out):
+    folder, full, *_ = left_out
+    ai = TwoAnswers(full)
+    assert read_with_ai(folder, ai).looked_again_for == []
+
+
+def test_the_second_look_is_checked_like_the_first(left_out):
+    folder, _, short, file, size = left_out
+    invented = size | {"value": "Medium", "quote": "2026-27 Medium"}
+    reading = read_with_ai(folder, TwoAnswers(short, second(file, invented)))
+    assert not size_in(reading).found
+
+
+def test_the_second_look_cannot_change_other_fields(left_out):
+    folder, full, short, file, size = left_out
+    other = size | {"name": "enterprise_name", "value": size["value"]}
+    reading = read_with_ai(folder, TwoAnswers(short, second(file, size, other)))
+    assert size_in(reading).found
+    assert reading.folder.of_type(DocType.UDYAM_CERTIFICATE)[0].enterprise_name.found

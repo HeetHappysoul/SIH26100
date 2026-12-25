@@ -531,6 +531,10 @@ def show_background(audit: AuditRecord) -> None:
             for n in reading.folder.unrecognised_files
         ]
         rows += [(n, "Could not be read") for n in reading.unreadable_files]
+        rows += [
+            (n, "Scan, read with OCR. Compare the marked words with the picture.")
+            for n in reading.scanned_files
+        ]
         facts(rows)
         for item in reading.rejected:
             text(

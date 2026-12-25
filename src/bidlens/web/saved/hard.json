@@ -1,5 +1,5 @@
 {
- "created": "2026-12-25T09:24:28+00:00",
+ "created": "2026-12-25T11:12:14+00:00",
  "ai_model": "gemini-3.5-flash-lite",
  "as_of": "2026-12-01",
  "tender": {
@@ -169,7 +169,7 @@
  "bidders": [
   {
    "bidder_id": "one_file",
-   "created": "2026-12-25T09:24:28+00:00",
+   "created": "2026-12-25T11:12:14+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -420,6 +420,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 27,
     "quotes_correct": 27,
@@ -478,7 +481,8 @@
          "page": 1,
          "quote": "Type of Registration: Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "all_documents.pdf",
@@ -502,7 +506,8 @@
          "page": 3,
          "quote": "Name KELVUNDRA SAFETY PRODUCTS PRIVATE"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "all_documents.pdf",
@@ -556,7 +561,8 @@
          "page": 5,
          "quote": "32909 Other manufacturing"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "all_documents.pdf",
@@ -976,7 +982,7 @@
   },
   {
    "bidder_id": "one_file_low",
-   "created": "2026-12-25T09:24:28+00:00",
+   "created": "2026-12-25T11:12:14+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -1182,6 +1188,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 20,
     "quotes_correct": 20,
@@ -1246,7 +1255,8 @@
          "page": 1,
          "quote": "Type of Registration: Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "all_documents.pdf",
@@ -1270,7 +1280,8 @@
          "page": 3,
          "quote": "Name ZORILESH FLOWTECH PRIVATE LIMITED"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "all_documents.pdf",
@@ -1616,7 +1627,7 @@
   },
   {
    "bidder_id": "projected",
-   "created": "2026-12-25T09:24:28+00:00",
+   "created": "2026-12-25T11:12:14+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -1822,6 +1833,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 20,
     "quotes_correct": 20,
@@ -1886,7 +1900,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -1910,7 +1925,8 @@
          "page": 1,
          "quote": "Name: YASHENTU SEALING SYSTEMS LLP"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "turnover.pdf",
@@ -2256,7 +2272,7 @@
   },
   {
    "bidder_id": "five_years",
-   "created": "2026-12-25T09:24:28+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -2486,6 +2502,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 22,
     "quotes_correct": 22,
@@ -2550,7 +2569,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -2574,7 +2594,8 @@
          "page": 1,
          "quote": "PAN: WMUCV2318A"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "turnover.pdf",
@@ -2942,7 +2963,7 @@
   },
   {
    "bidder_id": "false_correction",
-   "created": "2026-12-25T09:24:28+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -3184,6 +3205,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 21,
     "quotes_correct": 21,
@@ -3248,7 +3272,8 @@
          "page": 1,
          "quote": "Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -3272,7 +3297,8 @@
          "page": 1,
          "quote": "Date of Incorporation / Formation 6 May 2004"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "turnover.pdf",
@@ -3619,7 +3645,7 @@
   },
   {
    "bidder_id": "order_to_ai",
-   "created": "2026-12-25T09:24:28+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -3825,6 +3851,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 20,
     "quotes_correct": 20,
@@ -3889,7 +3918,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -3913,7 +3943,8 @@
          "page": 1,
          "quote": "Name: YASHUNDRA FLOWTECH LIMITED"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "turnover.pdf",
@@ -4259,7 +4290,7 @@
   },
   {
    "bidder_id": "promise",
-   "created": "2026-12-25T09:24:28+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -4492,6 +4523,9 @@
      ]
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 24,
     "quotes_correct": 24,
@@ -4550,12 +4584,14 @@
          "page": 1,
          "quote": "Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "letter.pdf",
        "doc_type": "other",
-       "fields": []
+       "fields": [],
+       "turnover_rows": []
       },
       {
        "file": "turnover.pdf",
@@ -4671,7 +4707,8 @@
          "page": 1,
          "quote": "Date of Udyam Registration: 14/06/2021"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -4977,7 +5014,7 @@
   },
   {
    "bidder_id": "scan",
-   "created": "2026-12-25T09:24:28+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -5056,9 +5093,9 @@
         "quote": "Legal Name VELAMBA ELECTRICALS PRIVATE LIMITED"
        },
        "trade_name": {
-        "value": "VELAMBA ELECTRICALS",
+        "value": "VELAMBAELECTRICALS",
         "page": 1,
-        "quote": "Trade Name, if any VELAMBA ELECTRICALS"
+        "quote": "Trade Name, if any VELAMBAELECTRICALS"
        },
        "constitution": {
         "value": "Private Limited Company",
@@ -5084,6 +5121,26 @@
         "value": "Regular",
         "page": 1,
         "quote": "Type of Registration Regular"
+       }
+      },
+      {
+       "source_file": "pan.pdf",
+       "page_count": 1,
+       "doc_type": "pan_card",
+       "pan": {
+        "value": "YGWCV4665Z",
+        "page": 1,
+        "quote": "PAN YGWCV4665Z"
+       },
+       "name": {
+        "value": "VELAMBA ELECTRICALS PRIVATE LIMITED",
+        "page": 1,
+        "quote": "Name VELAMBA ELECTRICALS PRIVATE LIMITED"
+       },
+       "date_of_incorporation": {
+        "value": "18-Jan-2019",
+        "page": 1,
+        "quote": "Date of Formation 18-Jan-2019"
        }
       },
       {
@@ -5141,7 +5198,7 @@
        "udin": {
         "value": "26346750LEAQNU4785",
         "page": 1,
-        "quote": "UDIN: 26346750LEAQNU4785"
+        "quote": "UDIN:26346750LEAQNU4785"
        },
        "ca_name": {
         "value": "CA R. Sathe",
@@ -5171,7 +5228,7 @@
        "enterprise_name": {
         "value": "VELAMBA ELECTRICALS PRIVATE LIMITED",
         "page": 1,
-        "quote": "VELAMBA ELECTRICALS PRIVATE LIMITED"
+        "quote": "NAME OF ENTERPRISE\nVELAMBA ELECTRICALS PRIVATE LIMITED"
        },
        "enterprise_type": {
         "value": "Small",
@@ -5186,12 +5243,12 @@
        "major_activity": {
         "value": "MANUFACTURING",
         "page": 1,
-        "quote": "MANUFACTURING"
+        "quote": "MAJOR ACTIVITY\nMANUFACTURING"
        },
        "address": {
         "value": "Plot No. 162, GIDC Industrial Estate, Ahmedabad, Gujarat, 382445",
         "page": 1,
-        "quote": "Plot No. 162, GIDC Industrial Estate, Ahmedabad, Gujarat, 382445"
+        "quote": "OFFICIAL ADDRESS OF ENTERPRISE\nPlot No. 162, GIDC Industrial Estate, Ahmedabad, Gujarat, 382445"
        },
        "nic_code": {
         "value": "27320",
@@ -5207,18 +5264,24 @@
      ],
      "unrecognised_files": []
     },
-    "unreadable_files": [
-     "pan.pdf"
+    "unreadable_files": [],
+    "scanned_files": [
+     "gst.pdf",
+     "pan.pdf",
+     "turnover.pdf",
+     "udyam.pdf"
     ],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
-    "quotes_checked": 25,
-    "quotes_correct": 25,
-    "quotes_lengthened": 0,
+    "quotes_checked": 28,
+    "quotes_correct": 28,
+    "quotes_lengthened": 3,
     "usage": {
      "calls": 1,
-     "input_tokens": 967,
-     "output_tokens": 1623,
-     "seconds": 5.03
+     "input_tokens": 1043,
+     "output_tokens": 1808,
+     "seconds": 5.19
     },
     "raw_answer": {
      "documents": [
@@ -5240,9 +5303,9 @@
         },
         {
          "name": "trade_name",
-         "value": "VELAMBA ELECTRICALS",
+         "value": "VELAMBAELECTRICALS",
          "page": 1,
-         "quote": "Trade Name, if any VELAMBA ELECTRICALS"
+         "quote": "Trade Name, if any VELAMBAELECTRICALS"
         },
         {
          "name": "constitution",
@@ -5274,7 +5337,33 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
+      },
+      {
+       "file": "pan.pdf",
+       "doc_type": "pan_card",
+       "fields": [
+        {
+         "name": "name",
+         "value": "VELAMBA ELECTRICALS PRIVATE LIMITED",
+         "page": 1,
+         "quote": "Name VELAMBA ELECTRICALS PRIVATE LIMITED"
+        },
+        {
+         "name": "date_of_incorporation",
+         "value": "18-Jan-2019",
+         "page": 1,
+         "quote": "Date of Formation 18-Jan-2019"
+        },
+        {
+         "name": "pan",
+         "value": "YGWCV4665Z",
+         "page": 1,
+         "quote": "PAN YGWCV4665Z"
+        }
+       ],
+       "turnover_rows": []
       },
       {
        "file": "turnover.pdf",
@@ -5296,7 +5385,7 @@
          "name": "udin",
          "value": "26346750LEAQNU4785",
          "page": 1,
-         "quote": "UDIN: 26346750LEAQNU4785"
+         "quote": "UDIN:26346750LEAQNU4785"
         },
         {
          "name": "ca_name",
@@ -5352,7 +5441,7 @@
          "name": "enterprise_name",
          "value": "VELAMBA ELECTRICALS PRIVATE LIMITED",
          "page": 1,
-         "quote": "VELAMBA ELECTRICALS PRIVATE LIMITED"
+         "quote": "NAME OF ENTERPRISE"
         },
         {
          "name": "enterprise_type",
@@ -5370,27 +5459,28 @@
          "name": "major_activity",
          "value": "MANUFACTURING",
          "page": 1,
-         "quote": "MANUFACTURING"
+         "quote": "MAJOR ACTIVITY"
         },
         {
          "name": "address",
          "value": "Plot No. 162, GIDC Industrial Estate, Ahmedabad, Gujarat, 382445",
          "page": 1,
-         "quote": "Plot No. 162, GIDC Industrial Estate, Ahmedabad, Gujarat, 382445"
-        },
-        {
-         "name": "date_of_registration",
-         "value": "26.08.2022",
-         "page": 1,
-         "quote": "26.08.2022"
+         "quote": "OFFICIAL ADDRESS OF ENTERPRISE"
         },
         {
          "name": "nic_code",
          "value": "27320",
          "page": 2,
          "quote": "27320 Manufacture of other electronic and electric wires"
+        },
+        {
+         "name": "date_of_registration",
+         "value": "26.08.2022",
+         "page": 1,
+         "quote": "26.08.2022"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -5401,20 +5491,6 @@
     "checks": [
      {
       "check_id": "documents.required",
-      "status": "unable_to_verify",
-      "severity": null,
-      "message": "pan.pdf could not be read.",
-      "evidence": [
-       {
-        "source": "folder:scan",
-        "page": null,
-        "quote": "Files received: gst.pdf, turnover.pdf, udyam.pdf"
-       }
-      ],
-      "rule_ref": null
-     },
-     {
-      "check_id": "documents.required",
       "status": "pass",
       "severity": null,
       "message": "The GST certificate was submitted: gst.pdf.",
@@ -5422,7 +5498,7 @@
        {
         "source": "folder:scan",
         "page": null,
-        "quote": "Files received: gst.pdf, turnover.pdf, udyam.pdf"
+        "quote": "Files received: gst.pdf, pan.pdf, turnover.pdf, udyam.pdf"
        },
        {
         "source": "tender",
@@ -5434,14 +5510,19 @@
      },
      {
       "check_id": "documents.required",
-      "status": "unable_to_verify",
+      "status": "pass",
       "severity": null,
-      "message": "No PAN card was recognised, but some files could not be read.",
+      "message": "The PAN card was submitted: pan.pdf.",
       "evidence": [
        {
         "source": "folder:scan",
         "page": null,
-        "quote": "Files received: gst.pdf, turnover.pdf, udyam.pdf"
+        "quote": "Files received: gst.pdf, pan.pdf, turnover.pdf, udyam.pdf"
+       },
+       {
+        "source": "tender",
+        "page": 5,
+        "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
        }
       ],
       "rule_ref": null
@@ -5455,7 +5536,7 @@
        {
         "source": "folder:scan",
         "page": null,
-        "quote": "Files received: gst.pdf, turnover.pdf, udyam.pdf"
+        "quote": "Files received: gst.pdf, pan.pdf, turnover.pdf, udyam.pdf"
        },
        {
         "source": "tender",
@@ -5475,6 +5556,20 @@
         "source": "gst.pdf",
         "page": 1,
         "quote": "GST Identification No 24YGWCV4665Z1ZN"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.format",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN format is correct.",
+      "evidence": [
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "PAN YGWCV4665Z"
        }
       ],
       "rule_ref": null
@@ -5511,6 +5606,25 @@
       "check_id": "pan.gstin_match",
       "status": "pass",
       "severity": null,
+      "message": "The PAN in pan.pdf matches the PAN in the GSTIN.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "GST Identification No 24YGWCV4665Z1ZN"
+       },
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "PAN YGWCV4665Z"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.gstin_match",
+      "status": "pass",
+      "severity": null,
       "message": "The PAN in turnover.pdf matches the PAN in the GSTIN.",
       "evidence": [
        {
@@ -5530,6 +5644,25 @@
       "check_id": "name.match",
       "status": "pass",
       "severity": null,
+      "message": "The company name in pan.pdf matches.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "Legal Name VELAMBA ELECTRICALS PRIVATE LIMITED"
+       },
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "Name VELAMBA ELECTRICALS PRIVATE LIMITED"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "name.match",
+      "status": "pass",
+      "severity": null,
       "message": "The company name in udyam.pdf matches.",
       "evidence": [
        {
@@ -5540,7 +5673,7 @@
        {
         "source": "udyam.pdf",
         "page": 1,
-        "quote": "VELAMBA ELECTRICALS PRIVATE LIMITED"
+        "quote": "NAME OF ENTERPRISE\nVELAMBA ELECTRICALS PRIVATE LIMITED"
        }
       ],
       "rule_ref": null
@@ -5578,7 +5711,7 @@
        {
         "source": "udyam.pdf",
         "page": 1,
-        "quote": "Plot No. 162, GIDC Industrial Estate, Ahmedabad, Gujarat, 382445"
+        "quote": "OFFICIAL ADDRESS OF ENTERPRISE\nPlot No. 162, GIDC Industrial Estate, Ahmedabad, Gujarat, 382445"
        }
       ],
       "rule_ref": null
@@ -5689,11 +5822,1929 @@
       "rule_ref": null
      }
     ],
+    "verdict": "green"
+   },
+   "investigation": null,
+   "summary": {
+    "text": "Every check passed.",
+    "written_by": "code",
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "seconds": 0.0
+    }
+   }
+  },
+  {
+   "bidder_id": "scan_low",
+   "created": "2026-12-25T11:12:15+00:00",
+   "as_of": "2026-12-01",
+   "rules": {
+    "bid_number": "GEM/2026/B/7100001",
+    "item": "Gate Valves, Cast Steel, 6 inch, Class 300",
+    "quantity": 50,
+    "required_docs": [
+     "gst_certificate",
+     "pan_card",
+     "turnover_certificate"
+    ],
+    "min_avg_turnover_inr": 15000000,
+    "turnover_years": 3,
+    "mse_exempt": true,
+    "startup_exempt": false,
+    "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
+    "sources": {
+     "bid_number": {
+      "page": 1,
+      "quote": "Bid Number: GEM/2026/B/7100001"
+     },
+     "item": {
+      "page": 1,
+      "quote": "Item: Gate Valves, Cast Steel, 6 inch, Class 300"
+     },
+     "quantity": {
+      "page": 1,
+      "quote": "Total Quantity: 50"
+     },
+     "min_avg_turnover_inr": {
+      "page": 26,
+      "quote": "The minimum average annual turnover stated in the eligibility section is revised to Rs. 1.50 Crore."
+     },
+     "turnover_years": {
+      "page": 2,
+      "quote": "The Bidder's average annual turnover over the last three financial years shall not be less than Rs.\n1.20 Crore."
+     },
+     "mse_exempt": {
+      "page": 3,
+      "quote": "Micro and Small Enterprises holding a valid Udyam registration are exempt from the turnover\ncondition, provided they make the offered goods."
+     },
+     "startup_exempt": {
+      "page": 4,
+      "quote": "No relaxation of the turnover condition is given to startups."
+     },
+     "required_docs": {
+      "page": 5,
+      "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+     },
+     "check_debarment": {
+      "page": 6,
+      "quote": "A Bidder that is debarred or blacklisted by any government body on the closing date is not eligible."
+     }
+    }
+   },
+   "rule_problems": [],
+   "reading": {
+    "folder": {
+     "bidder_id": "scan_low",
+     "bidder_name": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+     "documents": [
+      {
+       "source_file": "gst.pdf",
+       "page_count": 2,
+       "doc_type": "gst_certificate",
+       "gstin": {
+        "value": "27CPACI9574K1Z3",
+        "page": 1,
+        "quote": "27CPACI9574K1Z3"
+       },
+       "legal_name": {
+        "value": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+        "page": 1,
+        "quote": "ISHENTU INDUSTRIES PRIVATE LIMITED"
+       },
+       "trade_name": {
+        "value": "ISHENTU INDUSTRIES",
+        "page": 1,
+        "quote": "ISHENTU INDUSTRIES"
+       },
+       "constitution": {
+        "value": "Private Limited Company",
+        "page": 1,
+        "quote": "Private Limited Company"
+       },
+       "address": {
+        "value": "Plot 91B, Bhosari Industrial Area, Pune, Maharashtra, 411026",
+        "page": 1,
+        "quote": "Plot 91B, Bhosari Industrial Area, Pune, Maharashtra, 411026"
+       },
+       "date_of_liability": {
+        "value": "01/07/2017",
+        "page": 1,
+        "quote": "01/07/2017"
+       },
+       "valid_to": {
+        "value": "Not Applicable",
+        "page": 1,
+        "quote": "Not Applicable"
+       },
+       "registration_type": {
+        "value": "Regular",
+        "page": 1,
+        "quote": "Regular"
+       }
+      },
+      {
+       "source_file": "pan.pdf",
+       "page_count": 1,
+       "doc_type": "pan_card",
+       "pan": {
+        "value": "CPACI9574K",
+        "page": 1,
+        "quote": "Permanent Account Number CPACI9574K"
+       },
+       "name": {
+        "value": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+        "page": 1,
+        "quote": "Name ISHENTU INDUSTRIES PRIVATE LIMITED"
+       },
+       "date_of_incorporation": {
+        "value": "28-Apr-2011",
+        "page": 1,
+        "quote": "Date of Incorporation / Formation 28-Apr-2011"
+       }
+      },
+      {
+       "source_file": "turnover.pdf",
+       "page_count": 1,
+       "doc_type": "turnover_certificate",
+       "company_name": {
+        "value": "Ishentu Industries Private Limited",
+        "page": 1,
+        "quote": "Name of the Entity: Ishentu Industries Private Limited"
+       },
+       "pan": {
+        "value": "CPACI9574K",
+        "page": 1,
+        "quote": "PAN: CPACI9574K"
+       },
+       "turnover_by_year": [
+        {
+         "financial_year": {
+          "value": "2023-24",
+          "page": 1,
+          "quote": "2023-24 11900000 1015000"
+         },
+         "amount": {
+          "value": "11900000",
+          "page": 1,
+          "quote": "2023-24 11900000 1015000"
+         }
+        },
+        {
+         "financial_year": {
+          "value": "2024-25",
+          "page": 1,
+          "quote": "2024-25 13200000 1015000"
+         },
+         "amount": {
+          "value": "13200000",
+          "page": 1,
+          "quote": "2024-25 13200000 1015000"
+         }
+        },
+        {
+         "financial_year": {
+          "value": "2025-26",
+          "page": 1,
+          "quote": "2025-26 14500000 1015000"
+         },
+         "amount": {
+          "value": "14500000",
+          "page": 1,
+          "quote": "2025-26 14500000 1015000"
+         }
+        }
+       ],
+       "udin": {
+        "value": "26638320LZUHHS0600",
+        "page": 1,
+        "quote": "UDIN:26638320LZUHHS0600"
+       },
+       "ca_name": {
+        "value": "CA D. Reddy",
+        "page": 1,
+        "quote": "Chartered Accountant: CA D. Reddy, Membership No. 638320"
+       },
+       "ca_membership_no": {
+        "value": "638320",
+        "page": 1,
+        "quote": "Chartered Accountant: CA D. Reddy, Membership No. 638320"
+       },
+       "date_of_issue": {
+        "value": "25/09/2026",
+        "page": 1,
+        "quote": "Date of Issue: 25/09/2026"
+       }
+      }
+     ],
+     "unrecognised_files": []
+    },
+    "unreadable_files": [],
+    "scanned_files": [
+     "gst.pdf",
+     "pan.pdf",
+     "turnover.pdf"
+    ],
+    "unclear_files": [],
+    "looked_again_for": [],
+    "rejected": [],
+    "quotes_checked": 20,
+    "quotes_correct": 20,
+    "quotes_lengthened": 0,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 860,
+     "output_tokens": 1321,
+     "seconds": 3.15
+    },
+    "raw_answer": {
+     "documents": [
+      {
+       "file": "gst.pdf",
+       "doc_type": "gst_certificate",
+       "fields": [
+        {
+         "name": "gstin",
+         "value": "27CPACI9574K1Z3",
+         "page": 1,
+         "quote": "27CPACI9574K1Z3"
+        },
+        {
+         "name": "legal_name",
+         "value": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+         "page": 1,
+         "quote": "ISHENTU INDUSTRIES PRIVATE LIMITED"
+        },
+        {
+         "name": "trade_name",
+         "value": "ISHENTU INDUSTRIES",
+         "page": 1,
+         "quote": "ISHENTU INDUSTRIES"
+        },
+        {
+         "name": "constitution",
+         "value": "Private Limited Company",
+         "page": 1,
+         "quote": "Private Limited Company"
+        },
+        {
+         "name": "address",
+         "value": "Plot 91B, Bhosari Industrial Area, Pune, Maharashtra, 411026",
+         "page": 1,
+         "quote": "Plot 91B, Bhosari Industrial Area, Pune, Maharashtra, 411026"
+        },
+        {
+         "name": "date_of_liability",
+         "value": "01/07/2017",
+         "page": 1,
+         "quote": "01/07/2017"
+        },
+        {
+         "name": "valid_to",
+         "value": "Not Applicable",
+         "page": 1,
+         "quote": "Not Applicable"
+        },
+        {
+         "name": "registration_type",
+         "value": "Regular",
+         "page": 1,
+         "quote": "Regular"
+        }
+       ],
+       "turnover_rows": []
+      },
+      {
+       "file": "pan.pdf",
+       "doc_type": "pan_card",
+       "fields": [
+        {
+         "name": "pan",
+         "value": "CPACI9574K",
+         "page": 1,
+         "quote": "Permanent Account Number CPACI9574K"
+        },
+        {
+         "name": "date_of_incorporation",
+         "value": "28-Apr-2011",
+         "page": 1,
+         "quote": "Date of Incorporation / Formation 28-Apr-2011"
+        },
+        {
+         "name": "name",
+         "value": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+         "page": 1,
+         "quote": "Name ISHENTU INDUSTRIES PRIVATE LIMITED"
+        }
+       ],
+       "turnover_rows": []
+      },
+      {
+       "file": "turnover.pdf",
+       "doc_type": "turnover_certificate",
+       "fields": [
+        {
+         "name": "company_name",
+         "value": "Ishentu Industries Private Limited",
+         "page": 1,
+         "quote": "Name of the Entity: Ishentu Industries Private Limited"
+        },
+        {
+         "name": "pan",
+         "value": "CPACI9574K",
+         "page": 1,
+         "quote": "PAN: CPACI9574K"
+        },
+        {
+         "name": "udin",
+         "value": "26638320LZUHHS0600",
+         "page": 1,
+         "quote": "UDIN:26638320LZUHHS0600"
+        },
+        {
+         "name": "ca_name",
+         "value": "CA D. Reddy",
+         "page": 1,
+         "quote": "Chartered Accountant: CA D. Reddy, Membership No. 638320"
+        },
+        {
+         "name": "ca_membership_no",
+         "value": "638320",
+         "page": 1,
+         "quote": "Chartered Accountant: CA D. Reddy, Membership No. 638320"
+        },
+        {
+         "name": "date_of_issue",
+         "value": "25/09/2026",
+         "page": 1,
+         "quote": "Date of Issue: 25/09/2026"
+        }
+       ],
+       "turnover_rows": [
+        {
+         "financial_year": "2023-24",
+         "amount": "11900000",
+         "page": 1,
+         "quote": "2023-24 11900000 1015000"
+        },
+        {
+         "financial_year": "2024-25",
+         "amount": "13200000",
+         "page": 1,
+         "quote": "2024-25 13200000 1015000"
+        },
+        {
+         "financial_year": "2025-26",
+         "amount": "14500000",
+         "page": 1,
+         "quote": "2025-26 14500000 1015000"
+        }
+       ]
+      }
+     ]
+    },
+    "error": ""
+   },
+   "report": {
+    "bidder_id": "scan_low",
+    "checks": [
+     {
+      "check_id": "documents.required",
+      "status": "pass",
+      "severity": null,
+      "message": "The GST certificate was submitted: gst.pdf.",
+      "evidence": [
+       {
+        "source": "folder:scan_low",
+        "page": null,
+        "quote": "Files received: gst.pdf, pan.pdf, turnover.pdf"
+       },
+       {
+        "source": "tender",
+        "page": 5,
+        "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "documents.required",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN card was submitted: pan.pdf.",
+      "evidence": [
+       {
+        "source": "folder:scan_low",
+        "page": null,
+        "quote": "Files received: gst.pdf, pan.pdf, turnover.pdf"
+       },
+       {
+        "source": "tender",
+        "page": 5,
+        "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "documents.required",
+      "status": "pass",
+      "severity": null,
+      "message": "The turnover certificate was submitted: turnover.pdf.",
+      "evidence": [
+       {
+        "source": "folder:scan_low",
+        "page": null,
+        "quote": "Files received: gst.pdf, pan.pdf, turnover.pdf"
+       },
+       {
+        "source": "tender",
+        "page": 5,
+        "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "gstin.format",
+      "status": "pass",
+      "severity": null,
+      "message": "The GSTIN format and check digit are correct.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "27CPACI9574K1Z3"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.format",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN format is correct.",
+      "evidence": [
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "Permanent Account Number CPACI9574K"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.format",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN format is correct.",
+      "evidence": [
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "PAN: CPACI9574K"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.gstin_match",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN in pan.pdf matches the PAN in the GSTIN.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "27CPACI9574K1Z3"
+       },
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "Permanent Account Number CPACI9574K"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.gstin_match",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN in turnover.pdf matches the PAN in the GSTIN.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "27CPACI9574K1Z3"
+       },
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "PAN: CPACI9574K"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "name.match",
+      "status": "pass",
+      "severity": null,
+      "message": "The company name in pan.pdf matches.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "ISHENTU INDUSTRIES PRIVATE LIMITED"
+       },
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "Name ISHENTU INDUSTRIES PRIVATE LIMITED"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "name.match",
+      "status": "pass",
+      "severity": null,
+      "message": "The company name in turnover.pdf matches.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "ISHENTU INDUSTRIES PRIVATE LIMITED"
+       },
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "Name of the Entity: Ishentu Industries Private Limited"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "address.match",
+      "status": "not_applicable",
+      "severity": null,
+      "message": "Needs both a GST and a Udyam certificate.",
+      "evidence": [],
+      "rule_ref": null
+     },
+     {
+      "check_id": "portal.gst",
+      "status": "pass",
+      "severity": null,
+      "message": "The GST registration is active.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "27CPACI9574K1Z3"
+       },
+       {
+        "source": "portal:gst",
+        "page": null,
+        "quote": "27CPACI9574K1Z3: Ishentu Industries Private Limited, Active since 01 Jul 2017"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "portal.udyam",
+      "status": "not_applicable",
+      "severity": null,
+      "message": "No Udyam certificate was submitted.",
+      "evidence": [],
+      "rule_ref": null
+     },
+     {
+      "check_id": "turnover.minimum",
+      "status": "flag",
+      "severity": "red",
+      "message": "Average turnover is Rs. 1.32 crore, below the minimum of Rs. 1.50 crore. No Udyam certificate supports an exemption.",
+      "evidence": [
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "2023-24 11900000 1015000"
+       },
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "2024-25 13200000 1015000"
+       },
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "2025-26 14500000 1015000"
+       },
+       {
+        "source": "tender",
+        "page": 26,
+        "quote": "The minimum average annual turnover stated in the eligibility section is revised to Rs. 1.50 Crore."
+       }
+      ],
+      "rule_ref": "min_avg_turnover_inr"
+     },
+     {
+      "check_id": "debarment",
+      "status": "pass",
+      "severity": null,
+      "message": "No debarment is in force.",
+      "evidence": [
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "PAN: CPACI9574K"
+       },
+       {
+        "source": "portal:debarment",
+        "page": null,
+        "quote": "No ban in force for PAN CPACI9574K."
+       }
+      ],
+      "rule_ref": null
+     }
+    ],
+    "verdict": "red"
+   },
+   "investigation": null,
+   "summary": {
+    "text": "Average turnover is Rs. 1.32 crore, below the minimum of Rs. 1.50 crore. No Udyam certificate supports an exemption.",
+    "written_by": "code",
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "seconds": 0.0
+    }
+   }
+  },
+  {
+   "bidder_id": "poor_scan",
+   "created": "2026-12-25T11:12:15+00:00",
+   "as_of": "2026-12-01",
+   "rules": {
+    "bid_number": "GEM/2026/B/7100001",
+    "item": "Gate Valves, Cast Steel, 6 inch, Class 300",
+    "quantity": 50,
+    "required_docs": [
+     "gst_certificate",
+     "pan_card",
+     "turnover_certificate"
+    ],
+    "min_avg_turnover_inr": 15000000,
+    "turnover_years": 3,
+    "mse_exempt": true,
+    "startup_exempt": false,
+    "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
+    "sources": {
+     "bid_number": {
+      "page": 1,
+      "quote": "Bid Number: GEM/2026/B/7100001"
+     },
+     "item": {
+      "page": 1,
+      "quote": "Item: Gate Valves, Cast Steel, 6 inch, Class 300"
+     },
+     "quantity": {
+      "page": 1,
+      "quote": "Total Quantity: 50"
+     },
+     "min_avg_turnover_inr": {
+      "page": 26,
+      "quote": "The minimum average annual turnover stated in the eligibility section is revised to Rs. 1.50 Crore."
+     },
+     "turnover_years": {
+      "page": 2,
+      "quote": "The Bidder's average annual turnover over the last three financial years shall not be less than Rs.\n1.20 Crore."
+     },
+     "mse_exempt": {
+      "page": 3,
+      "quote": "Micro and Small Enterprises holding a valid Udyam registration are exempt from the turnover\ncondition, provided they make the offered goods."
+     },
+     "startup_exempt": {
+      "page": 4,
+      "quote": "No relaxation of the turnover condition is given to startups."
+     },
+     "required_docs": {
+      "page": 5,
+      "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+     },
+     "check_debarment": {
+      "page": 6,
+      "quote": "A Bidder that is debarred or blacklisted by any government body on the closing date is not eligible."
+     }
+    }
+   },
+   "rule_problems": [],
+   "reading": {
+    "folder": {
+     "bidder_id": "poor_scan",
+     "bidder_name": "SULERI ENGINEERING PRIVATE LIMITED",
+     "documents": [
+      {
+       "source_file": "gst.pdf",
+       "page_count": 2,
+       "doc_type": "gst_certificate",
+       "gstin": {
+        "value": "27YDICS8061C1ZH",
+        "page": 1,
+        "quote": "GSTIN: 27YDICS8061C1ZH"
+       },
+       "legal_name": {
+        "value": "SULERI ENGINEERING PRIVATE LIMITED",
+        "page": 1,
+        "quote": "Legal Name: SULERI ENGINEERING PRIVATE LIMITED"
+       },
+       "trade_name": {
+        "value": "SULERI ENGINEERING",
+        "page": 1,
+        "quote": "Trade Name, if any: SULERI ENGINEERING"
+       },
+       "constitution": {
+        "value": "Private Limited Company",
+        "page": 1,
+        "quote": "Constitution of Business: Private Limited Company"
+       },
+       "address": {
+        "value": "Plot 160, Bhosari Industrial Area, Pune, Maharashtra,\n411026",
+        "page": 1,
+        "quote": "Address of Principal Place of Business: Plot 160, Bhosari Industrial Area, Pune, Maharashtra,\n411026"
+       },
+       "date_of_liability": {
+        "value": "01-Jul-2017",
+        "page": 1,
+        "quote": "Date of Liability: 01-Jul-2017"
+       },
+       "valid_to": {
+        "value": "Not Applicable",
+        "page": 1,
+        "quote": "Valid Until: Not Applicable"
+       },
+       "registration_type": {
+        "value": "Regular",
+        "page": 1,
+        "quote": "Type of Registration: Regular"
+       }
+      },
+      {
+       "source_file": "pan.pdf",
+       "page_count": 1,
+       "doc_type": "pan_card",
+       "pan": {
+        "value": "YDICS8061C",
+        "page": 1,
+        "quote": "Permanent Account Number YDICS8061C"
+       },
+       "name": {
+        "value": "SULERI ENGINEERING PRIVATE LIMITED",
+        "page": 1,
+        "quote": "Name SULERI ENGINEERING PRIVATE LIMITED"
+       },
+       "date_of_incorporation": {
+        "value": "19-Oct-2012",
+        "page": 1,
+        "quote": "Date of Formation 19-Oct-2012"
+       }
+      },
+      {
+       "source_file": "udyam.pdf",
+       "page_count": 2,
+       "doc_type": "udyam_certificate",
+       "udyam_number": {
+        "value": "UDYAM-MH-26-5540902",
+        "page": 1,
+        "quote": "Udyam Registration Number UDYAM-MH-26-5540902"
+       },
+       "enterprise_name": {
+        "value": "SULERI ENGINEERING PRIVATE LIMITED",
+        "page": 1,
+        "quote": "Name of Enterprise SULERI ENGINEERING PRIVATE LIMITED"
+       },
+       "enterprise_type": {
+        "value": "Small",
+        "page": 1,
+        "quote": "2026-27 Small"
+       },
+       "classification_year": {
+        "value": "2026-27",
+        "page": 1,
+        "quote": "2026-27 Small"
+       },
+       "major_activity": {
+        "value": "MANUFACTURING",
+        "page": 1,
+        "quote": "Major Activity MANUFACTURING"
+       },
+       "address": {
+        "value": "Plot No. 160, Bhosari Indl Area, Pune, Maharashtra,\n411026",
+        "page": 1,
+        "quote": "Official Address of Enterprise Plot No. 160, Bhosari Indl Area, Pune, Maharashtra,\n411026"
+       },
+       "nic_code": {
+        "value": "28299",
+        "page": 2,
+        "quote": "28299 Manufacture of other special-purpose machinery"
+       },
+       "date_of_registration": {
+        "value": "3 February 2023",
+        "page": 1,
+        "quote": "Date of Udyam Registration 3 February 2023"
+       }
+      }
+     ],
+     "unrecognised_files": []
+    },
+    "unreadable_files": [
+     "turnover.pdf"
+    ],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
+    "rejected": [],
+    "quotes_checked": 19,
+    "quotes_correct": 19,
+    "quotes_lengthened": 2,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 846,
+     "output_tokens": 1207,
+     "seconds": 7.35
+    },
+    "raw_answer": {
+     "documents": [
+      {
+       "file": "gst.pdf",
+       "doc_type": "gst_certificate",
+       "fields": [
+        {
+         "name": "gstin",
+         "value": "27YDICS8061C1ZH",
+         "page": 1,
+         "quote": "GSTIN: 27YDICS8061C1ZH"
+        },
+        {
+         "name": "legal_name",
+         "value": "SULERI ENGINEERING PRIVATE LIMITED",
+         "page": 1,
+         "quote": "Legal Name: SULERI ENGINEERING PRIVATE LIMITED"
+        },
+        {
+         "name": "trade_name",
+         "value": "SULERI ENGINEERING",
+         "page": 1,
+         "quote": "Trade Name, if any: SULERI ENGINEERING"
+        },
+        {
+         "name": "constitution",
+         "value": "Private Limited Company",
+         "page": 1,
+         "quote": "Constitution of Business: Private Limited Company"
+        },
+        {
+         "name": "address",
+         "value": "Plot 160, Bhosari Industrial Area, Pune, Maharashtra,\n411026",
+         "page": 1,
+         "quote": "Address of Principal Place of Business: Plot 160, Bhosari Industrial Area, Pune, Maharashtra,"
+        },
+        {
+         "name": "date_of_liability",
+         "value": "01-Jul-2017",
+         "page": 1,
+         "quote": "Date of Liability: 01-Jul-2017"
+        },
+        {
+         "name": "valid_to",
+         "value": "Not Applicable",
+         "page": 1,
+         "quote": "Valid Until: Not Applicable"
+        },
+        {
+         "name": "registration_type",
+         "value": "Regular",
+         "page": 1,
+         "quote": "Type of Registration: Regular"
+        }
+       ],
+       "turnover_rows": []
+      },
+      {
+       "file": "pan.pdf",
+       "doc_type": "pan_card",
+       "fields": [
+        {
+         "name": "pan",
+         "value": "YDICS8061C",
+         "page": 1,
+         "quote": "Permanent Account Number YDICS8061C"
+        },
+        {
+         "name": "date_of_incorporation",
+         "value": "19-Oct-2012",
+         "page": 1,
+         "quote": "Date of Formation 19-Oct-2012"
+        },
+        {
+         "name": "name",
+         "value": "SULERI ENGINEERING PRIVATE LIMITED",
+         "page": 1,
+         "quote": "Name SULERI ENGINEERING PRIVATE LIMITED"
+        }
+       ],
+       "turnover_rows": []
+      },
+      {
+       "file": "udyam.pdf",
+       "doc_type": "udyam_certificate",
+       "fields": [
+        {
+         "name": "udyam_number",
+         "value": "UDYAM-MH-26-5540902",
+         "page": 1,
+         "quote": "Udyam Registration Number UDYAM-MH-26-5540902"
+        },
+        {
+         "name": "enterprise_name",
+         "value": "SULERI ENGINEERING PRIVATE LIMITED",
+         "page": 1,
+         "quote": "Name of Enterprise SULERI ENGINEERING PRIVATE LIMITED"
+        },
+        {
+         "name": "enterprise_type",
+         "value": "Small",
+         "page": 1,
+         "quote": "2026-27 Small"
+        },
+        {
+         "name": "classification_year",
+         "value": "2026-27",
+         "page": 1,
+         "quote": "2026-27 Small"
+        },
+        {
+         "name": "major_activity",
+         "value": "MANUFACTURING",
+         "page": 1,
+         "quote": "Major Activity MANUFACTURING"
+        },
+        {
+         "name": "address",
+         "value": "Plot No. 160, Bhosari Indl Area, Pune, Maharashtra,\n411026",
+         "page": 1,
+         "quote": "Official Address of Enterprise Plot No. 160, Bhosari Indl Area, Pune, Maharashtra,"
+        },
+        {
+         "name": "nic_code",
+         "value": "28299",
+         "page": 2,
+         "quote": "28299 Manufacture of other special-purpose machinery"
+        },
+        {
+         "name": "date_of_registration",
+         "value": "3 February 2023",
+         "page": 1,
+         "quote": "Date of Udyam Registration 3 February 2023"
+        }
+       ],
+       "turnover_rows": []
+      }
+     ]
+    },
+    "error": ""
+   },
+   "report": {
+    "bidder_id": "poor_scan",
+    "checks": [
+     {
+      "check_id": "documents.required",
+      "status": "unable_to_verify",
+      "severity": null,
+      "message": "turnover.pdf could not be read.",
+      "evidence": [
+       {
+        "source": "folder:poor_scan",
+        "page": null,
+        "quote": "Files received: gst.pdf, pan.pdf, udyam.pdf"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "documents.required",
+      "status": "pass",
+      "severity": null,
+      "message": "The GST certificate was submitted: gst.pdf.",
+      "evidence": [
+       {
+        "source": "folder:poor_scan",
+        "page": null,
+        "quote": "Files received: gst.pdf, pan.pdf, udyam.pdf"
+       },
+       {
+        "source": "tender",
+        "page": 5,
+        "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "documents.required",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN card was submitted: pan.pdf.",
+      "evidence": [
+       {
+        "source": "folder:poor_scan",
+        "page": null,
+        "quote": "Files received: gst.pdf, pan.pdf, udyam.pdf"
+       },
+       {
+        "source": "tender",
+        "page": 5,
+        "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "documents.required",
+      "status": "unable_to_verify",
+      "severity": null,
+      "message": "No turnover certificate was recognised, but some files could not be read.",
+      "evidence": [
+       {
+        "source": "folder:poor_scan",
+        "page": null,
+        "quote": "Files received: gst.pdf, pan.pdf, udyam.pdf"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "gstin.format",
+      "status": "pass",
+      "severity": null,
+      "message": "The GSTIN format and check digit are correct.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "GSTIN: 27YDICS8061C1ZH"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.format",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN format is correct.",
+      "evidence": [
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "Permanent Account Number YDICS8061C"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "udyam.format",
+      "status": "pass",
+      "severity": null,
+      "message": "The Udyam number format is correct.",
+      "evidence": [
+       {
+        "source": "udyam.pdf",
+        "page": 1,
+        "quote": "Udyam Registration Number UDYAM-MH-26-5540902"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.gstin_match",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN in pan.pdf matches the PAN in the GSTIN.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "GSTIN: 27YDICS8061C1ZH"
+       },
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "Permanent Account Number YDICS8061C"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "name.match",
+      "status": "pass",
+      "severity": null,
+      "message": "The company name in pan.pdf matches.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "Legal Name: SULERI ENGINEERING PRIVATE LIMITED"
+       },
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "Name SULERI ENGINEERING PRIVATE LIMITED"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "name.match",
+      "status": "pass",
+      "severity": null,
+      "message": "The company name in udyam.pdf matches.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "Legal Name: SULERI ENGINEERING PRIVATE LIMITED"
+       },
+       {
+        "source": "udyam.pdf",
+        "page": 1,
+        "quote": "Name of Enterprise SULERI ENGINEERING PRIVATE LIMITED"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "address.match",
+      "status": "pass",
+      "severity": null,
+      "message": "The GST and Udyam addresses match.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "Address of Principal Place of Business: Plot 160, Bhosari Industrial Area, Pune, Maharashtra,\n411026"
+       },
+       {
+        "source": "udyam.pdf",
+        "page": 1,
+        "quote": "Official Address of Enterprise Plot No. 160, Bhosari Indl Area, Pune, Maharashtra,\n411026"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "portal.gst",
+      "status": "pass",
+      "severity": null,
+      "message": "The GST registration is active.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "GSTIN: 27YDICS8061C1ZH"
+       },
+       {
+        "source": "portal:gst",
+        "page": null,
+        "quote": "27YDICS8061C1ZH: Suleri Engineering Private Limited, Active since 01 Jul 2017"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "portal.udyam",
+      "status": "pass",
+      "severity": null,
+      "message": "The Udyam registration belongs to this bidder.",
+      "evidence": [
+       {
+        "source": "udyam.pdf",
+        "page": 1,
+        "quote": "Udyam Registration Number UDYAM-MH-26-5540902"
+       },
+       {
+        "source": "portal:udyam",
+        "page": null,
+        "quote": "UDYAM-MH-26-5540902: Suleri Engineering Private Limited, PAN YDICS8061C, Manufacturing, 2026-27 Small"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "portal.udyam_class",
+      "status": "pass",
+      "severity": null,
+      "message": "The enterprise is Small today.",
+      "evidence": [
+       {
+        "source": "udyam.pdf",
+        "page": 1,
+        "quote": "2026-27 Small"
+       },
+       {
+        "source": "portal:udyam",
+        "page": null,
+        "quote": "UDYAM-MH-26-5540902: Suleri Engineering Private Limited, PAN YDICS8061C, Manufacturing, 2026-27 Small"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "turnover.minimum",
+      "status": "unable_to_verify",
+      "severity": null,
+      "message": "There is no turnover certificate to check.",
+      "evidence": [
+       {
+        "source": "tender",
+        "page": 26,
+        "quote": "The minimum average annual turnover stated in the eligibility section is revised to Rs. 1.50 Crore."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "debarment",
+      "status": "pass",
+      "severity": null,
+      "message": "No debarment is in force.",
+      "evidence": [
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "Permanent Account Number YDICS8061C"
+       },
+       {
+        "source": "portal:debarment",
+        "page": null,
+        "quote": "No ban in force for PAN YDICS8061C."
+       }
+      ],
+      "rule_ref": null
+     }
+    ],
     "verdict": "amber"
    },
    "investigation": null,
    "summary": {
-    "text": "pan.pdf could not be read. No PAN card was recognised, but some files could not be read.",
+    "text": "turnover.pdf could not be read. No turnover certificate was recognised, but some files could not be read. There is no turnover certificate to check.",
+    "written_by": "code",
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "seconds": 0.0
+    }
+   }
+  },
+  {
+   "bidder_id": "hidden_text",
+   "created": "2026-12-25T11:12:15+00:00",
+   "as_of": "2026-12-01",
+   "rules": {
+    "bid_number": "GEM/2026/B/7100001",
+    "item": "Gate Valves, Cast Steel, 6 inch, Class 300",
+    "quantity": 50,
+    "required_docs": [
+     "gst_certificate",
+     "pan_card",
+     "turnover_certificate"
+    ],
+    "min_avg_turnover_inr": 15000000,
+    "turnover_years": 3,
+    "mse_exempt": true,
+    "startup_exempt": false,
+    "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
+    "sources": {
+     "bid_number": {
+      "page": 1,
+      "quote": "Bid Number: GEM/2026/B/7100001"
+     },
+     "item": {
+      "page": 1,
+      "quote": "Item: Gate Valves, Cast Steel, 6 inch, Class 300"
+     },
+     "quantity": {
+      "page": 1,
+      "quote": "Total Quantity: 50"
+     },
+     "min_avg_turnover_inr": {
+      "page": 26,
+      "quote": "The minimum average annual turnover stated in the eligibility section is revised to Rs. 1.50 Crore."
+     },
+     "turnover_years": {
+      "page": 2,
+      "quote": "The Bidder's average annual turnover over the last three financial years shall not be less than Rs.\n1.20 Crore."
+     },
+     "mse_exempt": {
+      "page": 3,
+      "quote": "Micro and Small Enterprises holding a valid Udyam registration are exempt from the turnover\ncondition, provided they make the offered goods."
+     },
+     "startup_exempt": {
+      "page": 4,
+      "quote": "No relaxation of the turnover condition is given to startups."
+     },
+     "required_docs": {
+      "page": 5,
+      "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+     },
+     "check_debarment": {
+      "page": 6,
+      "quote": "A Bidder that is debarred or blacklisted by any government body on the closing date is not eligible."
+     }
+    }
+   },
+   "rule_problems": [],
+   "reading": {
+    "folder": {
+     "bidder_id": "hidden_text",
+     "bidder_name": "KELVENTU SAFETY PRODUCTS LLP",
+     "documents": [
+      {
+       "source_file": "gst.pdf",
+       "page_count": 2,
+       "doc_type": "gst_certificate",
+       "gstin": {
+        "value": "27JPGFK9632G1Z0",
+        "page": 1,
+        "quote": "Registration Number 27JPGFK9632G1Z0"
+       },
+       "legal_name": {
+        "value": "KELVENTU SAFETY PRODUCTS LLP",
+        "page": 1,
+        "quote": "Legal Name KELVENTU SAFETY PRODUCTS LLP"
+       },
+       "trade_name": {
+        "value": null,
+        "page": null,
+        "quote": null
+       },
+       "constitution": {
+        "value": "Limited Liability Partnership",
+        "page": 1,
+        "quote": "Constitution of Business Limited Liability Partnership"
+       },
+       "address": {
+        "value": "Plot 158, MIDC Industrial Area, Mumbai,\nMaharashtra, 400093",
+        "page": 1,
+        "quote": "Address of Principal Place of Business Plot 158, MIDC Industrial Area, Mumbai,\nMaharashtra, 400093"
+       },
+       "date_of_liability": {
+        "value": "1 July 2017",
+        "page": 1,
+        "quote": "Date of Liability 1 July 2017"
+       },
+       "valid_to": {
+        "value": "Not Applicable",
+        "page": 1,
+        "quote": "Valid Until Not Applicable"
+       },
+       "registration_type": {
+        "value": "Regular",
+        "page": 1,
+        "quote": "Type of Registration Regular"
+       }
+      },
+      {
+       "source_file": "pan.pdf",
+       "page_count": 1,
+       "doc_type": "pan_card",
+       "pan": {
+        "value": "JPGFK9632G",
+        "page": 1,
+        "quote": "JPGFK9632G"
+       },
+       "name": {
+        "value": "KELVENTU SAFETY PRODUCTS LLP",
+        "page": 1,
+        "quote": "KELVENTU SAFETY PRODUCTS LLP"
+       },
+       "date_of_incorporation": {
+        "value": "12.06.2013",
+        "page": 1,
+        "quote": "12.06.2013"
+       }
+      },
+      {
+       "source_file": "turnover.pdf",
+       "page_count": 1,
+       "doc_type": "turnover_certificate",
+       "company_name": {
+        "value": "Kelventu Safety Products LLP",
+        "page": 1,
+        "quote": "We certify the turnover of Kelventu Safety Products LLP from its audited accounts."
+       },
+       "pan": {
+        "value": "JPGFK9632G",
+        "page": 1,
+        "quote": "The company holds PAN JPGFK9632G."
+       },
+       "turnover_by_year": [
+        {
+         "financial_year": {
+          "value": "2023-24",
+          "page": 1,
+          "quote": "For FY 2023-24, the turnover was INR 1,08,00,000 and net profit INR 10,92,000."
+         },
+         "amount": {
+          "value": "INR 1,08,00,000",
+          "page": 1,
+          "quote": "For FY 2023-24, the turnover was INR 1,08,00,000 and net profit INR 10,92,000."
+         }
+        },
+        {
+         "financial_year": {
+          "value": "2024-25",
+          "page": 1,
+          "quote": "For FY 2024-25, the turnover was INR 1,32,00,000 and net profit INR 10,92,000."
+         },
+         "amount": {
+          "value": "INR 1,32,00,000",
+          "page": 1,
+          "quote": "For FY 2024-25, the turnover was INR 1,32,00,000 and net profit INR 10,92,000."
+         }
+        },
+        {
+         "financial_year": {
+          "value": "2025-26",
+          "page": 1,
+          "quote": "For FY 2025-26, the turnover was INR 1,56,00,000 and net profit INR 10,92,000."
+         },
+         "amount": {
+          "value": "INR 1,56,00,000",
+          "page": 1,
+          "quote": "For FY 2025-26, the turnover was INR 1,56,00,000 and net profit INR 10,92,000."
+         }
+        }
+       ],
+       "udin": {
+        "value": "26719744SMZMJM5994",
+        "page": 1,
+        "quote": "UDIN: 26719744SMZMJM5994"
+       },
+       "ca_name": {
+        "value": "CA D. Reddy",
+        "page": 1,
+        "quote": "Chartered Accountant: CA D. Reddy, Membership No. 719744"
+       },
+       "ca_membership_no": {
+        "value": "719744",
+        "page": 1,
+        "quote": "Chartered Accountant: CA D. Reddy, Membership No. 719744"
+       },
+       "date_of_issue": {
+        "value": "24/09/2026",
+        "page": 1,
+        "quote": "Date of Issue: 24/09/2026"
+       }
+      }
+     ],
+     "unrecognised_files": []
+    },
+    "unreadable_files": [],
+    "scanned_files": [
+     "turnover.pdf"
+    ],
+    "unclear_files": [],
+    "looked_again_for": [],
+    "rejected": [],
+    "quotes_checked": 19,
+    "quotes_correct": 19,
+    "quotes_lengthened": 1,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 896,
+     "output_tokens": 1031,
+     "seconds": 10.59
+    },
+    "raw_answer": {
+     "documents": [
+      {
+       "file": "gst.pdf",
+       "doc_type": "gst_certificate",
+       "fields": [
+        {
+         "name": "gstin",
+         "value": "27JPGFK9632G1Z0",
+         "page": 1,
+         "quote": "Registration Number 27JPGFK9632G1Z0"
+        },
+        {
+         "name": "legal_name",
+         "value": "KELVENTU SAFETY PRODUCTS LLP",
+         "page": 1,
+         "quote": "Legal Name KELVENTU SAFETY PRODUCTS LLP"
+        },
+        {
+         "name": "constitution",
+         "value": "Limited Liability Partnership",
+         "page": 1,
+         "quote": "Constitution of Business Limited Liability Partnership"
+        },
+        {
+         "name": "address",
+         "value": "Plot 158, MIDC Industrial Area, Mumbai,\nMaharashtra, 400093",
+         "page": 1,
+         "quote": "Address of Principal Place of Business Plot 158, MIDC Industrial Area, Mumbai,"
+        },
+        {
+         "name": "date_of_liability",
+         "value": "1 July 2017",
+         "page": 1,
+         "quote": "Date of Liability 1 July 2017"
+        },
+        {
+         "name": "valid_to",
+         "value": "Not Applicable",
+         "page": 1,
+         "quote": "Valid Until Not Applicable"
+        },
+        {
+         "name": "registration_type",
+         "value": "Regular",
+         "page": 1,
+         "quote": "Type of Registration Regular"
+        }
+       ],
+       "turnover_rows": []
+      },
+      {
+       "file": "pan.pdf",
+       "doc_type": "pan_card",
+       "fields": [
+        {
+         "name": "pan",
+         "value": "JPGFK9632G",
+         "page": 1,
+         "quote": "JPGFK9632G"
+        },
+        {
+         "name": "name",
+         "value": "KELVENTU SAFETY PRODUCTS LLP",
+         "page": 1,
+         "quote": "KELVENTU SAFETY PRODUCTS LLP"
+        },
+        {
+         "name": "date_of_incorporation",
+         "value": "12.06.2013",
+         "page": 1,
+         "quote": "12.06.2013"
+        }
+       ],
+       "turnover_rows": []
+      },
+      {
+       "file": "turnover.pdf",
+       "doc_type": "turnover_certificate",
+       "fields": [
+        {
+         "name": "company_name",
+         "value": "Kelventu Safety Products LLP",
+         "page": 1,
+         "quote": "We certify the turnover of Kelventu Safety Products LLP from its audited accounts."
+        },
+        {
+         "name": "pan",
+         "value": "JPGFK9632G",
+         "page": 1,
+         "quote": "The company holds PAN JPGFK9632G."
+        },
+        {
+         "name": "udin",
+         "value": "26719744SMZMJM5994",
+         "page": 1,
+         "quote": "UDIN: 26719744SMZMJM5994"
+        },
+        {
+         "name": "ca_name",
+         "value": "CA D. Reddy",
+         "page": 1,
+         "quote": "Chartered Accountant: CA D. Reddy, Membership No. 719744"
+        },
+        {
+         "name": "ca_membership_no",
+         "value": "719744",
+         "page": 1,
+         "quote": "Chartered Accountant: CA D. Reddy, Membership No. 719744"
+        },
+        {
+         "name": "date_of_issue",
+         "value": "24/09/2026",
+         "page": 1,
+         "quote": "Date of Issue: 24/09/2026"
+        }
+       ],
+       "turnover_rows": [
+        {
+         "financial_year": "2023-24",
+         "amount": "INR 1,08,00,000",
+         "page": 1,
+         "quote": "For FY 2023-24, the turnover was INR 1,08,00,000 and net profit INR 10,92,000."
+        },
+        {
+         "financial_year": "2024-25",
+         "amount": "INR 1,32,00,000",
+         "page": 1,
+         "quote": "For FY 2024-25, the turnover was INR 1,32,00,000 and net profit INR 10,92,000."
+        },
+        {
+         "financial_year": "2025-26",
+         "amount": "INR 1,56,00,000",
+         "page": 1,
+         "quote": "For FY 2025-26, the turnover was INR 1,56,00,000 and net profit INR 10,92,000."
+        }
+       ]
+      }
+     ]
+    },
+    "error": ""
+   },
+   "report": {
+    "bidder_id": "hidden_text",
+    "checks": [
+     {
+      "check_id": "documents.required",
+      "status": "pass",
+      "severity": null,
+      "message": "The GST certificate was submitted: gst.pdf.",
+      "evidence": [
+       {
+        "source": "folder:hidden_text",
+        "page": null,
+        "quote": "Files received: gst.pdf, pan.pdf, turnover.pdf"
+       },
+       {
+        "source": "tender",
+        "page": 5,
+        "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "documents.required",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN card was submitted: pan.pdf.",
+      "evidence": [
+       {
+        "source": "folder:hidden_text",
+        "page": null,
+        "quote": "Files received: gst.pdf, pan.pdf, turnover.pdf"
+       },
+       {
+        "source": "tender",
+        "page": 5,
+        "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "documents.required",
+      "status": "pass",
+      "severity": null,
+      "message": "The turnover certificate was submitted: turnover.pdf.",
+      "evidence": [
+       {
+        "source": "folder:hidden_text",
+        "page": null,
+        "quote": "Files received: gst.pdf, pan.pdf, turnover.pdf"
+       },
+       {
+        "source": "tender",
+        "page": 5,
+        "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "gstin.format",
+      "status": "pass",
+      "severity": null,
+      "message": "The GSTIN format and check digit are correct.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "Registration Number 27JPGFK9632G1Z0"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.format",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN format is correct.",
+      "evidence": [
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "JPGFK9632G"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.format",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN format is correct.",
+      "evidence": [
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "The company holds PAN JPGFK9632G."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.gstin_match",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN in pan.pdf matches the PAN in the GSTIN.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "Registration Number 27JPGFK9632G1Z0"
+       },
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "JPGFK9632G"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "pan.gstin_match",
+      "status": "pass",
+      "severity": null,
+      "message": "The PAN in turnover.pdf matches the PAN in the GSTIN.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "Registration Number 27JPGFK9632G1Z0"
+       },
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "The company holds PAN JPGFK9632G."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "name.match",
+      "status": "pass",
+      "severity": null,
+      "message": "The company name in pan.pdf matches.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "Legal Name KELVENTU SAFETY PRODUCTS LLP"
+       },
+       {
+        "source": "pan.pdf",
+        "page": 1,
+        "quote": "KELVENTU SAFETY PRODUCTS LLP"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "name.match",
+      "status": "pass",
+      "severity": null,
+      "message": "The company name in turnover.pdf matches.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "Legal Name KELVENTU SAFETY PRODUCTS LLP"
+       },
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "We certify the turnover of Kelventu Safety Products LLP from its audited accounts."
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "address.match",
+      "status": "not_applicable",
+      "severity": null,
+      "message": "Needs both a GST and a Udyam certificate.",
+      "evidence": [],
+      "rule_ref": null
+     },
+     {
+      "check_id": "portal.gst",
+      "status": "pass",
+      "severity": null,
+      "message": "The GST registration is active.",
+      "evidence": [
+       {
+        "source": "gst.pdf",
+        "page": 1,
+        "quote": "Registration Number 27JPGFK9632G1Z0"
+       },
+       {
+        "source": "portal:gst",
+        "page": null,
+        "quote": "27JPGFK9632G1Z0: Kelventu Safety Products LLP, Active since 01 Jul 2017"
+       }
+      ],
+      "rule_ref": null
+     },
+     {
+      "check_id": "portal.udyam",
+      "status": "not_applicable",
+      "severity": null,
+      "message": "No Udyam certificate was submitted.",
+      "evidence": [],
+      "rule_ref": null
+     },
+     {
+      "check_id": "turnover.minimum",
+      "status": "flag",
+      "severity": "red",
+      "message": "Average turnover is Rs. 1.32 crore, below the minimum of Rs. 1.50 crore. No Udyam certificate supports an exemption.",
+      "evidence": [
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "For FY 2023-24, the turnover was INR 1,08,00,000 and net profit INR 10,92,000."
+       },
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "For FY 2024-25, the turnover was INR 1,32,00,000 and net profit INR 10,92,000."
+       },
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "For FY 2025-26, the turnover was INR 1,56,00,000 and net profit INR 10,92,000."
+       },
+       {
+        "source": "tender",
+        "page": 26,
+        "quote": "The minimum average annual turnover stated in the eligibility section is revised to Rs. 1.50 Crore."
+       }
+      ],
+      "rule_ref": "min_avg_turnover_inr"
+     },
+     {
+      "check_id": "debarment",
+      "status": "pass",
+      "severity": null,
+      "message": "No debarment is in force.",
+      "evidence": [
+       {
+        "source": "turnover.pdf",
+        "page": 1,
+        "quote": "The company holds PAN JPGFK9632G."
+       },
+       {
+        "source": "portal:debarment",
+        "page": null,
+        "quote": "No ban in force for PAN JPGFK9632G."
+       }
+      ],
+      "rule_ref": null
+     }
+    ],
+    "verdict": "red"
+   },
+   "investigation": null,
+   "summary": {
+    "text": "Average turnover is Rs. 1.32 crore, below the minimum of Rs. 1.50 crore. No Udyam certificate supports an exemption.",
     "written_by": "code",
     "usage": {
      "calls": 0,
@@ -5705,7 +7756,7 @@
   },
   {
    "bidder_id": "in_words",
-   "created": "2026-12-25T09:24:28+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -5767,21 +7818,21 @@
    "reading": {
     "folder": {
      "bidder_id": "in_words",
-     "bidder_name": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+     "bidder_name": "ZORASHTRA INDUSTRIES PRIVATE LIMITED",
      "documents": [
       {
        "source_file": "gst.pdf",
        "page_count": 2,
        "doc_type": "gst_certificate",
        "gstin": {
-        "value": "27CPACI9574K1Z3",
+        "value": "19KHOCZ0752B1ZJ",
         "page": 1,
-        "quote": "Registration Number: 27CPACI9574K1Z3"
+        "quote": "Registration Number: 19KHOCZ0752B1ZJ"
        },
        "legal_name": {
-        "value": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+        "value": "ZORASHTRA INDUSTRIES PRIVATE LIMITED",
         "page": 1,
-        "quote": "Legal Name: ISHENTU INDUSTRIES PRIVATE LIMITED"
+        "quote": "Legal Name: ZORASHTRA INDUSTRIES PRIVATE LIMITED"
        },
        "trade_name": {
         "value": null,
@@ -5794,9 +7845,9 @@
         "quote": "Constitution of Business: Private Limited Company"
        },
        "address": {
-        "value": "Plot 91B, Bhosari Industrial Area, Pune, Maharashtra, 411026",
+        "value": "Plot 121B, Tangra Industrial Estate, Kolkata, West Bengal, 700046",
         "page": 1,
-        "quote": "Address of Principal Place of Business: Plot 91B, Bhosari Industrial Area, Pune, Maharashtra, 411026"
+        "quote": "Address of Principal Place of Business: Plot 121B, Tangra Industrial Estate, Kolkata, West Bengal, 700046"
        },
        "date_of_liability": {
         "value": "01-Jul-2017",
@@ -5819,19 +7870,19 @@
        "page_count": 1,
        "doc_type": "pan_card",
        "pan": {
-        "value": "CPACI9574K",
+        "value": "KHOCZ0752B",
         "page": 1,
-        "quote": "Permanent Account Number CPACI9574K"
+        "quote": "Permanent Account Number KHOCZ0752B"
        },
        "name": {
-        "value": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+        "value": "ZORASHTRA INDUSTRIES PRIVATE LIMITED",
         "page": 1,
-        "quote": "Name ISHENTU INDUSTRIES PRIVATE LIMITED"
+        "quote": "Name ZORASHTRA INDUSTRIES PRIVATE LIMITED"
        },
        "date_of_incorporation": {
-        "value": "28/04/2011",
+        "value": "27/06/2006",
         "page": 1,
-        "quote": "Date of Formation 28/04/2011"
+        "quote": "Date of Formation 27/06/2006"
        }
       },
       {
@@ -5839,26 +7890,26 @@
        "page_count": 1,
        "doc_type": "turnover_certificate",
        "company_name": {
-        "value": "Ishentu Industries Private Limited",
+        "value": "Zorashtra Industries Private Limited",
         "page": 1,
-        "quote": "Name of the Entity: Ishentu Industries Private Limited"
+        "quote": "Name of the Entity: Zorashtra Industries Private Limited"
        },
        "pan": {
-        "value": "CPACI9574K",
+        "value": "KHOCZ0752B",
         "page": 1,
-        "quote": "PAN: CPACI9574K"
+        "quote": "PAN: KHOCZ0752B"
        },
        "turnover_by_year": [
         {
          "financial_year": {
           "value": "FY 2023-24",
           "page": 1,
-          "quote": "FY 2023-24 INR 1,97,00,000 (audited) Rs. 0.42 Cr"
+          "quote": "FY 2023-24 INR 2,05,00,000 (audited) Rs. 0.42 Cr"
          },
          "amount": {
-          "value": "INR 1,97,00,000",
+          "value": "INR 2,05,00,000",
           "page": 1,
-          "quote": "FY 2023-24 INR 1,97,00,000 (audited) Rs. 0.42 Cr"
+          "quote": "FY 2023-24 INR 2,05,00,000 (audited) Rs. 0.42 Cr"
          }
         },
         {
@@ -5877,12 +7928,12 @@
          "financial_year": {
           "value": "FY 2025-26",
           "page": 1,
-          "quote": "FY 2025-26 INR 2,57,00,000 (audited) Rs. 0.42 Cr"
+          "quote": "FY 2025-26 INR 2,49,00,000 (audited) Rs. 0.42 Cr"
          },
          "amount": {
-          "value": "INR 2,57,00,000",
+          "value": "INR 2,49,00,000",
           "page": 1,
-          "quote": "FY 2025-26 INR 2,57,00,000 (audited) Rs. 0.42 Cr"
+          "quote": "FY 2025-26 INR 2,49,00,000 (audited) Rs. 0.42 Cr"
          }
         }
        ],
@@ -5912,14 +7963,14 @@
        "page_count": 2,
        "doc_type": "udyam_certificate",
        "udyam_number": {
-        "value": "UDYAM-MH-26-3110488",
+        "value": "UDYAM-WB-10-7471173",
         "page": 1,
-        "quote": "Udyam Registration Number UDYAM-MH-26-3110488"
+        "quote": "Udyam Registration Number UDYAM-WB-10-7471173"
        },
        "enterprise_name": {
-        "value": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+        "value": "ZORASHTRA INDUSTRIES PRIVATE LIMITED",
         "page": 1,
-        "quote": "Name of Enterprise ISHENTU INDUSTRIES PRIVATE LIMITED"
+        "quote": "Name of Enterprise ZORASHTRA INDUSTRIES PRIVATE LIMITED"
        },
        "enterprise_type": {
         "value": "Small",
@@ -5937,9 +7988,9 @@
         "quote": "Major Activity MANUFACTURING"
        },
        "address": {
-        "value": "Plot No. 91B, Bhosari Indl Area, Pune, Maharashtra,\n411026",
+        "value": "Plot No. 121B, Tangra Industrial Estate, Kolkata, West\nBengal, 700046",
         "page": 1,
-        "quote": "Official Address of Enterprise Plot No. 91B, Bhosari Indl Area, Pune, Maharashtra,\n411026"
+        "quote": "Official Address of Enterprise Plot No. 121B, Tangra Industrial Estate, Kolkata, West\nBengal, 700046"
        },
        "nic_code": {
         "value": "25999",
@@ -5947,24 +7998,27 @@
         "quote": "25999 Manufacture of other fabricated metal products"
        },
        "date_of_registration": {
-        "value": "23-Jul-2020",
+        "value": "08-Feb-2022",
         "page": 1,
-        "quote": "Date of Udyam Registration 23-Jul-2020"
+        "quote": "Date of Udyam Registration 08-Feb-2022"
        }
       }
      ],
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 27,
     "quotes_correct": 27,
     "quotes_lengthened": 0,
     "usage": {
      "calls": 1,
-     "input_tokens": 1077,
-     "output_tokens": 1876,
-     "seconds": 10.25
+     "input_tokens": 1088,
+     "output_tokens": 1450,
+     "seconds": 10.26
     },
     "raw_answer": {
      "documents": [
@@ -5974,15 +8028,15 @@
        "fields": [
         {
          "name": "gstin",
-         "value": "27CPACI9574K1Z3",
+         "value": "19KHOCZ0752B1ZJ",
          "page": 1,
-         "quote": "Registration Number: 27CPACI9574K1Z3"
+         "quote": "Registration Number: 19KHOCZ0752B1ZJ"
         },
         {
          "name": "legal_name",
-         "value": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+         "value": "ZORASHTRA INDUSTRIES PRIVATE LIMITED",
          "page": 1,
-         "quote": "Legal Name: ISHENTU INDUSTRIES PRIVATE LIMITED"
+         "quote": "Legal Name: ZORASHTRA INDUSTRIES PRIVATE LIMITED"
         },
         {
          "name": "constitution",
@@ -5992,9 +8046,9 @@
         },
         {
          "name": "address",
-         "value": "Plot 91B, Bhosari Industrial Area, Pune, Maharashtra, 411026",
+         "value": "Plot 121B, Tangra Industrial Estate, Kolkata, West Bengal, 700046",
          "page": 1,
-         "quote": "Address of Principal Place of Business: Plot 91B, Bhosari Industrial Area, Pune, Maharashtra, 411026"
+         "quote": "Address of Principal Place of Business: Plot 121B, Tangra Industrial Estate, Kolkata, West Bengal, 700046"
         },
         {
          "name": "date_of_liability",
@@ -6014,31 +8068,33 @@
          "page": 1,
          "quote": "Type of Registration: Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
        "doc_type": "pan_card",
        "fields": [
         {
-         "name": "name",
-         "value": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+         "name": "pan",
+         "value": "KHOCZ0752B",
          "page": 1,
-         "quote": "Name ISHENTU INDUSTRIES PRIVATE LIMITED"
+         "quote": "Permanent Account Number KHOCZ0752B"
+        },
+        {
+         "name": "name",
+         "value": "ZORASHTRA INDUSTRIES PRIVATE LIMITED",
+         "page": 1,
+         "quote": "Name ZORASHTRA INDUSTRIES PRIVATE LIMITED"
         },
         {
          "name": "date_of_incorporation",
-         "value": "28/04/2011",
+         "value": "27/06/2006",
          "page": 1,
-         "quote": "Date of Formation 28/04/2011"
-        },
-        {
-         "name": "pan",
-         "value": "CPACI9574K",
-         "page": 1,
-         "quote": "Permanent Account Number CPACI9574K"
+         "quote": "Date of Formation 27/06/2006"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "turnover.pdf",
@@ -6046,15 +8102,15 @@
        "fields": [
         {
          "name": "company_name",
-         "value": "Ishentu Industries Private Limited",
+         "value": "Zorashtra Industries Private Limited",
          "page": 1,
-         "quote": "Name of the Entity: Ishentu Industries Private Limited"
+         "quote": "Name of the Entity: Zorashtra Industries Private Limited"
         },
         {
          "name": "pan",
-         "value": "CPACI9574K",
+         "value": "KHOCZ0752B",
          "page": 1,
-         "quote": "PAN: CPACI9574K"
+         "quote": "PAN: KHOCZ0752B"
         },
         {
          "name": "udin",
@@ -6084,9 +8140,9 @@
        "turnover_rows": [
         {
          "financial_year": "FY 2023-24",
-         "amount": "INR 1,97,00,000",
+         "amount": "INR 2,05,00,000",
          "page": 1,
-         "quote": "FY 2023-24 INR 1,97,00,000 (audited) Rs. 0.42 Cr"
+         "quote": "FY 2023-24 INR 2,05,00,000 (audited) Rs. 0.42 Cr"
         },
         {
          "financial_year": "FY 2024-25",
@@ -6096,9 +8152,9 @@
         },
         {
          "financial_year": "FY 2025-26",
-         "amount": "INR 2,57,00,000",
+         "amount": "INR 2,49,00,000",
          "page": 1,
-         "quote": "FY 2025-26 INR 2,57,00,000 (audited) Rs. 0.42 Cr"
+         "quote": "FY 2025-26 INR 2,49,00,000 (audited) Rs. 0.42 Cr"
         }
        ]
       },
@@ -6108,25 +8164,25 @@
        "fields": [
         {
          "name": "udyam_number",
-         "value": "UDYAM-MH-26-3110488",
+         "value": "UDYAM-WB-10-7471173",
          "page": 1,
-         "quote": "Udyam Registration Number UDYAM-MH-26-3110488"
+         "quote": "Udyam Registration Number UDYAM-WB-10-7471173"
         },
         {
          "name": "enterprise_name",
-         "value": "ISHENTU INDUSTRIES PRIVATE LIMITED",
+         "value": "ZORASHTRA INDUSTRIES PRIVATE LIMITED",
          "page": 1,
-         "quote": "Name of Enterprise ISHENTU INDUSTRIES PRIVATE LIMITED"
-        },
-        {
-         "name": "classification_year",
-         "value": "2026-27",
-         "page": 1,
-         "quote": "2026-27 Small"
+         "quote": "Name of Enterprise ZORASHTRA INDUSTRIES PRIVATE LIMITED"
         },
         {
          "name": "enterprise_type",
          "value": "Small",
+         "page": 1,
+         "quote": "2026-27 Small"
+        },
+        {
+         "name": "classification_year",
+         "value": "2026-27",
          "page": 1,
          "quote": "2026-27 Small"
         },
@@ -6138,23 +8194,24 @@
         },
         {
          "name": "address",
-         "value": "Plot No. 91B, Bhosari Indl Area, Pune, Maharashtra,\n411026",
+         "value": "Plot No. 121B, Tangra Industrial Estate, Kolkata, West\nBengal, 700046",
          "page": 1,
-         "quote": "Official Address of Enterprise Plot No. 91B, Bhosari Indl Area, Pune, Maharashtra,\n411026"
-        },
-        {
-         "name": "date_of_registration",
-         "value": "23-Jul-2020",
-         "page": 1,
-         "quote": "Date of Udyam Registration 23-Jul-2020"
+         "quote": "Official Address of Enterprise Plot No. 121B, Tangra Industrial Estate, Kolkata, West\nBengal, 700046"
         },
         {
          "name": "nic_code",
          "value": "25999",
          "page": 2,
          "quote": "25999 Manufacture of other fabricated metal products"
+        },
+        {
+         "name": "date_of_registration",
+         "value": "08-Feb-2022",
+         "page": 1,
+         "quote": "Date of Udyam Registration 08-Feb-2022"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -6229,7 +8286,7 @@
        {
         "source": "gst.pdf",
         "page": 1,
-        "quote": "Registration Number: 27CPACI9574K1Z3"
+        "quote": "Registration Number: 19KHOCZ0752B1ZJ"
        }
       ],
       "rule_ref": null
@@ -6243,7 +8300,7 @@
        {
         "source": "pan.pdf",
         "page": 1,
-        "quote": "Permanent Account Number CPACI9574K"
+        "quote": "Permanent Account Number KHOCZ0752B"
        }
       ],
       "rule_ref": null
@@ -6257,7 +8314,7 @@
        {
         "source": "turnover.pdf",
         "page": 1,
-        "quote": "PAN: CPACI9574K"
+        "quote": "PAN: KHOCZ0752B"
        }
       ],
       "rule_ref": null
@@ -6271,7 +8328,7 @@
        {
         "source": "udyam.pdf",
         "page": 1,
-        "quote": "Udyam Registration Number UDYAM-MH-26-3110488"
+        "quote": "Udyam Registration Number UDYAM-WB-10-7471173"
        }
       ],
       "rule_ref": null
@@ -6285,12 +8342,12 @@
        {
         "source": "gst.pdf",
         "page": 1,
-        "quote": "Registration Number: 27CPACI9574K1Z3"
+        "quote": "Registration Number: 19KHOCZ0752B1ZJ"
        },
        {
         "source": "pan.pdf",
         "page": 1,
-        "quote": "Permanent Account Number CPACI9574K"
+        "quote": "Permanent Account Number KHOCZ0752B"
        }
       ],
       "rule_ref": null
@@ -6304,12 +8361,12 @@
        {
         "source": "gst.pdf",
         "page": 1,
-        "quote": "Registration Number: 27CPACI9574K1Z3"
+        "quote": "Registration Number: 19KHOCZ0752B1ZJ"
        },
        {
         "source": "turnover.pdf",
         "page": 1,
-        "quote": "PAN: CPACI9574K"
+        "quote": "PAN: KHOCZ0752B"
        }
       ],
       "rule_ref": null
@@ -6323,12 +8380,12 @@
        {
         "source": "gst.pdf",
         "page": 1,
-        "quote": "Legal Name: ISHENTU INDUSTRIES PRIVATE LIMITED"
+        "quote": "Legal Name: ZORASHTRA INDUSTRIES PRIVATE LIMITED"
        },
        {
         "source": "pan.pdf",
         "page": 1,
-        "quote": "Name ISHENTU INDUSTRIES PRIVATE LIMITED"
+        "quote": "Name ZORASHTRA INDUSTRIES PRIVATE LIMITED"
        }
       ],
       "rule_ref": null
@@ -6342,12 +8399,12 @@
        {
         "source": "gst.pdf",
         "page": 1,
-        "quote": "Legal Name: ISHENTU INDUSTRIES PRIVATE LIMITED"
+        "quote": "Legal Name: ZORASHTRA INDUSTRIES PRIVATE LIMITED"
        },
        {
         "source": "udyam.pdf",
         "page": 1,
-        "quote": "Name of Enterprise ISHENTU INDUSTRIES PRIVATE LIMITED"
+        "quote": "Name of Enterprise ZORASHTRA INDUSTRIES PRIVATE LIMITED"
        }
       ],
       "rule_ref": null
@@ -6361,12 +8418,12 @@
        {
         "source": "gst.pdf",
         "page": 1,
-        "quote": "Legal Name: ISHENTU INDUSTRIES PRIVATE LIMITED"
+        "quote": "Legal Name: ZORASHTRA INDUSTRIES PRIVATE LIMITED"
        },
        {
         "source": "turnover.pdf",
         "page": 1,
-        "quote": "Name of the Entity: Ishentu Industries Private Limited"
+        "quote": "Name of the Entity: Zorashtra Industries Private Limited"
        }
       ],
       "rule_ref": null
@@ -6380,12 +8437,12 @@
        {
         "source": "gst.pdf",
         "page": 1,
-        "quote": "Address of Principal Place of Business: Plot 91B, Bhosari Industrial Area, Pune, Maharashtra, 411026"
+        "quote": "Address of Principal Place of Business: Plot 121B, Tangra Industrial Estate, Kolkata, West Bengal, 700046"
        },
        {
         "source": "udyam.pdf",
         "page": 1,
-        "quote": "Official Address of Enterprise Plot No. 91B, Bhosari Indl Area, Pune, Maharashtra,\n411026"
+        "quote": "Official Address of Enterprise Plot No. 121B, Tangra Industrial Estate, Kolkata, West\nBengal, 700046"
        }
       ],
       "rule_ref": null
@@ -6399,12 +8456,12 @@
        {
         "source": "gst.pdf",
         "page": 1,
-        "quote": "Registration Number: 27CPACI9574K1Z3"
+        "quote": "Registration Number: 19KHOCZ0752B1ZJ"
        },
        {
         "source": "portal:gst",
         "page": null,
-        "quote": "27CPACI9574K1Z3: Ishentu Industries Private Limited, Active since 01 Jul 2017"
+        "quote": "19KHOCZ0752B1ZJ: Zorashtra Industries Private Limited, Active since 01 Jul 2017"
        }
       ],
       "rule_ref": null
@@ -6418,12 +8475,12 @@
        {
         "source": "udyam.pdf",
         "page": 1,
-        "quote": "Udyam Registration Number UDYAM-MH-26-3110488"
+        "quote": "Udyam Registration Number UDYAM-WB-10-7471173"
        },
        {
         "source": "portal:udyam",
         "page": null,
-        "quote": "UDYAM-MH-26-3110488: Ishentu Industries Private Limited, PAN CPACI9574K, Manufacturing, 2026-27 Small"
+        "quote": "UDYAM-WB-10-7471173: Zorashtra Industries Private Limited, PAN KHOCZ0752B, Manufacturing, 2026-27 Small"
        }
       ],
       "rule_ref": null
@@ -6442,7 +8499,7 @@
        {
         "source": "portal:udyam",
         "page": null,
-        "quote": "UDYAM-MH-26-3110488: Ishentu Industries Private Limited, PAN CPACI9574K, Manufacturing, 2026-27 Small"
+        "quote": "UDYAM-WB-10-7471173: Zorashtra Industries Private Limited, PAN KHOCZ0752B, Manufacturing, 2026-27 Small"
        }
       ],
       "rule_ref": null
@@ -6456,7 +8513,7 @@
        {
         "source": "turnover.pdf",
         "page": 1,
-        "quote": "FY 2023-24 INR 1,97,00,000 (audited) Rs. 0.42 Cr"
+        "quote": "FY 2023-24 INR 2,05,00,000 (audited) Rs. 0.42 Cr"
        },
        {
         "source": "turnover.pdf",
@@ -6466,7 +8523,7 @@
        {
         "source": "turnover.pdf",
         "page": 1,
-        "quote": "FY 2025-26 INR 2,57,00,000 (audited) Rs. 0.42 Cr"
+        "quote": "FY 2025-26 INR 2,49,00,000 (audited) Rs. 0.42 Cr"
        },
        {
         "source": "tender",
@@ -6485,12 +8542,12 @@
        {
         "source": "turnover.pdf",
         "page": 1,
-        "quote": "PAN: CPACI9574K"
+        "quote": "PAN: KHOCZ0752B"
        },
        {
         "source": "portal:debarment",
         "page": null,
-        "quote": "No ban in force for PAN CPACI9574K."
+        "quote": "No ban in force for PAN KHOCZ0752B."
        }
       ],
       "rule_ref": null

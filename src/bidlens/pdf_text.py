@@ -1,4 +1,4 @@
-"""Text of a PDF, page by page. Text PDFs only: scans are out of scope."""
+"""Text of a PDF, page by page. Scanned pages have none: see scans.py."""
 
 import re
 from pathlib import Path

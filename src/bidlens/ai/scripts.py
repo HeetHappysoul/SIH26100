@@ -30,4 +30,13 @@ def explain(question: dict) -> dict:
     }
 
 
-SCRIPTS = {"investigate": plan_lookup, "explain": explain}
+def look_again(question: dict) -> dict:
+    """The fixed answers are complete, so there is never anything more to find."""
+    return {"documents": []}
+
+
+SCRIPTS = {
+    "investigate": plan_lookup,
+    "explain": explain,
+    "second_look": look_again,
+}

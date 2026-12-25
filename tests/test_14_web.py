@@ -156,7 +156,7 @@ def html(app):
 def test_from_first_click_to_recorded_decision(page):
     app = press(page(), "Try with sample tender")
     opens = [b.label for b in app.button if b.label.startswith("Open bidder")]
-    assert len(opens) == len(set(opens)) == 9
+    assert len(opens) == len(set(opens)) == 12
 
     app = press(app, "Open bidder 1")
     assert app.radio[0].value is None  # BidLens never suggests a decision

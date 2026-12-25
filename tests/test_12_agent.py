@@ -95,9 +95,9 @@ def test_a_planner_that_never_stops_is_stopped(truth, portals):
 
 
 def test_a_planner_cannot_search_for_invented_values(truth, portals):
-    planner = Planner(lookup("Some Other Company Limited"), {"action": "stop"} | R)
+    planner = Planner(lookup("Some Other Company Limited"))
     audit = run(truth, portals, bidder(truth, "f8"), planner)
-    assert "not in the evidence" in audit.investigation.lookups[0].outcome
+    assert all("not in the evidence" in x.outcome for x in audit.investigation.lookups)
     assert audit.report.verdict == Verdict.RED
 
 
@@ -199,3 +199,25 @@ def test_a_clean_bidder_needs_no_ai_summary(truth, portals):
     report = run(truth, portals, clean, None).report
     assert explain(report, planner).text == "Every check passed."
     assert planner.asked == 0
+
+
+# --- Giving up too early ---
+
+
+@pytest.mark.parametrize("start", ["main", "odd"])
+def test_the_ai_cannot_stop_while_a_name_is_unexplained(truth, portals, start):
+    """Blind test 2: the AI stopped after one lookup on a company renamed twice."""
+    target = bidder(truth, "f8_twice")
+    seen = run(truth, portals, target, CODE_PLANNER).investigation
+    first = seen.main_name if start == "main" else seen.other_names[0]
+    planner = Planner(lookup(first), {"action": "stop"} | R)
+    audit = run(truth, portals, target, planner)
+    assert "Code went on" in audit.investigation.lookups[1].reason
+    assert audit.report.verdict == Verdict.GREEN
+
+
+def test_going_on_does_not_clear_another_companys_papers(truth, portals):
+    planner = Planner({"action": "stop"} | R)
+    audit = run(truth, portals, bidder(truth, "f6"), planner)
+    assert len(audit.investigation.lookups) == 1
+    assert audit.report.verdict == Verdict.RED

@@ -49,6 +49,8 @@ class Case:
     as_of: date
     rule_problems: list[str] = field(default_factory=list)
     unreadable_files: list[str] = field(default_factory=list)
+    scanned_files: list[str] = field(default_factory=list)
+    unclear_files: list[str] = field(default_factory=list)
 
     @property
     def gst(self) -> list[GSTCertificate]:
@@ -196,12 +198,30 @@ def check_required_documents(case: Case) -> Iterator[CheckResult]:
 
 def check_id_formats(case: Case) -> Iterator[CheckResult]:
     for cert in case.gst:
-        yield _gstin_format(cert)
+        yield _allow_for_scan(case, cert, _gstin_format(cert))
     for doc in [*case.pan_cards, *case.turnover]:
-        yield _simple_format("pan.format", "PAN", doc, doc.pan, ids.is_pan)
+        result = _simple_format("pan.format", "PAN", doc, doc.pan, ids.is_pan)
+        yield _allow_for_scan(case, doc, result)
     for cert in case.udyam:
-        yield _simple_format(
+        result = _simple_format(
             "udyam.format", "Udyam number", cert, cert.udyam_number, ids.is_udyam
+        )
+        yield _allow_for_scan(case, cert, result)
+
+
+def _allow_for_scan(case: Case, doc, result: CheckResult) -> CheckResult:
+    """On a scan, a broken ID may only be a misread one: an I looks like a 1. The
+    bidder isn't blamed for that, so a person compares it with the picture."""
+    if result.status != Status.FLAG or doc.source_file not in case.scanned_files:
+        return result
+    message = f"{result.message} The file is a scan, so it may also be misread."
+    return _flag(result.check_id, Severity.AMBER, message, *result.evidence)
+
+
+def check_scans(case: Case) -> Iterator[CheckResult]:
+    for name in case.unclear_files:
+        yield _unable(
+            "documents.scan", f"A number in the scan {name} is unclear. Please read it."
         )
 
 
@@ -658,6 +678,7 @@ def _years_later(day: date, years: int) -> date:
 CHECKS = (
     check_tender_rules,
     check_required_documents,
+    check_scans,
     check_id_formats,
     check_pans_agree,
     check_names_agree,

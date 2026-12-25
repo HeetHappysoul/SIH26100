@@ -27,7 +27,11 @@ class Sample:
 
 
 SAMPLES = [
-    Sample("hard", "Nine tricky bidders", "Forged figures, hidden orders to the AI"),
+    Sample(
+        "hard",
+        "Twelve tricky bidders",
+        "Forged figures, scans, hidden orders to the AI",
+    ),
     Sample("tender_1", "Gate valves", "10 bidders, 26-page tender"),
     Sample("tender_2", "Pump sets", "10 bidders, 27-page tender"),
 ]

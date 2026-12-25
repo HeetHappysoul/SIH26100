@@ -14,6 +14,7 @@ ORDER = [Verdict.RED, Verdict.AMBER, Verdict.GREEN]
 CHECKS = {
     "tender.rules": "Reading the tender",
     "documents.required": "Required documents",
+    "documents.scan": "Unclear scan",
     "gstin.format": "GSTIN format",
     "pan.format": "PAN format",
     "udyam.format": "Udyam number format",

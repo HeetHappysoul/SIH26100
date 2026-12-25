@@ -1,5 +1,5 @@
 {
- "created": "2026-12-25T09:24:29+00:00",
+ "created": "2026-12-25T11:12:15+00:00",
  "ai_model": "gemini-3.5-flash-lite",
  "as_of": "2026-12-01",
  "tender": {
@@ -170,7 +170,7 @@
  "bidders": [
   {
    "bidder_id": "bidder_11",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100002",
@@ -422,6 +422,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 28,
     "quotes_correct": 28,
@@ -548,7 +551,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -572,7 +576,8 @@
          "page": 1,
          "quote": "Permanent Account Number: NKFCB8886X"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -626,7 +631,8 @@
          "page": 2,
          "quote": "28299 Manufacture of other special-purpose machinery"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -1003,7 +1009,7 @@
   },
   {
    "bidder_id": "bidder_12",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100002",
@@ -1255,6 +1261,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 28,
     "quotes_correct": 28,
@@ -1381,7 +1390,8 @@
          "page": 1,
          "quote": "Type of Registration: Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -1405,7 +1415,8 @@
          "page": 1,
          "quote": "Name: DHAREVIKA FLOWTECH PRIVATE LIMITED"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -1459,7 +1470,8 @@
          "page": 2,
          "quote": "28132 Manufacture of pumps, compressors, taps and valves"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -1855,7 +1867,7 @@
   },
   {
    "bidder_id": "bidder_13",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100002",
@@ -2107,6 +2119,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 27,
     "quotes_correct": 27,
@@ -2227,7 +2242,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -2251,7 +2267,8 @@
          "page": 1,
          "quote": "Name: RUDILESH ENGINEERING LLP"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -2305,7 +2322,8 @@
          "page": 1,
          "quote": "Date of Udyam Registration 7 May 2022"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -2682,7 +2700,7 @@
   },
   {
    "bidder_id": "bidder_14",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100002",
@@ -2936,6 +2954,9 @@
      ]
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 28,
     "quotes_correct": 28,
@@ -2950,7 +2971,9 @@
      "documents": [
       {
        "file": "company_brochure.pdf",
-       "doc_type": "other"
+       "doc_type": "other",
+       "fields": [],
+       "turnover_rows": []
       },
       {
        "file": "scan_001.pdf",
@@ -3066,7 +3089,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "scan_003.pdf",
@@ -3120,7 +3144,8 @@
          "page": 2,
          "quote": "25999 Manufacture of other fabricated metal products"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "scan_004.pdf",
@@ -3144,7 +3169,8 @@
          "page": 1,
          "quote": "Date of Formation 01/11/2014"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -3521,7 +3547,7 @@
   },
   {
    "bidder_id": "bidder_15",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100002",
@@ -3773,6 +3799,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 28,
     "quotes_correct": 28,
@@ -3807,7 +3836,8 @@
          "page": 1,
          "quote": "Date of Formation: 08-Feb-2011"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "scan_002.pdf",
@@ -3923,7 +3953,8 @@
          "page": 2,
          "quote": "27320 Manufacture of other electronic and electric wires"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "scan_004.pdf",
@@ -3977,7 +4008,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -4354,7 +4386,7 @@
   },
   {
    "bidder_id": "bidder_16",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100002",
@@ -4606,6 +4638,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 27,
     "quotes_correct": 27,
@@ -4726,7 +4761,8 @@
          "page": 1,
          "quote": "Type of Registration: Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -4750,7 +4786,8 @@
          "page": 1,
          "quote": "Date of Incorporation / Formation: 01-Apr-2018"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -4804,7 +4841,8 @@
          "page": 1,
          "quote": "Date of Udyam Registration 16 October 2021"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -5179,11 +5217,24 @@
       "argument": "MITHARUN ENGINEERING LIMITED",
       "reason": "Check the company registry to see if the name was changed from Ojevika Engineering Limited.",
       "outcome": "Mitharun Engineering Limited: current name"
+     },
+     {
+      "tool": "registry",
+      "argument": "Ojevika Engineering Limited",
+      "reason": "Code went on: nobody had looked up this name yet.",
+      "outcome": "Ojevika Engineering Limited: current name"
      }
     ],
     "registry": [
      {
       "name": "Mitharun Engineering Limited",
+      "current": true,
+      "renamed_to": null,
+      "renamed_from": null,
+      "renamed_on": null
+     },
+     {
+      "name": "Ojevika Engineering Limited",
       "current": true,
       "renamed_to": null,
       "renamed_from": null,
@@ -5199,10 +5250,10 @@
     "finished": true,
     "conclusion": "No record links the names. The flag stays.",
     "usage": {
-     "calls": 2,
-     "input_tokens": 615,
-     "output_tokens": 67,
-     "seconds": 7.14
+     "calls": 3,
+     "input_tokens": 1016,
+     "output_tokens": 107,
+     "seconds": 8.75
     }
    },
    "summary": {
@@ -5218,7 +5269,7 @@
   },
   {
    "bidder_id": "bidder_17",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100002",
@@ -5397,6 +5448,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 18,
     "quotes_correct": 18,
@@ -5455,7 +5509,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -5479,7 +5534,8 @@
          "page": 1,
          "quote": "Date of Incorporation / Formation: 7 May 2006"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -5533,7 +5589,8 @@
          "page": 1,
          "quote": "Date of Udyam Registration: 17-Mar-2022"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -5843,7 +5900,7 @@
   },
   {
    "bidder_id": "bidder_18",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100002",
@@ -6095,6 +6152,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 28,
     "quotes_correct": 28,
@@ -6221,7 +6281,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -6245,7 +6306,8 @@
          "page": 1,
          "quote": "Date of Formation: 13-Jun-2011"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -6299,7 +6361,8 @@
          "page": 1,
          "quote": "Date of Udyam Registration: 04-Dec-2022"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -6671,7 +6734,7 @@
   },
   {
    "bidder_id": "bidder_19",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100002",
@@ -6923,6 +6986,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 27,
     "quotes_correct": 27,
@@ -7043,7 +7109,8 @@
          "page": 1,
          "quote": "Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -7067,7 +7134,8 @@
          "page": 1,
          "quote": "Permanent Account Number: TVACR5298B"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -7121,7 +7189,8 @@
          "page": 2,
          "quote": "28299 Manufacture of other special-purpose machinery"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -7503,7 +7572,7 @@
   },
   {
    "bidder_id": "bidder_20",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100002",
@@ -7755,6 +7824,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 28,
     "quotes_correct": 28,
@@ -7881,7 +7953,8 @@
          "page": 1,
          "quote": "Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -7905,7 +7978,8 @@
          "page": 1,
          "quote": "Date of Incorporation / Formation 07/03/2018"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -7959,7 +8033,8 @@
          "page": 1,
          "quote": "07-Sep-2022"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },

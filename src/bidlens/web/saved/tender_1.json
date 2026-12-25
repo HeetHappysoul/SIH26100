@@ -1,5 +1,5 @@
 {
- "created": "2026-12-25T09:24:28+00:00",
+ "created": "2026-12-25T11:12:15+00:00",
  "ai_model": "gemini-3.5-flash-lite",
  "as_of": "2026-12-01",
  "tender": {
@@ -169,7 +169,7 @@
  "bidders": [
   {
    "bidder_id": "bidder_01",
-   "created": "2026-12-25T09:24:28+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -422,6 +422,9 @@
      ]
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 28,
     "quotes_correct": 28,
@@ -436,7 +439,9 @@
      "documents": [
       {
        "file": "company_brochure.pdf",
-       "doc_type": "other"
+       "doc_type": "other",
+       "fields": [],
+       "turnover_rows": []
       },
       {
        "file": "scan_001.pdf",
@@ -460,7 +465,8 @@
          "page": 1,
          "quote": "TIUCR7712V"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "scan_002.pdf",
@@ -514,7 +520,8 @@
          "page": 2,
          "quote": "25999 Manufacture of other fabricated metal products"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "scan_003.pdf",
@@ -568,7 +575,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "scan_004.pdf",
@@ -974,7 +982,7 @@
   },
   {
    "bidder_id": "bidder_02",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -1227,6 +1235,9 @@
      ]
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 28,
     "quotes_correct": 28,
@@ -1303,7 +1314,9 @@
       },
       {
        "file": "company_brochure.pdf",
-       "doc_type": "other"
+       "doc_type": "other",
+       "fields": [],
+       "turnover_rows": []
       },
       {
        "file": "GST_Certificate.pdf",
@@ -1357,7 +1370,8 @@
          "page": 1,
          "quote": "Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -1381,7 +1395,8 @@
          "page": 1,
          "quote": "Name: SULERI FLOWTECH LIMITED"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -1435,7 +1450,8 @@
          "page": 2,
          "quote": "28132 Manufacture of pumps, compressors, taps and valves"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -1803,7 +1819,7 @@
   },
   {
    "bidder_id": "bidder_03",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -2009,6 +2025,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 20,
     "quotes_correct": 20,
@@ -2135,7 +2154,8 @@
          "page": 1,
          "quote": "Type of Registration: Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -2159,7 +2179,8 @@
          "page": 1,
          "quote": "Date of Formation 28.05.2013"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -2443,7 +2464,7 @@
   },
   {
    "bidder_id": "bidder_04",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -2694,6 +2715,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 27,
     "quotes_correct": 27,
@@ -2814,7 +2838,8 @@
          "page": 1,
          "quote": "Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -2838,7 +2863,8 @@
          "page": 1,
          "quote": "Date of Formation: 26/01/2017"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -2892,7 +2918,8 @@
          "page": 2,
          "quote": "22199 Manufacture of other rubber products"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -3260,7 +3287,7 @@
   },
   {
    "bidder_id": "bidder_05",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -3466,6 +3493,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 20,
     "quotes_correct": 20,
@@ -3592,7 +3622,8 @@
          "page": 1,
          "quote": "Type of Registration: Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -3616,7 +3647,8 @@
          "page": 1,
          "quote": "Date of Formation: 03.06.2015"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -3900,7 +3932,7 @@
   },
   {
    "bidder_id": "bidder_06",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -4151,6 +4183,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 27,
     "quotes_correct": 27,
@@ -4271,7 +4306,8 @@
          "page": 1,
          "quote": "Type of Registration: Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -4295,7 +4331,8 @@
          "page": 1,
          "quote": "PAN SCOCA9365Y"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -4349,7 +4386,8 @@
          "page": 2,
          "quote": "28299 Manufacture of other special-purpose machinery"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -4707,7 +4745,7 @@
   },
   {
    "bidder_id": "bidder_07",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -4960,6 +4998,9 @@
      ]
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 27,
     "quotes_correct": 27,
@@ -4974,7 +5015,9 @@
      "documents": [
       {
        "file": "company_brochure.pdf",
-       "doc_type": "other"
+       "doc_type": "other",
+       "fields": [],
+       "turnover_rows": []
       },
       {
        "file": "scan_001.pdf",
@@ -5090,7 +5133,8 @@
          "page": 2,
          "quote": "32909 Other manufacturing"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "scan_003.pdf",
@@ -5114,7 +5158,8 @@
          "page": 1,
          "quote": "Permanent Account Number YSRFV7605G"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "scan_004.pdf",
@@ -5162,7 +5207,8 @@
          "page": 1,
          "quote": "Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -5520,7 +5566,7 @@
   },
   {
    "bidder_id": "bidder_08",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -5771,6 +5817,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 28,
     "quotes_correct": 28,
@@ -5897,7 +5946,8 @@
          "page": 1,
          "quote": "Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -5921,7 +5971,8 @@
          "page": 1,
          "quote": "Permanent Account Number: YATCK3116V"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -5975,7 +6026,8 @@
          "page": 2,
          "quote": "28299 Manufacture of other special-purpose machinery"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -6333,7 +6385,7 @@
   },
   {
    "bidder_id": "bidder_09",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -6584,6 +6636,9 @@
      "unrecognised_files": []
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 27,
     "quotes_correct": 27,
@@ -6704,7 +6759,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -6728,7 +6784,8 @@
          "page": 1,
          "quote": "PAN ATPCB0016T"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -6782,7 +6839,8 @@
          "page": 2,
          "quote": "27320 Manufacture of other electronic and electric wires"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },
@@ -7188,7 +7246,7 @@
   },
   {
    "bidder_id": "bidder_10",
-   "created": "2026-12-25T09:24:29+00:00",
+   "created": "2026-12-25T11:12:15+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -7441,6 +7499,9 @@
      ]
     },
     "unreadable_files": [],
+    "scanned_files": [],
+    "unclear_files": [],
+    "looked_again_for": [],
     "rejected": [],
     "quotes_checked": 28,
     "quotes_correct": 28,
@@ -7517,7 +7578,9 @@
       },
       {
        "file": "company_brochure.pdf",
-       "doc_type": "other"
+       "doc_type": "other",
+       "fields": [],
+       "turnover_rows": []
       },
       {
        "file": "GST_Certificate.pdf",
@@ -7571,7 +7634,8 @@
          "page": 1,
          "quote": "Type of Registration Regular"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "pan.pdf",
@@ -7595,7 +7659,8 @@
          "page": 1,
          "quote": "KWRFI1777G"
         }
-       ]
+       ],
+       "turnover_rows": []
       },
       {
        "file": "udyam_reg.pdf",
@@ -7649,7 +7714,8 @@
          "page": 2,
          "quote": "22199 Manufacture of other rubber products"
         }
-       ]
+       ],
+       "turnover_rows": []
       }
      ]
     },

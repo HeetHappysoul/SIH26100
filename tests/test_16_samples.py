@@ -10,7 +10,7 @@ from bidlens.agent.flow import Flow
 from bidlens.page_image import page_with_highlight
 from bidlens.pdf_text import quote_on_page, read_pages
 from bidlens.reading.answers import FolderAnswer
-from bidlens.reading.extract import assemble, load_files
+from bidlens.reading.extract import assemble, finish, load_files
 from bidlens.samples import (
     SAMPLES,
     SampleData,
@@ -18,6 +18,7 @@ from bidlens.samples import (
     load_saved,
     tender_file,
 )
+from bidlens.scans import read_scan, scanned_pages
 from bidlens.schemas import Verdict
 
 SAVED = [s.key for s in SAMPLES if load_saved(s.key)]
@@ -55,7 +56,10 @@ def test_saved_results_come_from_a_real_model_and_every_quote_is_on_its_page(key
                 folder = bidder_folder(key, audit.bidder_id, world, hard)
                 tender = item.source == "tender"
                 path = tender_file(key, world) if tender else folder / item.source
-                assert quote_on_page(item.quote, item.page, read_pages(path))
+                pages = read_pages(path)
+                for number in scanned_pages(path):
+                    pages[number - 1] = read_scan(path, number)
+                assert quote_on_page(item.quote, item.page, pages)
 
 
 @pytest.mark.parametrize("key", SAVED)
@@ -69,7 +73,7 @@ def test_saved_results_are_what_todays_code_makes_of_the_saved_ai_answers(key, d
             files, unreadable = load_files(folder)
             answer = FolderAnswer.model_validate(audit.reading.raw_answer)
             reading = assemble(folder.name, files, answer)
-            reading.unreadable_files += unreadable
+            finish(reading, folder, files, unreadable)
             return reading
 
         if audit.investigation:
