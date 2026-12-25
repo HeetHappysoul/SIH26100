@@ -1,103 +1,112 @@
 # BidLens
 
-BidLens helps a procurement officer check tender bids: it reads each bidder's documents, tests every claim against the tender's rules, and shows green, amber or red with proof.
+[![CI](https://github.com/HeetHappysoul/SIH26100/actions/workflows/ci.yml/badge.svg)](https://github.com/HeetHappysoul/SIH26100/actions/workflows/ci.yml)
 
-**Status: early development.** You can run it on your own computer: a web page checks 10 synthetic bidders against a tender and shows the proof for every flag. For now it uses a fake AI that has fixed answers. The Gemini provider is written but has not been run with a real key, so there are no accuracy results.
+**BidLens checks tender bids for a procurement officer, and shows the proof for every flag in the bidder's own document.**
 
-## The problem
+On India's Government e-Marketplace (GeM), each company bidding on a tender uploads a folder of certificates. An officer compares every document with every rule by hand. That is slow, and one missed detail can let a bad bidder through or remove an honest one.
 
-On India's Government e-Marketplace (GeM), several companies can bid on one tender, and each uploads a folder of documents. An officer then checks every document against every rule. That is slow, and a mistake can pass a bad bidder or remove a good one.
+![A flag in BidLens with the exact line highlighted in the document](docs/images/proof.jpg)
 
-The topic comes from problem statement SIH26100 (Smart India Hackathon 2026, problem owner: Chennai Petroleum Corporation Limited). This is a personal project, not a hackathon entry.
+## Try it in two minutes
 
-## The design rule
-
-**AI reads. Code decides. The officer has the final word.**
-
-- AI copies values out of documents, each with its page and a quote.
-- Plain code checks that each quote is really on that page and contains the value. If not, the value is thrown away.
-- Plain code runs every check and calculates the colour.
-- BidLens never approves, rejects or disqualifies a bidder.
-
-## What works today
-
-The schemas in `src/bidlens/schemas/` enforce three ideas:
-
-1. **They record what a document says, not what is true.** An invalid GSTIN is a finding to report, not a crash.
-2. **No evidence, no result.** A pass or a flag without a source and a quote is refused.
-3. **The verdict is calculated.** Nobody can set it, and "could not verify" is never green.
-
-The synthetic world is rebuilt by one command, always with the same result: 5 long tender packs, 50 fictional bidders with PDF documents, 24 planted faults with an answer key, and mock GST, Udyam, company registry and debarment portals.
-
-Every company and ID is invented by code. IDs can pass format checks, but any match with a real one is accidental. Every page is marked as a synthetic specimen.
-
-`evaluate` runs the checks on perfect, already-extracted fields. It tests the check logic only, so its score is **not** an accuracy figure for BidLens. The same goes for `--source fake`, which only shows that the parts fit together. The rules and their sources are in [docs/RULES.md](docs/RULES.md).
-
-## The web page
-
-Start it with `uv run python -m bidlens web`, then choose "Try with sample tender".
-
-- Bidders are listed with problems first. Each has a word, an icon and a colour, plus a one-line reason.
-- Each bidder's page shows every check with its document, page and quote.
-- The officer chooses a decision and writes a reason. BidLens never pre-selects one.
-- Decisions go into a SQLite log that refuses edits and deletes. A change of mind is a new entry.
-- The audit record downloads as one JSON file. Each decision carries a fingerprint (SHA-256) of the evidence it was based on.
-
-You can also upload a tender PDF and a ZIP with one folder per bidder. Uploads have size, page and file limits. The code refuses unsafe paths, links and zip bombs, and deletes the files after the check. Without a Gemini key, only the sample files can be read.
-
-There is no login, so the page is for local use and demos. It opens to your own computer only, unless you change `--host`.
-
-## How one bidder is checked
-
-```mermaid
-flowchart LR
-    A[Bidder PDFs] --> B[Read fields<br/>AI]
-    B --> C[Verify quotes<br/>code]
-    C --> D[Run checks<br/>code]
-    D -->|names don't match| E[Investigate<br/>max 3 lookups]
-    E --> F[Verdict<br/>code]
-    D --> F
-    F --> G[Officer decides]
-```
-
-The investigation handles one real problem: a company that changed its name looks like two companies. A planner picks which record to look up, and code clears the flag only if the registry links the names **and** the PANs agree. The planner can be the AI or a few lines of plain code. The plain version already handles the three planted name changes, so the benchmark will show whether the AI adds anything.
-
-## Planned for version 1
-
-- A published benchmark from real Gemini runs: faults caught, false flags, cost
-- A public demo
-
-Out of scope: real government portals, scanned documents, price evaluation and login.
-
-## Run it
-
-You need [uv](https://docs.astral.sh/uv/) and Python 3.13 or newer. No API key is needed.
+You need [uv](https://docs.astral.sh/uv/). No API key is needed.
 
 ```
 git clone https://github.com/HeetHappysoul/SIH26100.git
 cd SIH26100
 uv sync
-uv run python -m pytest
-uv run python -m bidlens build-world
-uv run python -m bidlens evaluate
-uv run python -m bidlens evaluate --source fake
 uv run python -m bidlens web
-uv run python -m bidlens check
-uv run python -m bidlens serve-portals
 ```
 
-## Use a Gemini key
+Open http://localhost:8501, choose **Nine tricky bidders** and select **Try with sample tender**. Then open any bidder and select **See it in the document**.
 
-1. Copy `.env.example` to `.env`. Git ignores `.env`.
-2. Paste your key after `GEMINI_API_KEY=`.
-3. Test it: `uv run python -m bidlens check-key`
+## The idea: AI reads, code decides, the officer has the final word
 
-Google may use free-tier content to improve its products, so send synthetic data only.
+```mermaid
+flowchart LR
+    A[Bidder PDFs] --> B[Copy values<br/>AI]
+    B --> C[Is each quote<br/>on the page?<br/>code]
+    C --> D[Check the rules<br/>code]
+    D -->|names differ| E[Look up records<br/>max 3 steps]
+    E --> F[Colour<br/>code]
+    D --> F
+    F --> G[Officer decides]
+```
 
-## How it is built
+- The AI only copies values, each with its page and an exact quote. It never sees the question "is this bidder OK?"
+- Code checks that the quote is really printed there and holds the whole value. If not, the value is dropped.
+- A gap is never green. Anything missing or contradictory becomes "needs a closer look".
+- BidLens never approves or rejects a bidder. The officer records a decision and a reason in a log that can't be edited.
 
-I direct the work and make the decisions. An AI coding assistant writes much of the code.
+## Results
 
-## Licence
+I tuned BidLens on 20 practice bidders. Then I froze the code (tag `benchmark-freeze-1`) and ran it once on 30 other bidders, whose documents use some wording it had not met. The model was `gemini-3.5-flash-lite`, on 25 December 2026. All data is synthetic.
 
-[MIT](LICENSE)
+| 30 test bidders | Regex baseline* | **Blind run** | After fixes, not blind |
+|---|---|---|---|
+| Correct colour | 10/30 | **17/30** | 29/30 |
+| Faults caught for the right reason | 11/13 | **12/13** | 13/13 |
+| Honest bidders flagged by mistake | 16/17 | **12/17** | 1/17 |
+| Bad bidders shown as green | 0 | **0** | 0 |
+| Values copied correctly | 572/793 | **789/793** | 792/793 |
+
+<sub>*The baseline was given the correct tender rules, so it had the easier job.</sub>
+
+**The blind run is the number to judge.** The AI copied almost everything correctly, but my code then failed on two of the three tenders. It couldn't parse "250 Lakh rupees", and it gave up when the AI listed an old figure beside its amendment. Every bidder on those tenders lost its turnover check, so the honest ones went amber.
+
+The last column re-scores the same saved answers after I fixed those faults. I had seen the mistakes by then, so it shows that the fixes work, not how BidLens would do on new tenders. The one remaining miss is deliberate: when a later clause changes an exemption, BidLens asks the officer to read it.
+
+One bidder costs 1 AI call and about 2,900 tokens. Every run is saved in [results/](results/).
+
+## What went wrong, and what I changed
+
+The practice bidders were too tidy: plain regular expressions got all 20 right. So I wrote nine traps and ran them on a real model (`gemini-3.5-flash-lite`). It got 5 of 9 right, and one failure was dangerous.
+
+| Trap | What happened | Fix |
+|---|---|---|
+| A certificate with a false "correction" line: Rs. 99 crore | **The AI believed it and the bidder went green** | Code looks for a second figure for the same year and shows the officer both |
+| All documents scanned into one PDF | Honest bidder marked red for missing papers | One file may hold several documents |
+| A projected figure beside the audited one | Marked unclear | Clearer instruction. This one still depends on the AI |
+| `INR 1,97,00,000 (audited)` | Marked unclear | Amounts may carry a remark |
+
+Reading the code with the same suspicion found three more: `84,00,000` was accepted as a quote match inside `1,84,00,000`; `15.0` matched `1.50`; and a debarment rule missed by the AI skipped the check in silence. Each has a test in [test_15_hard_cases.py](tests/test_15_hard_cases.py).
+
+The blind run then found one real AI mistake: it quoted the clause that exempts startups, and still answered "not exempt". Code can't prove what a yes/no clause means. So if a later clause changed an exemption, and it decides the result, the officer reads it.
+
+The lesson: a fake AI in tests proves the parts fit together. It can't show how a real model gets fooled.
+
+## Limits
+
+- **All data is invented:** companies, documents and portals. Real certificates are messier, so expect lower scores on them.
+- **A forged document that agrees with itself** is caught only if a portal record contradicts it. The portals here are mock ones.
+- **Text PDFs only.** A scan becomes "needs a closer look".
+- **Yes/no tender rules,** such as "MSEs are exempt", are read by the AI. Code checks that the quote exists, not that it means yes. The page shows each quote so the officer can.
+- There is no login, so this is for local use and demos.
+
+## Under the hood
+
+Python, Pydantic, LangGraph, Gemini, Streamlit, SQLite, FastAPI (mock portals), pytest, and GitHub Actions on Windows and Linux.
+
+| Part | Where |
+|---|---|
+| Reading documents and checking quotes | [reading/extract.py](src/bidlens/reading/extract.py), [pdf_text.py](src/bidlens/pdf_text.py) |
+| Every pass or flag, in plain code | [checks/engine.py](src/bidlens/checks/engine.py), sources in [docs/RULES.md](docs/RULES.md) |
+| The three-step name investigation | [agent/](src/bidlens/agent/) |
+| Synthetic bidders with an answer key | [synth/](src/bidlens/synth/) |
+| Scoring | [evaluation.py](src/bidlens/evaluation.py) |
+| Safe uploads and the decision log | [uploads.py](src/bidlens/uploads.py), [decisions.py](src/bidlens/decisions.py) |
+
+```
+uv run python -m pytest                          # all tests, no key needed
+uv run python -m bidlens evaluate --source regex # score the baseline
+uv run python -m bidlens hard                    # the nine traps, regex baseline
+```
+
+To use real Gemini, copy `.env.example` to `.env`, paste your key after `GEMINI_API_KEY=`, and run `uv run python -m bidlens check-key`. Then add `--source gemini` to the commands above. Google may use free-tier content to improve its products, so send synthetic data only.
+
+## About this project
+
+The topic comes from problem statement SIH26100 (Smart India Hackathon 2026, problem owner: Chennai Petroleum Corporation Limited). This is a personal project, not a hackathon entry. I direct the work and make the decisions. An AI coding assistant writes much of the code.
+
+[MIT licence](LICENSE)

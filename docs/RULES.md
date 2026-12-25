@@ -18,6 +18,12 @@ Checked against public guidance on 25 December 2026, mostly through search summa
 | F12 | Required document missing | `documents.required` | Red |
 | F13 | A portal does not answer | that portal's check | Amber |
 
+Three more rules came from testing with a real model:
+
+- Two different figures for one year on a certificate: `turnover.minimum`, amber, with both quotes.
+- A later clause changes an MSE or startup exemption, and that exemption decides the result: `turnover.minimum`, amber.
+- The tender's debarment rule could not be read: the list is still searched, and the bidder can't go green.
+
 Clean bidders include near misses: just above the minimum, below it but genuinely exempt, and a ban that has ended.
 
 ## What the guidance changed

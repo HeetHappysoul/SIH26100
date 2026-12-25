@@ -1,5 +1,5 @@
 {
- "created": "2026-12-25T09:17:37+00:00",
+ "created": "2026-12-25T09:24:28+00:00",
  "ai_model": "gemini-3.5-flash-lite",
  "as_of": "2026-12-01",
  "tender": {
@@ -17,6 +17,9 @@
    "mse_exempt": true,
    "startup_exempt": false,
    "check_debarment": true,
+   "changed": [
+    "min_avg_turnover_inr"
+   ],
    "sources": {
     "bid_number": {
      "page": 1,
@@ -166,7 +169,7 @@
  "bidders": [
   {
    "bidder_id": "bidder_01",
-   "created": "2026-12-25T09:17:37+00:00",
+   "created": "2026-12-25T09:24:28+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -182,6 +185,9 @@
     "mse_exempt": true,
     "startup_exempt": false,
     "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
     "sources": {
      "bid_number": {
       "page": 1,
@@ -968,7 +974,7 @@
   },
   {
    "bidder_id": "bidder_02",
-   "created": "2026-12-25T09:17:37+00:00",
+   "created": "2026-12-25T09:24:29+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -984,6 +990,9 @@
     "mse_exempt": true,
     "startup_exempt": false,
     "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
     "sources": {
      "bid_number": {
       "page": 1,
@@ -1794,7 +1803,7 @@
   },
   {
    "bidder_id": "bidder_03",
-   "created": "2026-12-25T09:17:37+00:00",
+   "created": "2026-12-25T09:24:29+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -1810,6 +1819,9 @@
     "mse_exempt": true,
     "startup_exempt": false,
     "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
     "sources": {
      "bid_number": {
       "page": 1,
@@ -2431,7 +2443,7 @@
   },
   {
    "bidder_id": "bidder_04",
-   "created": "2026-12-25T09:17:37+00:00",
+   "created": "2026-12-25T09:24:29+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -2447,6 +2459,9 @@
     "mse_exempt": true,
     "startup_exempt": false,
     "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
     "sources": {
      "bid_number": {
       "page": 1,
@@ -3245,7 +3260,7 @@
   },
   {
    "bidder_id": "bidder_05",
-   "created": "2026-12-25T09:17:37+00:00",
+   "created": "2026-12-25T09:24:29+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -3261,6 +3276,9 @@
     "mse_exempt": true,
     "startup_exempt": false,
     "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
     "sources": {
      "bid_number": {
       "page": 1,
@@ -3882,7 +3900,7 @@
   },
   {
    "bidder_id": "bidder_06",
-   "created": "2026-12-25T09:17:37+00:00",
+   "created": "2026-12-25T09:24:29+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -3898,6 +3916,9 @@
     "mse_exempt": true,
     "startup_exempt": false,
     "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
     "sources": {
      "bid_number": {
       "page": 1,
@@ -4686,7 +4707,7 @@
   },
   {
    "bidder_id": "bidder_07",
-   "created": "2026-12-25T09:17:37+00:00",
+   "created": "2026-12-25T09:24:29+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -4702,6 +4723,9 @@
     "mse_exempt": true,
     "startup_exempt": false,
     "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
     "sources": {
      "bid_number": {
       "page": 1,
@@ -5496,7 +5520,7 @@
   },
   {
    "bidder_id": "bidder_08",
-   "created": "2026-12-25T09:17:37+00:00",
+   "created": "2026-12-25T09:24:29+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -5512,6 +5536,9 @@
     "mse_exempt": true,
     "startup_exempt": false,
     "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
     "sources": {
      "bid_number": {
       "page": 1,
@@ -6306,7 +6333,7 @@
   },
   {
    "bidder_id": "bidder_09",
-   "created": "2026-12-25T09:17:38+00:00",
+   "created": "2026-12-25T09:24:29+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -6322,6 +6349,9 @@
     "mse_exempt": true,
     "startup_exempt": false,
     "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
     "sources": {
      "bid_number": {
       "page": 1,
@@ -7158,7 +7188,7 @@
   },
   {
    "bidder_id": "bidder_10",
-   "created": "2026-12-25T09:17:38+00:00",
+   "created": "2026-12-25T09:24:29+00:00",
    "as_of": "2026-12-01",
    "rules": {
     "bid_number": "GEM/2026/B/7100001",
@@ -7174,6 +7204,9 @@
     "mse_exempt": true,
     "startup_exempt": false,
     "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
     "sources": {
      "bid_number": {
       "page": 1,
