@@ -1,0 +1,71 @@
+{
+  "labels": {
+    "Registration Number": "GST Regn. No.",
+    "GSTIN": "GST Regn. No.",
+    "GST Identification No": "GST Regn. No.",
+    "Legal Name": "Name of Taxpayer (as per PAN)",
+    "Trade Name, if any": "Business carried on under the name of",
+    "Constitution of Business": "Type of Firm / Company",
+    "Address of Principal Place of Business": "Main Business Premises",
+    "Date of Liability": "GST Registration Effective From",
+    "Valid Until": "Validity Up To",
+    "Type of Registration": "Taxpayer Category",
+    "Name": "Card Holder",
+    "Date of Incorporation / Formation": "Incorporated / Established On",
+    "Date of Formation": "Incorporated / Established On",
+    "Permanent Account Number": "Income Tax PAN",
+    "Udyam Registration Number": "URN (Udyam)",
+    "Name of Enterprise": "Unit Name",
+    "Major Activity": "Nature of Main Business",
+    "Official Address of Enterprise": "Registered Office of the Unit",
+    "Date of Udyam Registration": "Registered on Udyam Portal On",
+    "Classification Year": "Year of Categorisation",
+    "Enterprise Type": "MSME Category",
+    "Name of the Entity": "Client Name",
+    "PAN": "PAN No.",
+    "Date of Issue": "Certificate Dated",
+    "Financial Year": "Year Ended 31st March / F.Y.",
+    "Turnover": "Gross Receipts from Operations",
+    "Net Profit": "Profit After Tax",
+    "Goods and Services Tax: Registration Record": "Certificate of Registration under GST",
+    "GST Registration Details": "GST Taxpayer Particulars",
+    "Permanent Account Number Card": "PAN Allotment Card",
+    "Income Tax: PAN Card": "Income Tax Department - PAN",
+    "Udyam Registration Record": "Udyam Certificate",
+    "MSME: Udyam Details": "MSME Registration Particulars",
+    "Turnover Certificate": "CA Certificate of Annual Sales",
+    "To Whom It May Concern": "Certificate by Practising Chartered Accountant",
+    "prose name": "We have examined the audited books of account and other relevant records of M/s {name} and certify the figures set out below.",
+    "prose pan": "The said concern is assessed to income tax under PAN {pan}.",
+    "prose year": "During the F.Y. {year} the concern achieved sales of {amount} and earned a profit after tax of {profit}."
+  },
+  "tenders": {
+    "tender_6": {
+      "item": "Industrial Ball Bearings",
+      "turnover_clause": "The average annual financial turnover of the bidder during the last three financial years, duly audited, shall not be less than Rs. 4.20 Crore (Rupees Four Crore Twenty Lakh only). Bids of firms not meeting this criterion shall be summarily rejected.",
+      "mse_clause": "Micro and Small Enterprises holding valid Udyam registration as manufacturers of the tendered item are exempted from the turnover criterion stipulated above. Traders and resellers shall not be entitled to this benefit.",
+      "startup_clause": "No relaxation in the turnover criterion is admissible to Startups. Firms recognised as Startups shall satisfy the said criterion in full, like any other bidder.",
+      "docs_clause": "The bidder shall upload legible scanned copies of the following with the technical bid: (a) GST registration certificate, (b) PAN card, and (c) turnover certificate issued by a Chartered Accountant.",
+      "debarment_clause": "A firm which stands debarred, banned or blacklisted by any Ministry, Department or Public Sector Undertaking as on the date of bid opening shall not be eligible to participate, and its offer shall be ignored.",
+      "amendment": "Corrigendum No. 1: The clause denying relaxation of turnover to Startups stands deleted and is replaced by the following: \"Startups recognised by DPIIT are exempted from the requirement of minimum average annual turnover.\" All other terms and conditions of the tender remain unaltered."
+    },
+    "tender_7": {
+      "item": "Welding Electrodes",
+      "turnover_clause": "To qualify, you must have done business averaging at least INR 95,00,000 (Rupees ninety-five lakhs) per year over the three financial years immediately preceding this tender.",
+      "mse_clause": "Please note that Micro and Small Enterprises will also have to meet the minimum turnover figure. Udyam registration by itself does not entitle a bidder to any waiver of it.",
+      "startup_clause": "Startups are likewise required to meet the minimum turnover figure, and requests for waiver on the ground of being a startup will not be entertained.",
+      "docs_clause": "Three documents are to be uploaded on the portal along with your offer: your GST registration certificate, your PAN card, and a certificate of turnover signed by a chartered accountant. Offers with any of these missing are liable to be treated as incomplete.",
+      "debarment_clause": "We will not consider an offer from any party that is presently under a ban or holiday listing imposed by us or by any other government body or public undertaking.",
+      "amendment": "Subsequent to the pre-bid meeting, it has been decided to modify the condition on Micro and Small Enterprises. MSEs that manufacture the offered item and hold Udyam registration need not meet the minimum turnover figure, and the earlier statement to the contrary may be treated as withdrawn."
+    },
+    "tender_8": {
+      "item": "Conveyor Belting",
+      "turnover_clause": "Financial capacity: The tenderer's mean yearly turnover, computed over the last 3 (three) financial years, must be Rs. 340 lakhs or more.",
+      "mse_clause": "Having regard to the critical nature of the supply, the Corporation has not extended any turnover exemption to Micro and Small Enterprises under this tender. MSE tenderers shall be evaluated against the same financial capacity requirement as others.",
+      "startup_clause": "The financial capacity requirement applies equally to startup companies, whether or not recognised by DPIIT; prior turnover is not waived in their case.",
+      "docs_clause": "Tenderers shall submit online, as part of Cover-I, self-attested copies of: i) Certificate of GST registration; ii) PAN card; iii) Chartered Accountant's certificate showing turnover.",
+      "debarment_clause": "Tenderers against whom an order of debarment, suspension of business dealings or blacklisting by any Central or State Government agency or PSU is in force on the tender closing date are disqualified from tendering.",
+      "amendment": "Addendum: In the clause on financial capacity, for the figure \"Rs. 340 lakhs\", read \"Rs. 2,75,00,000/- (Rupees Two Crore Seventy Five Lakhs only)\". The tenderer's mean yearly turnover shall accordingly be assessed against the revised figure."
+    }
+  }
+}
