@@ -87,7 +87,7 @@ The lesson: a fake AI in tests proves the parts fit together. It can't show how 
 - **A forged document that agrees with itself** is caught only if a portal record contradicts it. The portals here are mock ones.
 - **Text PDFs only.** A scan becomes "needs a closer look".
 - **Yes/no tender rules,** such as "MSEs are exempt", are read by the AI. Code checks that the quote exists, not that it means yes. The page shows each quote so the officer can.
-- There is no login, so this is for local use and demos.
+- There is no login, so this is for local use and demos. [How the public demo is kept safe](docs/HOSTING.md).
 
 ## Under the hood
 
