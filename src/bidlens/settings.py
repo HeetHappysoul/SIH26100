@@ -13,6 +13,7 @@ class Settings(BaseModel):
     gemini_model: str = "gemini-3.8-flash"
     gemini_embedding_model: str = "gemini-embedding-2"
     requests_per_minute: int = Field(default=5, ge=1)
+    uploads: str = "on"
     timeout_s: int = Field(default=120, ge=1)
 
 
@@ -21,6 +22,7 @@ _NAMES = {
     "gemini_api_key": "GEMINI_API_KEY",
     "gemini_model": "GEMINI_MODEL",
     "gemini_embedding_model": "GEMINI_EMBEDDING_MODEL",
+    "uploads": "BIDLENS_UPLOADS",
     "requests_per_minute": "GEMINI_REQUESTS_PER_MINUTE",
 }
 

@@ -2,7 +2,7 @@
 
 BidLens helps a procurement officer check tender bids: it reads each bidder's documents, tests every claim against the tender's rules, and shows green, amber or red with proof.
 
-**Status: early development.** The data contracts, 50 synthetic bidders and mock portals, code checks and PDF reading exist today. It runs end to end, as a LangGraph flow, with a fake AI that has fixed answers. The Gemini provider is written but has not been run with a real key, so there are no accuracy results.
+**Status: early development.** You can run it on your own computer: a web page checks 10 synthetic bidders against a tender and shows the proof for every flag. For now it uses a fake AI that has fixed answers. The Gemini provider is written but has not been run with a real key, so there are no accuracy results.
 
 ## The problem
 
@@ -33,6 +33,20 @@ Every company and ID is invented by code. IDs can pass format checks, but any ma
 
 `evaluate` runs the checks on perfect, already-extracted fields. It tests the check logic only, so its score is **not** an accuracy figure for BidLens. The same goes for `--source fake`, which only shows that the parts fit together. The rules and their sources are in [docs/RULES.md](docs/RULES.md).
 
+## The web page
+
+Start it with `uv run python -m bidlens web`, then choose "Try with sample tender".
+
+- Bidders are listed with problems first. Each has a word, an icon and a colour, plus a one-line reason.
+- Each bidder's page shows every check with its document, page and quote.
+- The officer chooses a decision and writes a reason. BidLens never pre-selects one.
+- Decisions go into a SQLite log that refuses edits and deletes. A change of mind is a new entry.
+- The audit record downloads as one JSON file. Each decision carries a fingerprint (SHA-256) of the evidence it was based on.
+
+You can also upload a tender PDF and a ZIP with one folder per bidder. Uploads have size, page and file limits. The code refuses unsafe paths, links and zip bombs, and deletes the files after the check. Without a Gemini key, only the sample files can be read.
+
+There is no login, so the page is for local use and demos. It opens to your own computer only, unless you change `--host`.
+
 ## How one bidder is checked
 
 ```mermaid
@@ -51,7 +65,7 @@ The investigation handles one real problem: a company that changed its name look
 ## Planned for version 1
 
 - A published benchmark from real Gemini runs: faults caught, false flags, cost
-- A web page for the officer
+- A public demo
 
 Out of scope: real government portals, scanned documents, price evaluation and login.
 
@@ -67,6 +81,7 @@ uv run python -m pytest
 uv run python -m bidlens build-world
 uv run python -m bidlens evaluate
 uv run python -m bidlens evaluate --source fake
+uv run python -m bidlens web
 uv run python -m bidlens check
 uv run python -m bidlens serve-portals
 ```

@@ -6,8 +6,6 @@ from pathlib import Path
 from bidlens.ai import AIError
 from bidlens.synth.world import WORLD
 
-MAX_BIDDERS = 10
-
 
 def build_world(args: argparse.Namespace) -> None:
     from bidlens.synth.world import build_world as build
@@ -82,39 +80,50 @@ def check(args: argparse.Namespace) -> None:
     """Checks one tender's bidders and writes the audit record."""
     from datetime import date
 
-    from bidlens.agent.flow import Flow
     from bidlens.ai import get_provider
     from bidlens.portals import MockPortals
-    from bidlens.reading.extract import read_with_ai
+    from bidlens.service import run_tender
     from bidlens.settings import load_settings
-    from bidlens.tender.rules import read_tender
+    from bidlens.uploads import MAX_BIDDERS
 
     folders = sorted(p for p in args.bidders.iterdir() if p.is_dir())
     if not 1 <= len(folders) <= MAX_BIDDERS:
         raise SystemExit(f"Expected 1 to {MAX_BIDDERS} bidder folders.")
-    provider = get_provider(load_settings(), args.world)
-    tender = read_tender(args.tender, provider, args.search)
-    print(f"{tender.rules.bid_number}: {tender.rules.item}  (AI: {provider.model})")
-    for problem in tender.problems:
-        print(f"  CHECK THE TENDER: {problem}")
-    flow = Flow(
-        rules=tender.rules,
-        rule_problems=tender.problems,
-        portals=MockPortals.from_file(args.world / "portals.json"),
-        as_of=date.fromisoformat(args.as_of),
-        reader=lambda folder: read_with_ai(folder, provider),
-        planner=provider,
-        writer=provider if args.explain else None,
+    run = run_tender(
+        args.tender,
+        folders,
+        get_provider(load_settings(), args.world),
+        MockPortals.from_file(args.world / "portals.json"),
+        date.fromisoformat(args.as_of),
+        args.search,
+        args.explain,
     )
+    rules = run.tender.rules
+    print(f"{rules.bid_number}: {rules.item}  (AI: {run.ai_model})")
+    for problem in run.tender.problems:
+        print(f"  CHECK THE TENDER: {problem}")
     args.out.mkdir(parents=True, exist_ok=True)
-    for folder in folders:
-        audit = flow.run(folder)
-        path = args.out / f"{folder.name}.json"
+    for audit in run.bidders:
+        path = args.out / f"{audit.bidder_id}.json"
         path.write_text(audit.model_dump_json(indent=1), encoding="utf-8")
         name = audit.reading.folder.bidder_name
-        print(f"\n[{audit.report.verdict.upper()}] {folder.name}  {name}")
+        print(f"\n[{audit.report.verdict.upper()}] {audit.bidder_id}  {name}")
+        if audit.reading.error:
+            print(f"  {audit.reading.error}")
         print(f"  {audit.summary.text}")
     print(f"\nAudit records are in {args.out}. The officer decides, not BidLens.")
+
+
+def web(args: argparse.Namespace) -> None:
+    import subprocess
+    import sys
+
+    app = Path(__file__).parent / "web" / "app.py"
+    options = ["--server.port", str(args.port), "--server.address", args.host]
+    options += ["--server.headless", "true"]
+    print(f"Open http://localhost:{args.port} in your browser. Ctrl+C stops it.")
+    command = [sys.executable, "-m", "streamlit", "run", str(app), *options]
+    raise SystemExit(subprocess.run(command).returncode)
 
 
 def retrieval(args: argparse.Namespace) -> None:
@@ -167,6 +176,11 @@ def main() -> None:
 
     key = commands.add_parser("check-key", help="test the Gemini key with one call")
     key.set_defaults(run=check_key)
+
+    page = commands.add_parser("web", help="open the web page")
+    page.add_argument("--port", type=int, default=8501)
+    page.add_argument("--host", default="localhost", help="0.0.0.0 opens it to others")
+    page.set_defaults(run=web)
 
     search = commands.add_parser("retrieval", help="score keyword search, no AI")
     search.add_argument("--world", type=Path, default=WORLD)

@@ -1,0 +1,29 @@
+[server]
+maxUploadSize = 25
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[theme]
+base = "light"
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
+baseFontSize = 16
+primaryColor = "#0B4F6C"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F4F7"
+textColor = "#17212B"
+linkColor = "#0B4F6C"
+borderColor = "#CBD3DB"
+baseRadius = "4px"
+redTextColor = "#9B1C1C"
+redBackgroundColor = "#FBE9E9"
+orangeTextColor = "#7A4B00"
+orangeBackgroundColor = "#FFF1D6"
+greenTextColor = "#1B5E37"
+greenBackgroundColor = "#E4F3EA"
+grayTextColor = "#465361"
+grayBackgroundColor = "#E9EDF1"
