@@ -1,6 +1,9 @@
 """What we extract from each bidder document."""
+
 from typing import Annotated, Literal
+
 from pydantic import Field
+
 from .common import DocType, Extracted, ExtractedId, Strict
 
 
@@ -65,6 +68,7 @@ BidderDocument = Annotated[
 
 class BidderFolder(Strict):
     """Everything extracted from one bidder's folder."""
+
     bidder_id: str
     bidder_name: str
     documents: list[BidderDocument] = Field(default_factory=list)

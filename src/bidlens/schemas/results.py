@@ -1,6 +1,9 @@
 """What the checks produce, and what the officer finally sees."""
+
 from enum import StrEnum
+
 from pydantic import Field, computed_field, model_validator
+
 from .common import Strict
 
 
@@ -34,7 +37,9 @@ class CheckResult(Strict):
     severity: Severity | None = None
     message: str
     evidence: list[Evidence] = Field(default_factory=list)
-    rule_ref: str | None = Field(default=None, description="Which tender rule demanded this.")
+    rule_ref: str | None = Field(
+        default=None, description="Which tender rule demanded this."
+    )
 
     @model_validator(mode="after")
     def _consistent(self):
@@ -56,11 +61,15 @@ class BidderReport(Strict):
     def verdict(self) -> Verdict:
         """Computed by code from the checks. Nobody sets it, not even the LLM."""
         if not self.checks:
-            return Verdict.AMBER          # nothing checked is not "safe"
-        if any(c.status == Status.FLAG and c.severity == Severity.RED for c in self.checks):
+            return Verdict.AMBER  # nothing checked is not "safe"
+        if any(
+            c.status == Status.FLAG and c.severity == Severity.RED for c in self.checks
+        ):
             return Verdict.RED
-        if any(c.status == Status.UNABLE_TO_VERIFY
-               or (c.status == Status.FLAG and c.severity == Severity.AMBER)
-               for c in self.checks):
+        if any(
+            c.status == Status.UNABLE_TO_VERIFY
+            or (c.status == Status.FLAG and c.severity == Severity.AMBER)
+            for c in self.checks
+        ):
             return Verdict.AMBER
         return Verdict.GREEN

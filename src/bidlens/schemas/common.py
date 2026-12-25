@@ -1,10 +1,13 @@
 """Shared building blocks. Schemas record what a document SAYS, not what is TRUE."""
+
 from enum import StrEnum
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Strict(BaseModel):
     """Base for all models: unknown fields are an error."""
+
     model_config = ConfigDict(extra="forbid")
 
 
@@ -17,9 +20,14 @@ class DocType(StrEnum):
 
 class Extracted(Strict):
     """One value copied from a document, plus where it was found."""
-    value: str | None = Field(default=None, description="Copied verbatim. null if absent.")
+
+    value: str | None = Field(
+        default=None, description="Copied verbatim. null if absent."
+    )
     page: int | None = Field(default=None, ge=1)
-    quote: str | None = Field(default=None, description="Surrounding text, shown as evidence.")
+    quote: str | None = Field(
+        default=None, description="Surrounding text, shown as evidence."
+    )
 
     @field_validator("value")
     @classmethod
