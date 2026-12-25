@@ -11,6 +11,8 @@ class Settings(BaseModel):
     ai: str = "fake"
     gemini_api_key: SecretStr = SecretStr("")  # never printed, even in errors
     gemini_model: str = "gemini-3.6-flash"
+    # Copying text needs little reasoning. Low is faster and leaves fewer gaps.
+    gemini_thinking: str = "low"
     gemini_embedding_model: str = "gemini-embedding-2"
     requests_per_minute: int = Field(default=5, ge=1)
     uploads: str = "on"
@@ -21,6 +23,7 @@ _NAMES = {
     "ai": "BIDLENS_AI",
     "gemini_api_key": "GEMINI_API_KEY",
     "gemini_model": "GEMINI_MODEL",
+    "gemini_thinking": "GEMINI_THINKING",
     "gemini_embedding_model": "GEMINI_EMBEDDING_MODEL",
     "uploads": "BIDLENS_UPLOADS",
     "requests_per_minute": "GEMINI_REQUESTS_PER_MINUTE",

@@ -49,6 +49,7 @@ class GeminiProvider:
                 "GEMINI_API_KEY= (get one at https://aistudio.google.com/apikey)."
             )
         self.model = settings.gemini_model
+        self._thinking = types.ThinkingConfig(thinking_level=settings.gemini_thinking)
         self._embedding_model = settings.gemini_embedding_model
         self._gap = 60 / settings.requests_per_minute
         self._last_call = float("-inf")
@@ -62,7 +63,8 @@ class GeminiProvider:
 
     def ask(self, request: AIRequest) -> AIReply:
         schema = request.schema.model_json_schema()
-        parts = [self.model, request.instructions, request.content]
+        thinking = self._thinking.model_dump_json(exclude_none=True)
+        parts = [self.model, thinking, request.instructions, request.content]
         path = self._cache_path(*parts, json.dumps(schema, sort_keys=True))
         if path.exists():
             saved = json.loads(path.read_text(encoding="utf-8"))
@@ -71,6 +73,7 @@ class GeminiProvider:
         config = types.GenerateContentConfig(
             system_instruction=request.instructions,
             temperature=0,
+            thinking_config=self._thinking,
             response_mime_type="application/json",
             response_json_schema=schema,
         )

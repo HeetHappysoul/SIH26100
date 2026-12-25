@@ -29,7 +29,7 @@ def serve_portals(args: argparse.Namespace) -> None:
 
 
 def evaluate(args: argparse.Namespace) -> None:
-    from bidlens.ai import get_provider
+    from bidlens.ai import AIError, get_provider
     from bidlens.evaluation import World, save_record, show_record
     from bidlens.evaluation import evaluate as run
     from bidlens.settings import load_settings
@@ -43,9 +43,16 @@ def evaluate(args: argparse.Namespace) -> None:
     if args.source in ("fake", "gemini"):
         settings = load_settings().model_copy(update={"ai": args.source})
         provider = get_provider(settings, args.world)
-    record = run(
-        world, args.split, args.source, provider, args.tender, args.agent == "on"
-    )
+    try:
+        record = run(
+            world, args.split, args.source, provider, args.tender, args.agent == "on"
+        )
+    except AIError as error:
+        # No partial score: a missing bidder would make the result look better.
+        raise SystemExit(
+            f"Stopped, no score yet. {error}\nFinished answers are saved. Run the "
+            "same command again to go on from here."
+        ) from None
     print(show_record(record))
     print(f"  Saved to {save_record(record)}")
 
