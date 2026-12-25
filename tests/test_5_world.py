@@ -6,11 +6,13 @@ import pytest
 from fastapi.testclient import TestClient
 from pypdf import PdfReader
 
+from bidlens.evaluation import World, evaluate
 from bidlens.ids import gstin_check_digit, is_gstin_shape, is_pan, is_udyam
 from bidlens.pdf_text import quote_on_page, read_pages
 from bidlens.portals import PortalResult
 from bidlens.portals.http import HttpPortals, create_app
 from bidlens.schemas import DocType, Extracted
+from bidlens.synth.blind import build_blind_world
 from bidlens.synth.sheet import MARK
 from bidlens.synth.world import build_world
 
@@ -147,3 +149,12 @@ def test_a_broken_portal_is_unavailable_and_never_a_pass(handler):
         transport=httpx.MockTransport(handler), base_url="http://portal"
     )
     assert HttpPortals(client).gst("x").result == PortalResult.UNAVAILABLE
+
+
+def test_the_second_blind_set_has_a_sound_answer_key(tmp_path):
+    truth = build_blind_world(tmp_path / "blind")
+    assert len(truth.bidders) == 30
+    assert sum(b.is_fault for b in truth.bidders) == 13
+    world = World.load(tmp_path / "blind")
+    scores = evaluate(world, "test", "truth", None, "whole", True).scores
+    assert scores.verdicts.hits == 30

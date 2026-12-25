@@ -41,21 +41,27 @@ flowchart LR
 
 ## Results
 
-I tuned BidLens on 20 practice bidders. Then I froze the code (tag `benchmark-freeze-1`) and ran it once on 30 other bidders, whose documents use some wording it had not met. The model was `gemini-3.5-flash-lite`, on 25 December 2026. All data is synthetic.
+I tested BidLens blind twice, each time on 30 synthetic bidders it had never seen. The code was frozen before each run. The model was `gemini-3.5-flash-lite`, on 25 December 2026.
 
-| 30 test bidders | Regex baseline* | **Blind run** | After fixes, not blind |
+| | Blind test 1 | **Blind test 2** | Regex baseline on test 2* |
 |---|---|---|---|
-| Correct colour | 10/30 | **17/30** | 29/30 |
-| Faults caught for the right reason | 11/13 | **12/13** | 13/13 |
-| Honest bidders flagged by mistake | 16/17 | **12/17** | 1/17 |
+| Correct colour | 17/30 | **25/30** | 10/30 |
+| Faults caught for the right reason | 12/13 | **13/13** | 8/13 |
+| Honest bidders flagged by mistake | 12/17 | **5/17** | 17/17 |
 | Bad bidders shown as green | 0 | **0** | 0 |
-| Values copied correctly | 572/793 | **789/793** | 792/793 |
+| Values copied correctly | 789/793 | **775/792** | 208/792 |
 
 <sub>*The baseline was given the correct tender rules, so it had the easier job.</sub>
 
-**The blind run is the number to judge.** The AI copied almost everything correctly, but my code then failed on two of the three tenders. It couldn't parse "250 Lakh rupees", and it gave up when the AI listed an old figure beside its amendment. Every bidder on those tenders lost its turnover check, so the honest ones went amber.
+**Test 1** showed that the AI copied almost everything correctly, but my code failed on two of the three tenders. It couldn't parse "250 Lakh rupees", and it gave up when the AI listed an old figure beside its amendment. After fixes, the same 30 bidders scored 29/30. That number isn't blind, so I don't count it.
 
-The last column re-scores the same saved answers after I fixed those faults. I had seen the mistakes by then, so it shows that the fixes work, not how BidLens would do on new tenders. The one remaining miss is deliberate: when a later clause changes an exemption, BidLens asks the officer to read it.
+**Test 2** checks whether those fixes hold on new material. I froze the code (tag `benchmark-freeze-2`). Then a separate AI agent, which was not shown the code, wrote new [tender and certificate wording](src/bidlens/synth/blind_wording.json). The companies and figures are new, and the mix of planted faults is the same. All 27 tender rules were read correctly. The five misses are all honest bidders:
+
+- **Three went amber** because the AI left out the enterprise size.
+- **One went amber on purpose.** When a later clause changes an exemption, BidLens asks the officer to read it.
+- **One went red.** The company had changed its name twice, and the AI stopped after one lookup.
+
+I haven't fixed these against test 2, so 25/30 stands as measured. With only 30 bidders per test, treat the scores as rough. The certificate layouts also come from the same generator as the practice set, and only their wording is new.
 
 Two comparisons on the 20 practice bidders:
 
@@ -106,6 +112,7 @@ Python, Pydantic, LangGraph, Gemini, Streamlit, SQLite, FastAPI (mock portals), 
 uv run python -m pytest                          # all tests, no key needed
 uv run python -m bidlens build-world             # make the 50 synthetic bidders
 uv run python -m bidlens evaluate --source regex # score the baseline
+uv run python -m bidlens build-world --blind     # make the 30 bidders of blind test 2
 uv run python -m bidlens hard                    # the nine traps, regex baseline
 ```
 
