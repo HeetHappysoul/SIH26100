@@ -58,6 +58,7 @@ class FolderReading(Strict):
     quotes_correct: int = 0
     usage: Usage = Field(default_factory=Usage)
     raw_answer: dict = Field(default_factory=dict)
+    error: str = Field(default="", description="Why nothing could be read, if so.")
 
 
 def load_files(folder: Path) -> tuple[Files, list[str]]:
@@ -68,7 +69,7 @@ def load_files(folder: Path) -> tuple[Files, list[str]]:
         raise AIError(f"{folder.name} has more than {MAX_FILES} files.")
     for path in paths:
         try:
-            pages = read_pages(path)
+            pages = read_pages(path, MAX_PAGES)
         except UnreadablePDF:
             pages = []
         if any(page.strip() for page in pages):
