@@ -28,6 +28,9 @@ class TenderRules(Strict):
         default=False, description="Startups skip turnover/experience rules."
     )
     check_debarment: bool = True
+    changed: list[str] = Field(
+        default_factory=list, description="Rules that a later clause changed."
+    )
     sources: dict[str, RuleSource] = Field(
         default_factory=dict, description="Rule name -> where the tender states it."
     )

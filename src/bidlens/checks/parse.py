@@ -16,7 +16,9 @@ _UNITS = {
     "LAC": 100_000,
     "LACS": 100_000,
 }
-_AMOUNT = re.compile(r"(?:RS\.?|INR|₹)?\s*(\d[\d,]*(?:\.\d+)?)\s*([A-Z]+)?(?:\s*/-)?")
+_AMOUNT = re.compile(
+    r"(?:RS\.?|INR|₹)?\s*(\d[\d,]*(?:\.\d+)?)\s*([A-Z]+)?(?:\s+RUPEES)?(?:\s*/-)?"
+)
 
 
 def parse_amount(text: str) -> int | None:

@@ -583,6 +583,14 @@ def _below_minimum(
             *evidence,
             *_rule(case, "startup_exempt"),
         )
+    if "startup_exempt" in case.rules.changed:
+        return _unable(
+            check,
+            f"{short} {reason} A later clause changes the rule for startups. "
+            "Please read it.",
+            *evidence,
+            *_rule(case, "startup_exempt"),
+        )
     return _flag(
         check,
         Severity.RED,
@@ -592,10 +600,18 @@ def _below_minimum(
     )
 
 
+# Code can prove that a yes/no clause is there, but not that the AI understood it. A
+# clause that was changed later is the easiest to get wrong, so when it decides the
+# result, the officer reads it.
+CHANGED_MSE_RULE = "A later clause changes the rule for MSEs. Please read it."
+
+
 def _mse_exemption(case: Case) -> tuple[bool | None, str, list[Evidence]]:
     """True: exempt. False: not exempt. None: an officer has to look."""
     if not case.rules.mse_exempt:
         rule = _rule(case, "mse_exempt")
+        if "mse_exempt" in case.rules.changed:
+            return None, CHANGED_MSE_RULE, rule
         return False, "This tender gives MSEs no exemption.", rule
     if not case.udyam or not _usable(case.udyam[0].udyam_number):
         return False, "No Udyam certificate supports an exemption.", []
@@ -616,6 +632,8 @@ def _mse_exemption(case: Case) -> tuple[bool | None, str, list[Evidence]]:
         return None, f"Major activity is {activity.lower()}, not manufacturing.", proof
     sizes = [y.enterprise_type.upper() for y in record.classification]
     if sizes and sizes[-1] in MSE_TYPES:
+        if "mse_exempt" in case.rules.changed:
+            return None, CHANGED_MSE_RULE, proof
         return True, "It is exempt as a Micro or Small manufacturer.", proof
     was_mse = any(size in MSE_TYPES for size in sizes[:-1])
     if was_mse and record.moved_up_on:

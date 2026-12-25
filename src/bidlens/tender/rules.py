@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from bidlens.ai import AIError, AIProvider, AIRequest, Usage, fingerprint
 from bidlens.checks.parse import parse_amount
-from bidlens.pdf_text import UnreadablePDF, quote_on_page, read_pages, states
+from bidlens.pdf_text import UnreadablePDF, quote_on_page, read_pages, squash, states
 from bidlens.schemas import DocType, RuleSource, Strict, TenderRules
 
 from .clauses import split_clauses
@@ -130,6 +130,21 @@ def _parse(name: str, value: str) -> object:
     return text.lower() == "yes"
 
 
+def _final_answer(answers: list[RuleAnswer]) -> list[RuleAnswer]:
+    """An AI may list the old figure and the changed one as two answers. The final
+    one quotes every clause the others quote, plus a later one. If no answer does,
+    all are returned and the rule counts as unread."""
+
+    def clauses(answer: RuleAnswer) -> set[tuple[int, str]]:
+        return {(e.page, squash(e.quote)) for e in answer.evidence}
+
+    for answer in answers:
+        others = [clauses(other) for other in answers if other is not answer]
+        if others and all(clauses(answer) > other for other in others):
+            return [answer]
+    return answers
+
+
 def verify_rules(answer: TenderAnswer, pages: list[str]) -> TenderReading:
     """A rule we can't confirm becomes a problem. It is never silently dropped."""
     given: dict[str, list[RuleAnswer]] = {}
@@ -138,9 +153,10 @@ def verify_rules(answer: TenderAnswer, pages: list[str]) -> TenderReading:
     values: dict = {}
     sources: dict[str, RuleSource] = {}
     problems = []
+    changed = []
     for name, meaning in RULES.items():
         label = meaning.split(",")[0].split(":")[-1].strip().rstrip("?")
-        answers = given.get(name, [])
+        answers = _final_answer(given.get(name, []))
         if len(answers) != 1:
             problems.append(f"The tender rule could not be read: {label}.")
             continue
@@ -163,8 +179,12 @@ def verify_rules(answer: TenderAnswer, pages: list[str]) -> TenderReading:
         except ValueError:
             problems.append(f"The tender rule is unclear: {label}.")
             continue
+        if len({squash(e.quote) for e in good}) > 1:
+            changed.append(name)
         sources[name] = RuleSource(page=good[-1].page, quote=good[-1].quote)
     values.setdefault("bid_number", "unknown")
     values.setdefault("item", "unknown")
-    rules = TenderRules.model_validate({**values, "sources": sources})
+    rules = TenderRules.model_validate(
+        {**values, "changed": changed, "sources": sources}
+    )
     return TenderReading(rules=rules, problems=problems, method="")

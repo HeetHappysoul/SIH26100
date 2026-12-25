@@ -16,7 +16,7 @@ from bidlens.checks.parse import (
 @pytest.mark.parametrize(
     "text",
     ["1.84 Cr", "18400000", "184 Lakh", "Rs. 1.84 Crore", "INR 1,84,00,000", "₹1.84 Cr"]
-    + ["184.00 lacs", "Rs.1,84,00,000/-"],
+    + ["184.00 lacs", "Rs.1,84,00,000/-", "184 Lakh rupees"],
 )
 def test_one_amount_written_many_ways(text):
     assert parse_amount(text) == 18_400_000

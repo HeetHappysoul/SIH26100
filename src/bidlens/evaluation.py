@@ -19,7 +19,7 @@ from bidlens.agent.investigate import Investigation
 from bidlens.ai import AIProvider, Usage
 from bidlens.ai.fake import FakeProvider
 from bidlens.ai.scripts import SCRIPTS
-from bidlens.checks.parse import parse_amount, parse_date
+from bidlens.checks.parse import parse_amount, parse_date, parse_year
 from bidlens.pdf_text import read_pages
 from bidlens.portals import MockPortals
 from bidlens.reading.answers import FIELDS
@@ -124,7 +124,8 @@ def _fields(folder: BidderFolder) -> dict[tuple[str, str], Extracted]:
             found[doc.source_file, name] = getattr(doc, name)
         if isinstance(doc, TurnoverCertificate):
             for row in doc.turnover_by_year:
-                year = row.financial_year.value or "unread"
+                text = row.financial_year.value or "unread"
+                year = parse_year(text) or text  # "FY 2023-24" is "2023-24"
                 found[doc.source_file, f"turnover {year}"] = row.amount
     return found
 

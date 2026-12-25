@@ -85,3 +85,31 @@ def test_an_unconfirmed_rule_becomes_a_problem(answer, pdf, name, change):
 def test_a_rule_the_ai_left_out_is_never_dropped_silently(answer, pdf):
     answer["rules"].remove(rule(answer, "check_debarment"))
     assert len(check(answer, pdf).problems) == 1
+
+
+def amended(name, *answers):
+    """Several (value, [quotes]) answers for one rule. Page 1 holds every quote."""
+    rows = [
+        {"name": name, "value": v, "evidence": [{"page": 1, "quote": q} for q in qs]}
+        for v, qs in answers
+    ]
+    page = "\n".join(q for _, qs in answers for q in qs)
+    return verify_rules(TenderAnswer.model_validate({"rules": rows}), [page])
+
+
+OLD, NEW = "An average of Rs. 2,20,00,000.", "Now an average of Rs. 1,80,00,000."
+TURNOVER = "min_avg_turnover_inr"
+
+
+def test_the_changed_figure_wins_when_the_ai_lists_both():
+    first, final = ("Rs. 2,20,00,000", [OLD]), ("Rs. 1,80,00,000", [OLD, NEW])
+    for answers in ([first, final], [final, first]):
+        rules = amended(TURNOVER, *answers).rules
+        assert rules.min_avg_turnover_inr == 18_000_000
+        assert rules.changed == [TURNOVER]
+
+
+def test_two_figures_with_no_link_between_them_stay_unread():
+    reading = amended(TURNOVER, ("Rs. 2,20,00,000", [OLD]), ("Rs. 1,80,00,000", [NEW]))
+    assert reading.rules.min_avg_turnover_inr is None
+    assert any("minimum average turnover" in p for p in reading.problems)

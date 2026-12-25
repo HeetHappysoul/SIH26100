@@ -186,3 +186,22 @@ def test_an_unreadable_file_is_not_called_missing(case):
     assert verdict(case) == Verdict.RED
     case.unreadable_files.append("pan.pdf")
     assert verdict(case) == Verdict.AMBER
+
+
+@pytest.mark.parametrize("exempt", [True, False])
+def test_a_changed_mse_rule_is_read_by_the_officer(case, exempt):
+    case.rules.startup_exempt = False
+    case.rules.mse_exempt = exempt
+    case.rules.min_avg_turnover_inr = 10**9
+    case.rules.changed = ["mse_exempt"]
+    [result] = [r for r in run_checks(case) if r.check_id == "turnover.minimum"]
+    assert result.status == Status.UNABLE_TO_VERIFY
+    assert "later clause" in result.message
+
+
+def test_a_changed_startup_rule_never_ends_in_red(case):
+    case.rules.mse_exempt = case.rules.startup_exempt = False
+    case.rules.min_avg_turnover_inr = 10**9
+    case.rules.changed = ["startup_exempt"]
+    [result] = [r for r in run_checks(case) if r.check_id == "turnover.minimum"]
+    assert result.status == Status.UNABLE_TO_VERIFY
