@@ -23,6 +23,13 @@ uv sync
 uv run python -m bidlens web
 ```
 
+Or with Docker, from the same folder:
+
+```
+docker build -t bidlens .
+docker run --rm -p 127.0.0.1:8501:8501 bidlens
+```
+
 Then open http://localhost:8501.
 
 ## The idea: AI reads, code decides, the officer has the final word
@@ -101,7 +108,7 @@ The lesson: a fake AI in tests proves the parts fit together. It can't show how 
 
 ## Under the hood
 
-Python, Pydantic, LangGraph, Gemini, Streamlit, SQLite, FastAPI (mock portals), pytest, and GitHub Actions on Windows and Linux.
+Python, Pydantic, LangGraph, Gemini, Streamlit, SQLite, FastAPI (mock portals), pytest, Docker, and GitHub Actions on Windows and Linux. CI also builds the Docker image and uses the page inside it.
 
 | Part | Where |
 |---|---|
