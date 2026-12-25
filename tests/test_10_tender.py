@@ -1,12 +1,24 @@
 import copy
+import io
+from random import Random
 
 import pytest
+from pypdf import PdfReader, PdfWriter
 
+from bidlens.ai import AIReply, Usage
 from bidlens.ai.fake import FakeProvider
 from bidlens.evaluation import World, score_retrieval
 from bidlens.pdf_text import read_pages
+from bidlens.schemas import DocType
+from bidlens.synth.scanner import Look, scan_pdf
 from bidlens.tender.clauses import split_clauses
-from bidlens.tender.rules import TenderAnswer, read_tender, tender_request, verify_rules
+from bidlens.tender.rules import (
+    TenderAnswer,
+    _scan_gaps,
+    read_tender,
+    tender_request,
+    verify_rules,
+)
 
 
 @pytest.fixture(scope="module")
@@ -122,3 +134,89 @@ def test_a_change_quoted_before_the_original_still_wins():
     rules = verify_rules(answer, [OLD, NEW]).rules
     assert rules.min_avg_turnover_inr == 18_000_000
     assert rules.sources[TURNOVER].quote == NEW
+
+
+# --- A paper for an exemption isn't a paper for everyone ---
+
+UDYAM_OFFER = "MSEs that hold Udyam registration are exempt from the turnover rule."
+UDYAM_ORDER = "Every Bidder shall upload its Udyam certificate, exempt or not."
+
+
+@pytest.mark.parametrize(
+    ("quote", "required"), [(UDYAM_OFFER, False), (UDYAM_ORDER, True)]
+)
+def test_an_exemption_clause_does_not_make_udyam_required(quote, required):
+    """Blind test 3: the AI quoted the exemption as proof that all must upload it."""
+    papers = "Attach your GST certificate and your PAN card."
+    answer = {
+        "name": "required_docs",
+        "value": "gst_certificate, pan_card, udyam_certificate",
+        "evidence": [{"page": 1, "quote": papers}, {"page": 2, "quote": quote}],
+    }
+    rules = verify_rules(
+        TenderAnswer.model_validate({"rules": [answer]}), [papers, quote]
+    ).rules
+    assert (DocType.UDYAM_CERTIFICATE in rules.required_docs) == required
+    assert DocType.PAN_CARD in rules.required_docs
+    assert ("required_docs" in rules.changed) == required
+
+
+# --- Scanned tenders ---
+
+AMENDED = 26  # the page of tender 1 that changes the turnover limit
+
+
+class Saved:
+    """Gives the same answer whatever the text is, so that only code decides."""
+
+    name = model = "saved"
+
+    def __init__(self, data):
+        self.data = data
+
+    def ask(self, request):
+        self.content = request.content
+        return AIReply(copy.deepcopy(self.data), Usage())
+
+
+def with_scan(pdf, out, look=None):
+    """The tender with only its amendment page scanned."""
+    page = PdfWriter()
+    page.add_page(PdfReader(pdf).pages[AMENDED - 1])
+    single = io.BytesIO()
+    page.write(single)
+    scan = PdfReader(io.BytesIO(scan_pdf(single.getvalue(), Random(7), look)))
+    whole = PdfWriter()
+    for number, original in enumerate(PdfReader(pdf).pages, start=1):
+        whole.add_page(scan.pages[0] if number == AMENDED else original)
+    whole.write(out)
+    return out
+
+
+def test_a_scanned_amendment_inside_a_text_tender_is_read(pdf, answer, tmp_path):
+    """Before, that page was ignored in silence and the old limit was used."""
+    ai = Saved(answer)
+    reading = read_tender(with_scan(pdf, tmp_path / "t.pdf"), ai, "whole")
+    assert "1.50 Crore" in ai.content
+    assert reading.rules.min_avg_turnover_inr == 15_000_000
+    assert reading.problems == []
+
+
+def test_a_tender_page_nobody_can_read_stops_every_green(pdf, answer, tmp_path):
+    look = Look(dpi=60, blur=2.5, noise=45, paper=200, ink=120, quality=20)
+    ai = Saved(answer)
+    reading = read_tender(with_scan(pdf, tmp_path / "t.pdf", look), ai, "whole")
+    assert any(f"age {AMENDED} of the tender" in p for p in reading.problems)
+
+
+@pytest.mark.parametrize(
+    ("page", "gaps"),
+    [
+        ("5.1 Turnover\nThe average turnover shall be Rs. [unclear] Crore.", 1),
+        ("The limit is amended to Rs. [unclear] Crore.", 1),
+        ("Schedule A: Items\nGasket [unclear] mm", 0),
+        ("", 1),
+    ],
+)
+def test_only_unclear_numbers_that_may_matter_are_reported(page, gaps):
+    assert len(_scan_gaps(["1.1 Item\nValves", page], [2])) == gaps

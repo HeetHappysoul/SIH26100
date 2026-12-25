@@ -1,12 +1,15 @@
 """Reads the tender into TenderRules. Same deal: AI proposes, code verifies."""
 
+import re
 from pathlib import Path
 
 from pydantic import BaseModel, Field, ValidationError
+from pypdfium2 import PdfiumError
 
 from bidlens.ai import AIError, AIProvider, AIRequest, Usage, fingerprint
 from bidlens.checks.parse import parse_amount
 from bidlens.pdf_text import UnreadablePDF, quote_on_page, read_pages, squash, states
+from bidlens.scans import UNCLEAR, read_scan, scanned_pages
 from bidlens.schemas import DocType, RuleSource, Strict, TenderRules
 
 from .clauses import split_clauses
@@ -46,6 +49,7 @@ above it.
 NOT_STATED = "not stated"
 NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
 MAX_TENDER_PAGES = 120
+MAX_SCANNED_TENDER_PAGES = 40  # each one takes about 7 seconds
 
 
 class QuoteAnswer(BaseModel):
@@ -93,23 +97,84 @@ def tender_request(pages: list[str], method: str, provider: AIProvider) -> AIReq
 
 
 def read_tender(path: Path, provider: AIProvider, method: str) -> TenderReading:
-    try:
-        pages = read_pages(path)
-    except UnreadablePDF as error:
-        raise AIError(str(error)) from error
-    if not any(page.strip() for page in pages):
-        raise AIError(f"{path.name} has no text. Scans are not supported.")
-    if len(pages) > MAX_TENDER_PAGES:
-        raise AIError(f"{path.name} has more than {MAX_TENDER_PAGES} pages.")
+    pages, gaps = load_tender(path)
     reply = provider.ask(tender_request(pages, method, provider))
     try:
         answer = TenderAnswer.model_validate(reply.data)
     except ValidationError as error:
         raise AIError("The AI's answer did not have the agreed shape.") from error
     reading = verify_rules(answer, pages)
+    reading.problems += gaps
     reading.method, reading.usage = method, reply.usage
     reading.raw_answer = reply.data
     return reading
+
+
+def load_tender(path: Path) -> tuple[list[str], list[str]]:
+    """The text of every page, and a problem for each scan that hides something."""
+    try:
+        pages = read_pages(path)
+        scans = scanned_pages(path)
+    except (UnreadablePDF, PdfiumError) as error:
+        raise AIError(f"{path.name} can't be read as a PDF") from error
+    if len(pages) > MAX_TENDER_PAGES:
+        raise AIError(f"{path.name} has more than {MAX_TENDER_PAGES} pages.")
+    if len(scans) > MAX_SCANNED_TENDER_PAGES:
+        raise AIError(
+            f"{path.name} has more than {MAX_SCANNED_TENDER_PAGES} scanned pages."
+        )
+    for number in scans:
+        pages[number - 1] = read_scan(path, number)
+    if not any(page.strip() for page in pages):
+        raise AIError(f"{path.name} has no text that can be read.")
+    return pages, _scan_gaps(pages, scans)
+
+
+_ABOUT_BIDDERS = re.compile(
+    r"turnover|exempt|start-?up|MSE|debar|blacklist|corrigend|amend|addend", re.I
+)
+
+
+def _scan_gaps(pages: list[str], scans: list[int]) -> list[str]:
+    """A page nobody can read may hold a changed rule, so no bidder can go green. An
+    unclear number only matters outside item lists, or on a page about bidders."""
+    gaps = [
+        f"Page {n} of the tender is a scan that could not be read."
+        for n in scans
+        if not pages[n - 1].strip()
+    ]
+    in_clauses = {
+        page
+        for clause in split_clauses(pages)
+        if clause.number[0].isdigit()
+        for page, line in clause.lines
+        if UNCLEAR in line
+    }
+    for n in scans:
+        text = pages[n - 1]
+        if UNCLEAR in text and (n in in_clauses or _ABOUT_BIDDERS.search(text)):
+            gaps.append(f"A number on page {n} of the tender is unclear in the scan.")
+    return gaps
+
+
+def _only_for_an_exemption(item: RuleAnswer) -> RuleAnswer:
+    """An MSE shows a Udyam certificate to claim an exemption. That doesn't make it
+    a paper everyone must upload, but an AI once read it that way."""
+    names = [name.strip() for name in item.value.split(",")]
+    about = [e for e in item.evidence if re.search(r"udyam", e.quote, re.I)]
+    offers = [
+        e
+        for e in about
+        if re.search(r"exempt|relax|waive", e.quote, re.I)
+        and not re.search(r"upload|submit|attach|enclos|furnish", e.quote, re.I)
+    ]
+    if DocType.UDYAM_CERTIFICATE not in names or not offers or offers != about:
+        return item
+    rest = [e for e in item.evidence if e not in offers]
+    if not rest:
+        return item
+    names.remove(DocType.UDYAM_CERTIFICATE)
+    return RuleAnswer(name=item.name, value=", ".join(names), evidence=rest)
 
 
 def _parse(name: str, value: str) -> object:
@@ -170,6 +235,9 @@ def verify_rules(answer: TenderAnswer, pages: list[str]) -> TenderReading:
         if not good or len(good) != len(item.evidence):
             problems.append(f"A quote is not in the tender, for this rule: {label}.")
             continue
+        if name == "required_docs":
+            item = _only_for_an_exemption(item)
+            good = list(item.evidence)
         good.sort(key=lambda e: e.page)  # the change comes after what it changes
         if name in ("bid_number", "item", "quantity", "min_avg_turnover_inr"):
             # The final figure must be in the last clause quoted.
