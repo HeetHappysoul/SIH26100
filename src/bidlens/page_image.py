@@ -1,5 +1,6 @@
 """Draws a PDF page with the quoted words highlighted, so anyone can check a flag."""
 
+from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 
@@ -13,8 +14,31 @@ SCALE = 1.6
 _YELLOW = (255, 214, 10, 95)
 
 
+@dataclass(frozen=True)
+class MarkedPage:
+    png: bytes
+    # Where the marks start and end, as parts of the page height. None: no marks.
+    marks: tuple[float, float] | None
+
+
 def page_with_highlight(path: Path, page_number: int, quotes: list[str]) -> bytes:
     """The page as a PNG, with every quote marked."""
+    return marked_page(path, page_number, quotes).png
+
+
+def crop_to_marks(page: MarkedPage, margin: float = 0.07) -> bytes:
+    """Only the strip of the page around the marks."""
+    if page.marks is None:
+        return page.png
+    picture = Image.open(BytesIO(page.png))
+    top = max(0.0, page.marks[0] - margin) * picture.height
+    bottom = min(1.0, page.marks[1] + margin) * picture.height
+    out = BytesIO()
+    picture.crop((0, int(top), picture.width, int(bottom))).save(out, "PNG")
+    return out.getvalue()
+
+
+def marked_page(path: Path, page_number: int, quotes: list[str]) -> MarkedPage:
     if page_number in scanned_pages(path):
         lines = rows(path, page_number)
         with PDFIUM:
@@ -25,7 +49,7 @@ def page_with_highlight(path: Path, page_number: int, quotes: list[str]) -> byte
 
 def _draw(
     path: Path, page_number: int, quotes: list[str], scan: list[Line] | None = None
-) -> bytes:
+) -> MarkedPage:
     document = pdfium.PdfDocument(path)
     try:
         page = document[page_number - 1]
@@ -47,7 +71,9 @@ def _draw(
                 draw.rectangle([value * SCALE for value in box], fill=_YELLOW)
         out = BytesIO()
         Image.alpha_composite(picture, layer).convert("RGB").save(out, "PNG")
-        return out.getvalue()
+        box = layer.getchannel("A").getbbox()
+        marks = (box[1] / picture.height, box[3] / picture.height) if box else None
+        return MarkedPage(out.getvalue(), marks)
     finally:
         document.close()
 
