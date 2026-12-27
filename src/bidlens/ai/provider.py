@@ -67,13 +67,18 @@ def fingerprint(texts: Iterable[str]) -> str:
     return hashlib.sha256("\x00".join(texts).encode()).hexdigest()
 
 
-def get_provider(settings: Settings, world: Path) -> AIProvider:
+def get_provider(
+    settings: Settings, world: Path, remember: bool = True, own: Path | None = None
+) -> AIProvider:
+    """remember=False keeps nothing on disk. Uploads need it: an answer holds values
+    copied out of the uploaded file. own adds the bidder's sample to the fake AI."""
     if settings.ai == "fake":
         from .fake import FakeProvider
 
-        return FakeProvider.from_file(world / "fake_answers.json")
+        more = own / "fake_answers.json" if own else None
+        return FakeProvider.from_file(world / "fake_answers.json", more)
     if settings.ai == "gemini":
-        from .gemini import GeminiProvider
+        from .gemini import CACHE, GeminiProvider
 
-        return GeminiProvider(settings)
+        return GeminiProvider(settings, cache=CACHE if remember else None)
     raise AIError(f'BIDLENS_AI is "{settings.ai}". It must be "fake" or "gemini".')
