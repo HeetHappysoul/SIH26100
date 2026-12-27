@@ -51,6 +51,16 @@ flowchart LR
 - A gap is never green. Anything missing or contradictory becomes "needs a closer look".
 - BidLens never approves or rejects a bidder. The officer records a decision and a reason in a log that can't be edited.
 
+## New: check your own bid
+
+The same reading and checks also work for the company that is bidding. Select **Check my own bid** on the first page. You get a list of what to fix before you submit, with the proof for each item. After a fix, check again and see what has left the list.
+
+- It checks four papers: GST certificate, PAN card, Udyam certificate and turnover certificate. For other papers, such as bid security or an OEM letter, it only shows where the tender mentions them.
+- It doesn't use the mock portals. For GST status, Udyam and debarment, it says what to check yourself.
+- It never says that a bid will be accepted, and never how to alter a certificate.
+
+**This view is new and has no accuracy score.** The blind tests below cover only the officer's view. So far I have run it on the 50 practice companies with fixed answers, which tests my code but not the AI, and on one sample company with real Gemini. No real bidder has tried it yet.
+
 ## Results
 
 I tested BidLens blind three times, each time on 30 synthetic bidders it had never seen. The code was frozen before each run. The model was `gemini-3.5-flash-lite`, on 25 December 2026.
@@ -134,6 +144,7 @@ Python, Pydantic, LangGraph, Gemini, RapidOCR, Streamlit, SQLite, FastAPI (mock 
 | The three-step name investigation | [agent/](src/bidlens/agent/) |
 | Synthetic bidders with an answer key | [synth/](src/bidlens/synth/) |
 | Scoring | [evaluation.py](src/bidlens/evaluation.py) |
+| A bidder's own check and its to-do list | [own_bid.py](src/bidlens/own_bid.py), [todo.py](src/bidlens/todo.py) |
 | Safe uploads and the decision log | [uploads.py](src/bidlens/uploads.py), [decisions.py](src/bidlens/decisions.py) |
 
 ```
