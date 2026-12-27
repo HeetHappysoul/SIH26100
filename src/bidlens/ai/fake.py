@@ -28,12 +28,16 @@ class FakeProvider:
         self._scripts = scripts or {}
 
     @classmethod
-    def from_file(cls, path: Path) -> "FakeProvider":
+    def from_file(cls, path: Path, more: Path | None = None) -> "FakeProvider":
         if not path.exists():
             raise AIError('No sample data yet. Run "python -m bidlens build-world".')
         from .scripts import SCRIPTS
 
-        return cls(json.loads(path.read_text(encoding="utf-8")), SCRIPTS)
+        answers = json.loads(path.read_text(encoding="utf-8"))
+        if more:
+            for task, extra in json.loads(more.read_text(encoding="utf-8")).items():
+                answers[task] |= extra
+        return cls(answers, SCRIPTS)
 
     def ask(self, request: AIRequest) -> AIReply:
         if request.task in self._scripts:

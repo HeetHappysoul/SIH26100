@@ -26,8 +26,9 @@ SAVED = [s.key for s in SAMPLES if load_saved(s.key)]
 
 @pytest.fixture(scope="module")
 def data(world, tmp_path_factory):
-    hard = tmp_path_factory.mktemp("samples") / "hard"
-    return SampleData.prepare(world, hard), world, hard
+    home = tmp_path_factory.mktemp("samples")
+    hard = home / "hard"
+    return SampleData.prepare(world, hard, home / "own"), world, hard
 
 
 def test_only_the_quote_is_highlighted(world):

@@ -110,8 +110,16 @@ def hard(args: argparse.Namespace) -> None:
 
 def save_samples(args: argparse.Namespace) -> None:
     """Runs the web page's samples through real Gemini and saves the results."""
+    from datetime import date
+
     from bidlens.ai import get_provider
-    from bidlens.samples import SAMPLES, SAVED, SampleData, run_sample
+    from bidlens.samples import (
+        SAMPLES,
+        SAVED,
+        SampleData,
+        run_own_sample,
+        run_sample,
+    )
     from bidlens.settings import load_settings
 
     keep_scans()
@@ -119,7 +127,13 @@ def save_samples(args: argparse.Namespace) -> None:
     settings = load_settings().model_copy(update={"ai": "gemini"})
     provider = get_provider(settings, WORLD)
     SAVED.mkdir(exist_ok=True)
-    for sample in SAMPLES:
+    if args.only in ("all", "own"):
+        for name, bid in run_own_sample(provider, date(2026, 12, 1)).items():
+            path = SAVED / f"own_{name}.json"
+            text = bid.model_dump_json(indent=1)
+            path.write_text(text, encoding="utf-8", newline="\n")
+            print(f"Saved {path} ({bid.ai_model})")
+    for sample in SAMPLES if args.only in ("all", "tenders") else []:
         run = run_sample(sample.key, provider, data)
         if failed := [a.bidder_id for a in run.bidders if a.reading.error]:
             raise SystemExit(f"{sample.key}: Gemini could not read {failed}.")
@@ -274,6 +288,7 @@ def main() -> None:
     traps.set_defaults(run=hard)
 
     keep = commands.add_parser("save-samples", help="save real runs for the web page")
+    keep.add_argument("--only", choices=["all", "tenders", "own"], default="all")
     keep.set_defaults(run=save_samples)
 
     search = commands.add_parser("retrieval", help="score keyword search, no AI")

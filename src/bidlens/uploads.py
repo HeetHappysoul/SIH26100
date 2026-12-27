@@ -11,6 +11,7 @@ MAX_PDF = 10 * MB
 MAX_TOTAL = 100 * MB  # after unzipping, so a "zip bomb" is stopped
 MAX_BIDDERS = 10
 MAX_ENTRIES = 250
+MAX_PAPERS = 20  # one company checking its own bid
 
 
 class BadUpload(Exception):
@@ -83,6 +84,35 @@ def unpack_bidders(data: bytes, out: Path) -> list[Path]:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
     return sorted(p for p in out.iterdir() if p.is_dir())
+
+
+def save_papers(files: list[tuple[str, bytes]], out: Path) -> Path:
+    """Writes one company's PDFs into a folder. Names come from the visitor."""
+    if not files:
+        raise BadUpload("Add at least one PDF.")
+    if len(files) > MAX_PAPERS:
+        raise BadUpload(f"BidLens checks up to {MAX_PAPERS} files at a time.")
+    if sum(len(data) for _, data in files) > MAX_ZIP:
+        raise BadUpload(f"The files are larger than {MAX_ZIP // MB} MB together.")
+    out.mkdir(parents=True)
+    used = set()
+    for given, data in files:
+        name = paper_name(given)
+        if name.casefold() in used:
+            raise BadUpload(f"Two files are called {name}.")
+        used.add(name.casefold())
+        check_pdf(data, name)
+        (out / name).write_bytes(data)
+    return out
+
+
+def paper_name(given: str) -> str:
+    """Only the last part of the name, with nothing that a disk could misread."""
+    name = PurePosixPath(given.replace("\\", "/")).name.strip()
+    bad = any(ord(c) < 32 or c in '<>:"|?*' for c in name)
+    if bad or len(name) > 120 or not name.lower().endswith(".pdf"):
+        raise BadUpload("Give each file a short, plain name that ends in .pdf.")
+    return name
 
 
 def _read_limited(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes:

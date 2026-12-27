@@ -1,8 +1,10 @@
-"""The officer's web page. Start it with: python -m bidlens web"""
+"""The web page. Start it with: python -m bidlens web
+
+This file holds the officer's view. The bidder's own check is in own.py.
+"""
 
 import itertools
 import logging
-import re
 import tempfile
 import uuid
 import zipfile
@@ -15,9 +17,7 @@ import streamlit as st
 
 from bidlens.agent.flow import AuditRecord
 from bidlens.ai import AIError, get_provider
-from bidlens.checks.parse import show_rupees
 from bidlens.decisions import Choice, DecisionLog, audit_file
-from bidlens.page_image import page_with_highlight
 from bidlens.pdf_text import UnreadablePDF
 from bidlens.samples import (
     SAMPLES,
@@ -31,6 +31,7 @@ from bidlens.schemas import CheckResult, Evidence, Verdict
 from bidlens.service import TenderRun, run_tender
 from bidlens.settings import load_settings
 from bidlens.synth.hard import HARD
+from bidlens.synth.own import OWN
 from bidlens.synth.world import WORLD
 from bidlens.uploads import (
     MAX_BIDDERS,
@@ -39,6 +40,17 @@ from bidlens.uploads import (
     unpack_bidders,
 )
 from bidlens.web import words
+from bidlens.web.own import own_screen
+from bidlens.web.parts import (
+    day,
+    facts,
+    go,
+    plain,
+    show_evidence,
+    show_pages,
+    show_rules,
+    text,
+)
 
 LOG_PATH = Path("var/bidlens.db")
 REPO = "https://github.com/HeetHappysoul/SIH26100"
@@ -46,6 +58,7 @@ STYLE = """
 <style>
   .block-container { max-width: 1080px; padding-top: 3.5rem; }
   .stButton button, .stDownloadButton button, .stFormSubmitButton button,
+  .stLinkButton a,
   [data-testid="stFileUploader"] section button { min-height: 44px; }
   .stForm .stRadio [role="radiogroup"] label { min-height: 44px; align-items: center; }
   .bl-lead { font-size: 1.125rem; line-height: 1.6; color: #34414F;
@@ -62,6 +75,8 @@ STYLE = """
   .bl-facts dt { color: #465361; }
   .bl-facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
   .bl-reason { margin: .125rem 0 0; }
+  .bl-line { margin: .25rem 0; overflow-wrap: anywhere; }
+  .bl-do { margin: .5rem 0 0; font-weight: 500; color: #0B4F6C; }
   [class*="st-key-row_"] { border-top: 1px solid #CBD3DB; padding: 1rem 0 .5rem; }
   [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
   [data-testid="stWidgetLabel"] p { color: #465361; opacity: 1; }
@@ -78,7 +93,7 @@ STYLE = """
 
 @st.cache_resource(show_spinner="Preparing the sample data")
 def sample_data() -> SampleData:
-    return SampleData.prepare(WORLD, HARD)
+    return SampleData.prepare(WORLD, HARD, OWN)
 
 
 @st.cache_resource
@@ -99,37 +114,9 @@ def sample_zip(tender_id: str) -> bytes:
 # --- Small display helpers ---
 
 
-def text(value: str, style: str = "") -> None:
-    """Text from documents is shown as text. It can never become markup."""
-    st.html(f'<p class="{style}">{escape(value)}</p>')
-
-
-def plain(value: str) -> str:
-    """For messages and labels, which would otherwise read Markdown in the text."""
-    return re.sub(r"([\\`*_{}\[\]()#+!|<>~$:])", r"\\\1", value)
-
-
 def verdict_badge(verdict: Verdict) -> None:
     label, icon, colour = words.VERDICTS[verdict]
     st.badge(label, icon=icon, color=colour)
-
-
-def facts(rows: list[tuple[str, str]]) -> None:
-    items = "".join(f"<dt>{escape(a)}</dt><dd>{escape(b)}</dd>" for a, b in rows)
-    st.html(f'<dl class="bl-facts">{items}</dl>')
-
-
-def show_evidence(evidence: list[Evidence]) -> None:
-    items = ""
-    for item in evidence:
-        place = words.source_name(item.source)
-        if item.page:
-            place += f", page {item.page}"
-        # Only words printed in a document are shown as a quotation.
-        quote = item.quote if ":" in item.source else f"“{item.quote}”"
-        items += f"<dt>{escape(place)}</dt><dd>{escape(quote)}</dd>"
-    if items:
-        st.html(f'<dl class="bl-evidence">{items}</dl>')
 
 
 def show_check(check: CheckResult, bidder_id: str, number: int) -> None:
@@ -166,22 +153,6 @@ def pages_behind(
         if path.exists():
             pages.setdefault((path, item.page), []).append(item.quote)
     return pages
-
-
-@st.dialog("The proof, highlighted", width="large")
-def show_pages(pages: dict[tuple[Path, int], list[str]]) -> None:
-    for (path, number), quotes in pages.items():
-        name = "Tender" if path.name == "tender.pdf" else path.name
-        st.image(
-            page_with_highlight(path, number, quotes),
-            caption=f"{name}, page {number}",
-            width="stretch",
-        )
-
-
-def go(view: str, bidder_id: str = "") -> None:
-    st.session_state.view = view
-    st.session_state.bidder_id = bidder_id
 
 
 def start_at_top(screen: str) -> None:
@@ -231,7 +202,7 @@ def open_sample(key: str) -> None:
 
 
 def run_upload(tender, bidders, as_of: date) -> None:
-    provider = get_provider(load_settings(), WORLD)
+    provider = get_provider(load_settings(), WORLD, remember=False)
     tender_data = tender.getvalue()
     check_pdf(tender_data, tender.name)
     # Everything uploaded is deleted when this block ends, even after an error.
@@ -280,7 +251,7 @@ def home_screen() -> None:
     note = "The companies, documents and government portals are all invented. "
     if run := saved[choice]:
         note += (
-            f"The documents were read by {run.ai_model} on {_day(run.created)}, and "
+            f"The documents were read by {run.ai_model} on {day(run.created)}, and "
             "the results were saved, so they open at once."
         )
     else:
@@ -290,14 +261,16 @@ def home_screen() -> None:
         )
     text(note, "bl-muted")
     st.link_button("Code and test results on GitHub", REPO, icon=":material/code:")
+    st.divider()
+    st.subheader("Bidding on a tender yourself?")
+    text(
+        "Check your own papers before you submit. You get a list of what to fix, and "
+        "you can check again after each change."
+    )
+    st.button("Check my own bid", on_click=go, args=("own",))
     if load_settings().uploads == "on":
         st.divider()
         upload_form()
-
-
-def _day(moment: str) -> str:
-    when = datetime.fromisoformat(moment)
-    return f"{when.day} {when:%B %Y}"
 
 
 def upload_form() -> None:
@@ -356,9 +329,9 @@ def upload_form() -> None:
 
 def run_label(run: TenderRun) -> str:
     if run.ai_model == "fixed-answers":
-        return f"Checked on {_day(run.created)} with fixed sample answers, not an AI."
+        return f"Checked on {day(run.created)} with fixed sample answers, not an AI."
     kind = "Saved result" if st.session_state.source != "upload" else "Result"
-    return f"{kind}: read by {run.ai_model} on {_day(run.created)}."
+    return f"{kind}: read by {run.ai_model} on {day(run.created)}."
 
 
 def results_screen() -> None:
@@ -390,7 +363,7 @@ def results_screen() -> None:
     )
 
     with st.expander("Rules read from this tender"):
-        show_rules(run)
+        show_rules(rules)
 
     order = sorted(
         run.bidders,
@@ -433,38 +406,6 @@ def bidder_row(place: int, audit: AuditRecord, decisions: list) -> None:
                 on_click=go,
                 args=("bidder", audit.bidder_id),
             )
-
-
-def show_rules(run: TenderRun) -> None:
-    rules = run.tender.rules
-    minimum = rules.min_avg_turnover_inr
-    rows = [
-        ("Quantity", str(rules.quantity or "Not stated"), "quantity"),
-        (
-            f"Minimum average turnover, {rules.turnover_years} years",
-            show_rupees(minimum) if minimum else "Not stated",
-            "min_avg_turnover_inr",
-        ),
-        ("MSEs exempt from turnover", _yes(rules.mse_exempt), "mse_exempt"),
-        ("Startups exempt", _yes(rules.startup_exempt), "startup_exempt"),
-        (
-            "Required documents",
-            ", ".join(words.DOCUMENTS[d] for d in rules.required_docs),
-            "required_docs",
-        ),
-        ("Debarred bidders ruled out", _yes(rules.check_debarment), "check_debarment"),
-    ]
-    facts([(label, value) for label, value, _ in rows])
-    evidence = [
-        Evidence(source="tender", page=source.page, quote=source.quote)
-        for _, _, name in rows
-        if (source := rules.sources.get(name))
-    ]
-    show_evidence(evidence)
-
-
-def _yes(value: bool) -> str:
-    return "Yes" if value else "No"
 
 
 def bidder_screen() -> None:
@@ -600,12 +541,17 @@ def decision_form(audit: AuditRecord) -> None:
 def main() -> None:
     st.set_page_config(page_title="BidLens", page_icon=":material/fact_check:")
     st.html(STYLE)
+    view = st.session_state.get("view", "home")
     with st.container(horizontal=True):
         st.badge("Synthetic data", icon=":material/science:", color="gray")
-        st.badge("Mock portals", icon=":material/lan:", color="gray")
-    view = st.session_state.get("view", "home")
-    start_at_top(f"{view} {st.session_state.get('bidder_id', '')}")
-    if view == "home" or "run" not in st.session_state:
+        if view != "own":  # that view asks no portal at all
+            st.badge("Mock portals", icon=":material/lan:", color="gray")
+    checks = len(st.session_state.get("own_checks", []))
+    start_at_top(f"{view} {st.session_state.get('bidder_id', '')} {checks}")
+    if view == "own":
+        sample_data()
+        own_screen(WORLD, OWN)
+    elif view == "home" or "run" not in st.session_state:
         home_screen()
     elif view == "results":
         results_screen()

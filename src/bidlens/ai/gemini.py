@@ -37,7 +37,7 @@ class GeminiProvider:
     def __init__(
         self,
         settings: Settings,
-        cache: Path = CACHE,
+        cache: Path | None = CACHE,
         client: genai.Client | None = None,
         sleep: Callable[[float], None] = time.sleep,
         attempts: int = _ATTEMPTS,
@@ -66,7 +66,7 @@ class GeminiProvider:
         thinking = self._thinking.model_dump_json(exclude_none=True)
         parts = [self.model, thinking, request.instructions, request.content]
         path = self._cache_path(*parts, json.dumps(schema, sort_keys=True))
-        if path.exists():
+        if path and path.exists():
             saved = json.loads(path.read_text(encoding="utf-8"))
             return AIReply(saved["data"], Usage(**saved["usage"]), from_cache=True)
 
@@ -101,7 +101,7 @@ class GeminiProvider:
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         path = self._cache_path(self._embedding_model, *texts)
-        if path.exists():
+        if path and path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
         contents = [types.Content(parts=[types.Part(text=text)]) for text in texts]
         response = self._call(
@@ -127,10 +127,10 @@ class GeminiProvider:
                 if error.code not in _RETRY_CODES:
                     raise AIError(_explain(error)) from None
                 if "perday" in str(error.details).lower():
+                    saved = " Finished answers are saved: run the same command again."
                     raise DailyLimitReached(
-                        "The free Gemini limit for today is used up. Finished answers "
-                        "are saved, so run the same command again after the limit "
-                        "resets (midnight US Pacific time)."
+                        "The free Gemini limit for today is used up. It resets at "
+                        f"midnight US Pacific time.{saved if self._cache else ''}"
                     ) from None
                 problem = f"error {error.code}"
                 delay = _asked_delay(error) or 2.0**attempt * 2
@@ -151,12 +151,16 @@ class GeminiProvider:
             self._sleep(wait)
         self._last_call = time.monotonic()
 
-    def _cache_path(self, *parts: str) -> Path:
+    def _cache_path(self, *parts: str) -> Path | None:
+        if self._cache is None:
+            return None
         key = hashlib.sha256("\x00".join(parts).encode()).hexdigest()
         return self._cache / f"{key}.json"
 
     @staticmethod
-    def _save(path: Path, value) -> None:
+    def _save(path: Path | None, value) -> None:
+        if path is None:
+            return
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(".tmp")
         temporary.write_text(json.dumps(value), encoding="utf-8")

@@ -181,7 +181,9 @@ def test_two_visitors_do_not_see_each_others_decisions(page):
 def test_uploads_can_be_switched_off(page, monkeypatch):
     assert "Check your own files" in [s.value for s in page().subheader]
     monkeypatch.setenv("BIDLENS_UPLOADS", "off")
-    assert len(page().subheader) == 0
+    app = page()
+    assert "Check your own files" not in [s.value for s in app.subheader]
+    assert not app.file_uploader
 
 
 def upload(app, tender, bidders):

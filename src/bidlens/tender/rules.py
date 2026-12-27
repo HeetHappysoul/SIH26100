@@ -98,6 +98,12 @@ def tender_request(pages: list[str], method: str, provider: AIProvider) -> AIReq
 
 def read_tender(path: Path, provider: AIProvider, method: str) -> TenderReading:
     pages, gaps = load_tender(path)
+    return read_tender_pages(pages, gaps, provider, method)
+
+
+def read_tender_pages(
+    pages: list[str], gaps: list[str], provider: AIProvider, method: str
+) -> TenderReading:
     reply = provider.ask(tender_request(pages, method, provider))
     try:
         answer = TenderAnswer.model_validate(reply.data)
