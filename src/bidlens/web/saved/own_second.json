@@ -1,0 +1,976 @@
+{
+ "created": "2026-12-27T07:28:04+00:00",
+ "ai_model": "gemini-3.5-flash-lite",
+ "as_of": "2026-12-01",
+ "tender": {
+  "reading": {
+   "rules": {
+    "bid_number": "GEM/2026/B/7100001",
+    "item": "Gate Valves, Cast Steel, 6 inch, Class 300",
+    "quantity": 50,
+    "required_docs": [
+     "gst_certificate",
+     "pan_card",
+     "turnover_certificate"
+    ],
+    "min_avg_turnover_inr": 15000000,
+    "turnover_years": 3,
+    "mse_exempt": true,
+    "startup_exempt": false,
+    "check_debarment": true,
+    "changed": [
+     "min_avg_turnover_inr"
+    ],
+    "sources": {
+     "bid_number": {
+      "page": 1,
+      "quote": "Bid Number: GEM/2026/B/7100001"
+     },
+     "item": {
+      "page": 1,
+      "quote": "Item: Gate Valves, Cast Steel, 6 inch, Class 300"
+     },
+     "quantity": {
+      "page": 1,
+      "quote": "Total Quantity: 50"
+     },
+     "min_avg_turnover_inr": {
+      "page": 26,
+      "quote": "The minimum average annual turnover stated in the eligibility section is revised to Rs. 1.50 Crore."
+     },
+     "turnover_years": {
+      "page": 2,
+      "quote": "The Bidder's average annual turnover over the last three financial years shall not be less than Rs.\n1.20 Crore."
+     },
+     "mse_exempt": {
+      "page": 3,
+      "quote": "Micro and Small Enterprises holding a valid Udyam registration are exempt from the turnover\ncondition, provided they make the offered goods."
+     },
+     "startup_exempt": {
+      "page": 4,
+      "quote": "No relaxation of the turnover condition is given to startups."
+     },
+     "required_docs": {
+      "page": 5,
+      "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+     },
+     "check_debarment": {
+      "page": 6,
+      "quote": "A Bidder that is debarred or blacklisted by any government body on the closing date is not eligible."
+     }
+    }
+   },
+   "problems": [],
+   "method": "whole",
+   "usage": {
+    "calls": 1,
+    "input_tokens": 8013,
+    "output_tokens": 767,
+    "seconds": 2.8
+   },
+   "raw_answer": {
+    "rules": [
+     {
+      "name": "bid_number",
+      "value": "GEM/2026/B/7100001",
+      "evidence": [
+       {
+        "page": 1,
+        "quote": "Bid Number: GEM/2026/B/7100001"
+       }
+      ]
+     },
+     {
+      "name": "item",
+      "value": "Gate Valves, Cast Steel, 6 inch, Class 300",
+      "evidence": [
+       {
+        "page": 1,
+        "quote": "Item: Gate Valves, Cast Steel, 6 inch, Class 300"
+       }
+      ]
+     },
+     {
+      "name": "quantity",
+      "value": "50",
+      "evidence": [
+       {
+        "page": 1,
+        "quote": "Total Quantity: 50"
+       }
+      ]
+     },
+     {
+      "name": "min_avg_turnover_inr",
+      "value": "Rs. 1.50 Crore",
+      "evidence": [
+       {
+        "page": 2,
+        "quote": "The Bidder's average annual turnover over the last three financial years shall not be less than Rs.\n1.20 Crore."
+       },
+       {
+        "page": 26,
+        "quote": "The minimum average annual turnover stated in the eligibility section is revised to Rs. 1.50 Crore."
+       }
+      ]
+     },
+     {
+      "name": "turnover_years",
+      "value": "3",
+      "evidence": [
+       {
+        "page": 2,
+        "quote": "The Bidder's average annual turnover over the last three financial years shall not be less than Rs.\n1.20 Crore."
+       }
+      ]
+     },
+     {
+      "name": "mse_exempt",
+      "value": "yes",
+      "evidence": [
+       {
+        "page": 3,
+        "quote": "Micro and Small Enterprises holding a valid Udyam registration are exempt from the turnover\ncondition, provided they make the offered goods."
+       }
+      ]
+     },
+     {
+      "name": "startup_exempt",
+      "value": "no",
+      "evidence": [
+       {
+        "page": 4,
+        "quote": "No relaxation of the turnover condition is given to startups."
+       }
+      ]
+     },
+     {
+      "name": "required_docs",
+      "value": "gst_certificate, pan_card, turnover_certificate",
+      "evidence": [
+       {
+        "page": 5,
+        "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+       }
+      ]
+     },
+     {
+      "name": "check_debarment",
+      "value": "yes",
+      "evidence": [
+       {
+        "page": 6,
+        "quote": "A Bidder that is debarred or blacklisted by any government body on the closing date is not eligible."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "mentions": [
+   {
+    "paper": "Bid security (EMD)",
+    "page": 7,
+    "quote": "7.2 Bid security A bid security of two per cent of the estimated value is payable."
+   },
+   {
+    "paper": "Deviation statement",
+    "page": 23,
+    "quote": "Deviation Statement Line Particular Requirement Remarks 1 Technical deviation 415 kg Mandatory 2 Clarification sought 521 nos Mandatory 3 Clarification sought 72 mm As"
+   }
+  ]
+ },
+ "audit": {
+  "bidder_id": "second",
+  "created": "2026-12-27T07:28:04+00:00",
+  "as_of": "2026-12-01",
+  "rules": {
+   "bid_number": "GEM/2026/B/7100001",
+   "item": "Gate Valves, Cast Steel, 6 inch, Class 300",
+   "quantity": 50,
+   "required_docs": [
+    "gst_certificate",
+    "pan_card",
+    "turnover_certificate"
+   ],
+   "min_avg_turnover_inr": 15000000,
+   "turnover_years": 3,
+   "mse_exempt": true,
+   "startup_exempt": false,
+   "check_debarment": true,
+   "changed": [
+    "min_avg_turnover_inr"
+   ],
+   "sources": {
+    "bid_number": {
+     "page": 1,
+     "quote": "Bid Number: GEM/2026/B/7100001"
+    },
+    "item": {
+     "page": 1,
+     "quote": "Item: Gate Valves, Cast Steel, 6 inch, Class 300"
+    },
+    "quantity": {
+     "page": 1,
+     "quote": "Total Quantity: 50"
+    },
+    "min_avg_turnover_inr": {
+     "page": 26,
+     "quote": "The minimum average annual turnover stated in the eligibility section is revised to Rs. 1.50 Crore."
+    },
+    "turnover_years": {
+     "page": 2,
+     "quote": "The Bidder's average annual turnover over the last three financial years shall not be less than Rs.\n1.20 Crore."
+    },
+    "mse_exempt": {
+     "page": 3,
+     "quote": "Micro and Small Enterprises holding a valid Udyam registration are exempt from the turnover\ncondition, provided they make the offered goods."
+    },
+    "startup_exempt": {
+     "page": 4,
+     "quote": "No relaxation of the turnover condition is given to startups."
+    },
+    "required_docs": {
+     "page": 5,
+     "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+    },
+    "check_debarment": {
+     "page": 6,
+     "quote": "A Bidder that is debarred or blacklisted by any government body on the closing date is not eligible."
+    }
+   }
+  },
+  "rule_problems": [],
+  "reading": {
+   "folder": {
+    "bidder_id": "second",
+    "bidder_name": "SULILESH ELECTRICALS PRIVATE LIMITED",
+    "documents": [
+     {
+      "source_file": "GST certificate.pdf",
+      "page_count": 2,
+      "doc_type": "gst_certificate",
+      "gstin": {
+       "value": "36QRACS5998V1ZM",
+       "page": 1,
+       "quote": "36QRACS5998V1ZM"
+      },
+      "legal_name": {
+       "value": "SULILESH ELECTRICALS PRIVATE LIMITED",
+       "page": 1,
+       "quote": "SULILESH ELECTRICALS PRIVATE LIMITED"
+      },
+      "trade_name": {
+       "value": "SULILESH ELECTRICALS",
+       "page": 1,
+       "quote": "SULILESH ELECTRICALS"
+      },
+      "constitution": {
+       "value": "Private Limited Company",
+       "page": 1,
+       "quote": "Private Limited Company"
+      },
+      "address": {
+       "value": "Plot 124, Balanagar Industrial Area, Hyderabad, Telangana, 500037",
+       "page": 1,
+       "quote": "Plot 124, Balanagar Industrial Area, Hyderabad, Telangana, 500037"
+      },
+      "date_of_liability": {
+       "value": "21-Jul-2019",
+       "page": 1,
+       "quote": "21-Jul-2019"
+      },
+      "valid_to": {
+       "value": "Not Applicable",
+       "page": 1,
+       "quote": "Not Applicable"
+      },
+      "registration_type": {
+       "value": "Regular",
+       "page": 1,
+       "quote": "Regular"
+      }
+     },
+     {
+      "source_file": "PAN card.pdf",
+      "page_count": 1,
+      "doc_type": "pan_card",
+      "pan": {
+       "value": "QRACS5998V",
+       "page": 1,
+       "quote": "PAN QRACS5998V"
+      },
+      "name": {
+       "value": "SULILESH ELECTRICALS PRIVATE LIMITED",
+       "page": 1,
+       "quote": "Name SULILESH ELECTRICALS PRIVATE LIMITED"
+      },
+      "date_of_incorporation": {
+       "value": "21.07.2019",
+       "page": 1,
+       "quote": "Date of Incorporation / Formation 21.07.2019"
+      }
+     },
+     {
+      "source_file": "Turnover certificate.pdf",
+      "page_count": 1,
+      "doc_type": "turnover_certificate",
+      "company_name": {
+       "value": "Sulilesh Electricals Private Limited",
+       "page": 1,
+       "quote": "Name of the Entity: Sulilesh Electricals Private Limited"
+      },
+      "pan": {
+       "value": "QRACS5998V",
+       "page": 1,
+       "quote": "PAN: QRACS5998V"
+      },
+      "turnover_by_year": [
+       {
+        "financial_year": {
+         "value": "2023-24",
+         "page": 1,
+         "quote": "2023-24 193 Lakh 16.38 Lakh"
+        },
+        "amount": {
+         "value": "193 Lakh",
+         "page": 1,
+         "quote": "2023-24 193 Lakh 16.38 Lakh"
+        }
+       },
+       {
+        "financial_year": {
+         "value": "2024-25",
+         "page": 1,
+         "quote": "2024-25 213 Lakh 16.38 Lakh"
+        },
+        "amount": {
+         "value": "213 Lakh",
+         "page": 1,
+         "quote": "2024-25 213 Lakh 16.38 Lakh"
+        }
+       },
+       {
+        "financial_year": {
+         "value": "2025-26",
+         "page": 1,
+         "quote": "2025-26 234 Lakh 16.38 Lakh"
+        },
+        "amount": {
+         "value": "234 Lakh",
+         "page": 1,
+         "quote": "2025-26 234 Lakh 16.38 Lakh"
+        }
+       }
+      ],
+      "udin": {
+       "value": "26688327ACZDPH1864",
+       "page": 1,
+       "quote": "UDIN: 26688327ACZDPH1864"
+      },
+      "ca_name": {
+       "value": "CA M. Iyer",
+       "page": 1,
+       "quote": "Chartered Accountant: CA M. Iyer, Membership No. 688327"
+      },
+      "ca_membership_no": {
+       "value": "688327",
+       "page": 1,
+       "quote": "Chartered Accountant: CA M. Iyer, Membership No. 688327"
+      },
+      "date_of_issue": {
+       "value": "07/11/2026",
+       "page": 1,
+       "quote": "Date of Issue: 07/11/2026"
+      }
+     },
+     {
+      "source_file": "Udyam certificate.pdf",
+      "page_count": 2,
+      "doc_type": "udyam_certificate",
+      "udyam_number": {
+       "value": "UDYAM-TS-09-7543430",
+       "page": 1,
+       "quote": "Udyam Registration Number UDYAM-TS-09-7543430"
+      },
+      "enterprise_name": {
+       "value": "SULILESH ELECTRICALS PRIVATE LIMITED",
+       "page": 1,
+       "quote": "Name of Enterprise SULILESH ELECTRICALS PRIVATE LIMITED"
+      },
+      "enterprise_type": {
+       "value": "Small",
+       "page": 1,
+       "quote": "2026-27 Small"
+      },
+      "classification_year": {
+       "value": "2026-27",
+       "page": 1,
+       "quote": "2026-27 Small"
+      },
+      "major_activity": {
+       "value": "MANUFACTURING",
+       "page": 1,
+       "quote": "Major Activity MANUFACTURING"
+      },
+      "address": {
+       "value": "Plot 57B, SIDCO Industrial Estate, Chennai, Tamil\nNadu, 600098",
+       "page": 1,
+       "quote": "Official Address of Enterprise Plot 57B, SIDCO Industrial Estate, Chennai, Tamil\nNadu, 600098"
+      },
+      "nic_code": {
+       "value": "27320",
+       "page": 2,
+       "quote": "27320 Manufacture of other electronic and electric wires"
+      },
+      "date_of_registration": {
+       "value": "30.10.2021",
+       "page": 1,
+       "quote": "Date of Udyam Registration 30.10.2021"
+      }
+     }
+    ],
+    "unrecognised_files": [
+     "Company brochure.pdf"
+    ]
+   },
+   "unreadable_files": [],
+   "scanned_files": [],
+   "unclear_files": [],
+   "looked_again_for": [],
+   "rejected": [],
+   "quotes_checked": 28,
+   "quotes_correct": 28,
+   "quotes_lengthened": 0,
+   "usage": {
+    "calls": 1,
+    "input_tokens": 1124,
+    "output_tokens": 1866,
+    "seconds": 12.16
+   },
+   "raw_answer": {
+    "documents": [
+     {
+      "file": "Company brochure.pdf",
+      "doc_type": "other",
+      "fields": [],
+      "turnover_rows": []
+     },
+     {
+      "file": "GST certificate.pdf",
+      "doc_type": "gst_certificate",
+      "fields": [
+       {
+        "name": "gstin",
+        "value": "36QRACS5998V1ZM",
+        "page": 1,
+        "quote": "36QRACS5998V1ZM"
+       },
+       {
+        "name": "legal_name",
+        "value": "SULILESH ELECTRICALS PRIVATE LIMITED",
+        "page": 1,
+        "quote": "SULILESH ELECTRICALS PRIVATE LIMITED"
+       },
+       {
+        "name": "trade_name",
+        "value": "SULILESH ELECTRICALS",
+        "page": 1,
+        "quote": "SULILESH ELECTRICALS"
+       },
+       {
+        "name": "constitution",
+        "value": "Private Limited Company",
+        "page": 1,
+        "quote": "Private Limited Company"
+       },
+       {
+        "name": "address",
+        "value": "Plot 124, Balanagar Industrial Area, Hyderabad, Telangana, 500037",
+        "page": 1,
+        "quote": "Plot 124, Balanagar Industrial Area, Hyderabad, Telangana, 500037"
+       },
+       {
+        "name": "date_of_liability",
+        "value": "21-Jul-2019",
+        "page": 1,
+        "quote": "21-Jul-2019"
+       },
+       {
+        "name": "valid_to",
+        "value": "Not Applicable",
+        "page": 1,
+        "quote": "Not Applicable"
+       },
+       {
+        "name": "registration_type",
+        "value": "Regular",
+        "page": 1,
+        "quote": "Regular"
+       }
+      ],
+      "turnover_rows": []
+     },
+     {
+      "file": "PAN card.pdf",
+      "doc_type": "pan_card",
+      "fields": [
+       {
+        "name": "name",
+        "value": "SULILESH ELECTRICALS PRIVATE LIMITED",
+        "page": 1,
+        "quote": "Name SULILESH ELECTRICALS PRIVATE LIMITED"
+       },
+       {
+        "name": "date_of_incorporation",
+        "value": "21.07.2019",
+        "page": 1,
+        "quote": "Date of Incorporation / Formation 21.07.2019"
+       },
+       {
+        "name": "pan",
+        "value": "QRACS5998V",
+        "page": 1,
+        "quote": "PAN QRACS5998V"
+       }
+      ],
+      "turnover_rows": []
+     },
+     {
+      "file": "Turnover certificate.pdf",
+      "doc_type": "turnover_certificate",
+      "fields": [
+       {
+        "name": "company_name",
+        "value": "Sulilesh Electricals Private Limited",
+        "page": 1,
+        "quote": "Name of the Entity: Sulilesh Electricals Private Limited"
+       },
+       {
+        "name": "pan",
+        "value": "QRACS5998V",
+        "page": 1,
+        "quote": "PAN: QRACS5998V"
+       },
+       {
+        "name": "udin",
+        "value": "26688327ACZDPH1864",
+        "page": 1,
+        "quote": "UDIN: 26688327ACZDPH1864"
+       },
+       {
+        "name": "ca_name",
+        "value": "CA M. Iyer",
+        "page": 1,
+        "quote": "Chartered Accountant: CA M. Iyer, Membership No. 688327"
+       },
+       {
+        "name": "ca_membership_no",
+        "value": "688327",
+        "page": 1,
+        "quote": "Chartered Accountant: CA M. Iyer, Membership No. 688327"
+       },
+       {
+        "name": "date_of_issue",
+        "value": "07/11/2026",
+        "page": 1,
+        "quote": "Date of Issue: 07/11/2026"
+       }
+      ],
+      "turnover_rows": [
+       {
+        "financial_year": "2023-24",
+        "amount": "193 Lakh",
+        "page": 1,
+        "quote": "2023-24 193 Lakh 16.38 Lakh"
+       },
+       {
+        "financial_year": "2024-25",
+        "amount": "213 Lakh",
+        "page": 1,
+        "quote": "2024-25 213 Lakh 16.38 Lakh"
+       },
+       {
+        "financial_year": "2025-26",
+        "amount": "234 Lakh",
+        "page": 1,
+        "quote": "2025-26 234 Lakh 16.38 Lakh"
+       }
+      ]
+     },
+     {
+      "file": "Udyam certificate.pdf",
+      "doc_type": "udyam_certificate",
+      "fields": [
+       {
+        "name": "udyam_number",
+        "value": "UDYAM-TS-09-7543430",
+        "page": 1,
+        "quote": "Udyam Registration Number UDYAM-TS-09-7543430"
+       },
+       {
+        "name": "enterprise_name",
+        "value": "SULILESH ELECTRICALS PRIVATE LIMITED",
+        "page": 1,
+        "quote": "Name of Enterprise SULILESH ELECTRICALS PRIVATE LIMITED"
+       },
+       {
+        "name": "classification_year",
+        "value": "2026-27",
+        "page": 1,
+        "quote": "2026-27 Small"
+       },
+       {
+        "name": "enterprise_type",
+        "value": "Small",
+        "page": 1,
+        "quote": "2026-27 Small"
+       },
+       {
+        "name": "major_activity",
+        "value": "MANUFACTURING",
+        "page": 1,
+        "quote": "Major Activity MANUFACTURING"
+       },
+       {
+        "name": "address",
+        "value": "Plot 57B, SIDCO Industrial Estate, Chennai, Tamil\nNadu, 600098",
+        "page": 1,
+        "quote": "Official Address of Enterprise Plot 57B, SIDCO Industrial Estate, Chennai, Tamil\nNadu, 600098"
+       },
+       {
+        "name": "date_of_registration",
+        "value": "30.10.2021",
+        "page": 1,
+        "quote": "Date of Udyam Registration 30.10.2021"
+       },
+       {
+        "name": "nic_code",
+        "value": "27320",
+        "page": 2,
+        "quote": "27320 Manufacture of other electronic and electric wires"
+       }
+      ],
+      "turnover_rows": []
+     }
+    ]
+   },
+   "error": ""
+  },
+  "report": {
+   "bidder_id": "second",
+   "checks": [
+    {
+     "check_id": "documents.required",
+     "status": "pass",
+     "severity": null,
+     "message": "The GST certificate was submitted: GST certificate.pdf.",
+     "evidence": [
+      {
+       "source": "folder:second",
+       "page": null,
+       "quote": "Files received: Company brochure.pdf, GST certificate.pdf, PAN card.pdf, Turnover certificate.pdf, Udyam certificate.pdf"
+      },
+      {
+       "source": "tender",
+       "page": 5,
+       "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "documents.required",
+     "status": "pass",
+     "severity": null,
+     "message": "The PAN card was submitted: PAN card.pdf.",
+     "evidence": [
+      {
+       "source": "folder:second",
+       "page": null,
+       "quote": "Files received: Company brochure.pdf, GST certificate.pdf, PAN card.pdf, Turnover certificate.pdf, Udyam certificate.pdf"
+      },
+      {
+       "source": "tender",
+       "page": 5,
+       "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "documents.required",
+     "status": "pass",
+     "severity": null,
+     "message": "The turnover certificate was submitted: Turnover certificate.pdf.",
+     "evidence": [
+      {
+       "source": "folder:second",
+       "page": null,
+       "quote": "Files received: Company brochure.pdf, GST certificate.pdf, PAN card.pdf, Turnover certificate.pdf, Udyam certificate.pdf"
+      },
+      {
+       "source": "tender",
+       "page": 5,
+       "quote": "The offer shall include the GST registration certificate, the PAN card and a turnover certificate from\na Chartered Accountant."
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "gstin.format",
+     "status": "pass",
+     "severity": null,
+     "message": "The GSTIN format and check digit are correct.",
+     "evidence": [
+      {
+       "source": "GST certificate.pdf",
+       "page": 1,
+       "quote": "36QRACS5998V1ZM"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "pan.format",
+     "status": "pass",
+     "severity": null,
+     "message": "The PAN format is correct.",
+     "evidence": [
+      {
+       "source": "PAN card.pdf",
+       "page": 1,
+       "quote": "PAN QRACS5998V"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "pan.format",
+     "status": "pass",
+     "severity": null,
+     "message": "The PAN format is correct.",
+     "evidence": [
+      {
+       "source": "Turnover certificate.pdf",
+       "page": 1,
+       "quote": "PAN: QRACS5998V"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "udyam.format",
+     "status": "pass",
+     "severity": null,
+     "message": "The Udyam number format is correct.",
+     "evidence": [
+      {
+       "source": "Udyam certificate.pdf",
+       "page": 1,
+       "quote": "Udyam Registration Number UDYAM-TS-09-7543430"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "pan.gstin_match",
+     "status": "pass",
+     "severity": null,
+     "message": "The PAN in PAN card.pdf matches the PAN in the GSTIN.",
+     "evidence": [
+      {
+       "source": "GST certificate.pdf",
+       "page": 1,
+       "quote": "36QRACS5998V1ZM"
+      },
+      {
+       "source": "PAN card.pdf",
+       "page": 1,
+       "quote": "PAN QRACS5998V"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "pan.gstin_match",
+     "status": "pass",
+     "severity": null,
+     "message": "The PAN in Turnover certificate.pdf matches the PAN in the GSTIN.",
+     "evidence": [
+      {
+       "source": "GST certificate.pdf",
+       "page": 1,
+       "quote": "36QRACS5998V1ZM"
+      },
+      {
+       "source": "Turnover certificate.pdf",
+       "page": 1,
+       "quote": "PAN: QRACS5998V"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "name.match",
+     "status": "pass",
+     "severity": null,
+     "message": "The company name in PAN card.pdf matches.",
+     "evidence": [
+      {
+       "source": "GST certificate.pdf",
+       "page": 1,
+       "quote": "SULILESH ELECTRICALS PRIVATE LIMITED"
+      },
+      {
+       "source": "PAN card.pdf",
+       "page": 1,
+       "quote": "Name SULILESH ELECTRICALS PRIVATE LIMITED"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "name.match",
+     "status": "pass",
+     "severity": null,
+     "message": "The company name in Udyam certificate.pdf matches.",
+     "evidence": [
+      {
+       "source": "GST certificate.pdf",
+       "page": 1,
+       "quote": "SULILESH ELECTRICALS PRIVATE LIMITED"
+      },
+      {
+       "source": "Udyam certificate.pdf",
+       "page": 1,
+       "quote": "Name of Enterprise SULILESH ELECTRICALS PRIVATE LIMITED"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "name.match",
+     "status": "pass",
+     "severity": null,
+     "message": "The company name in Turnover certificate.pdf matches.",
+     "evidence": [
+      {
+       "source": "GST certificate.pdf",
+       "page": 1,
+       "quote": "SULILESH ELECTRICALS PRIVATE LIMITED"
+      },
+      {
+       "source": "Turnover certificate.pdf",
+       "page": 1,
+       "quote": "Name of the Entity: Sulilesh Electricals Private Limited"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "address.match",
+     "status": "flag",
+     "severity": "amber",
+     "message": "The GST and Udyam addresses differ. A company may have several sites.",
+     "evidence": [
+      {
+       "source": "GST certificate.pdf",
+       "page": 1,
+       "quote": "Plot 124, Balanagar Industrial Area, Hyderabad, Telangana, 500037"
+      },
+      {
+       "source": "Udyam certificate.pdf",
+       "page": 1,
+       "quote": "Official Address of Enterprise Plot 57B, SIDCO Industrial Estate, Chennai, Tamil\nNadu, 600098"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "portal.gst",
+     "status": "unable_to_verify",
+     "severity": null,
+     "message": "The GST portal did not answer.",
+     "evidence": [
+      {
+       "source": "GST certificate.pdf",
+       "page": 1,
+       "quote": "36QRACS5998V1ZM"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "portal.udyam",
+     "status": "unable_to_verify",
+     "severity": null,
+     "message": "The Udyam portal did not answer.",
+     "evidence": [
+      {
+       "source": "Udyam certificate.pdf",
+       "page": 1,
+       "quote": "Udyam Registration Number UDYAM-TS-09-7543430"
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "turnover.minimum",
+     "status": "pass",
+     "severity": null,
+     "message": "Average turnover is Rs. 2.13 crore. The minimum is Rs. 1.50 crore.",
+     "evidence": [
+      {
+       "source": "Turnover certificate.pdf",
+       "page": 1,
+       "quote": "2023-24 193 Lakh 16.38 Lakh"
+      },
+      {
+       "source": "Turnover certificate.pdf",
+       "page": 1,
+       "quote": "2024-25 213 Lakh 16.38 Lakh"
+      },
+      {
+       "source": "Turnover certificate.pdf",
+       "page": 1,
+       "quote": "2025-26 234 Lakh 16.38 Lakh"
+      },
+      {
+       "source": "tender",
+       "page": 26,
+       "quote": "The minimum average annual turnover stated in the eligibility section is revised to Rs. 1.50 Crore."
+      }
+     ],
+     "rule_ref": null
+    },
+    {
+     "check_id": "debarment",
+     "status": "unable_to_verify",
+     "severity": null,
+     "message": "The debarment list did not answer.",
+     "evidence": [
+      {
+       "source": "Turnover certificate.pdf",
+       "page": 1,
+       "quote": "PAN: QRACS5998V"
+      }
+     ],
+     "rule_ref": null
+    }
+   ],
+   "verdict": "amber"
+  },
+  "investigation": null,
+  "summary": {
+   "text": "The GST and Udyam addresses differ. A company may have several sites. The GST portal did not answer. The Udyam portal did not answer. The debarment list did not answer.",
+   "written_by": "code",
+   "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "seconds": 0.0
+   }
+  }
+ }
+}

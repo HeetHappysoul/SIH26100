@@ -10,9 +10,11 @@ from datetime import date
 from pathlib import Path
 
 from bidlens.ai import AIProvider
+from bidlens.own_bid import OwnBid, check_own_bid, read_own_tender
 from bidlens.portals import MockPortals
 from bidlens.service import TenderRun, run_tender
 from bidlens.synth.hard import HARD, HardCase, build_hard_cases
+from bidlens.synth.own import OWN, TRIES, build_own_bid
 from bidlens.synth.truth import GroundTruth
 from bidlens.synth.world import WORLD, build_world
 
@@ -47,9 +49,12 @@ class SampleData:
     traps: dict[str, HardCase]
 
     @classmethod
-    def prepare(cls, world: Path = WORLD, hard: Path = HARD) -> "SampleData":
+    def prepare(
+        cls, world: Path = WORLD, hard: Path = HARD, own: Path = OWN
+    ) -> "SampleData":
         if not (world / "fake_answers.json").exists():
             build_world(world)
+        build_own_bid(own)
         cases, hard_portals = build_hard_cases(hard)
         return cls(
             truth=GroundTruth.load(world),
@@ -100,3 +105,22 @@ def load_saved(key: str) -> TenderRun | None:
     if saved != [bidder.report.verdict for bidder in run.bidders]:
         raise ValueError(f"{path.name} was changed after it was saved.")
     return run
+
+
+def run_own_sample(
+    provider: AIProvider, as_of: date, world: Path = WORLD, own: Path = OWN
+) -> dict[str, OwnBid]:
+    tender = read_own_tender(tender_file("tender_1", world), provider)
+    return {name: check_own_bid(tender, own / name, provider, as_of) for name in TRIES}
+
+
+def load_own(name: str) -> OwnBid | None:
+    path = SAVED / f"own_{name}.json"
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    saved = data["audit"]["report"].pop("verdict")
+    bid = OwnBid.model_validate_json(json.dumps(data))
+    if saved != bid.audit.report.verdict:
+        raise ValueError(f"{path.name} was changed after it was saved.")
+    return bid

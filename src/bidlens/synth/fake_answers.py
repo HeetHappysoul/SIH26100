@@ -13,7 +13,7 @@ from bidlens.schemas import BidderFolder, TenderRules, TurnoverCertificate
 from .truth import GroundTruth
 
 
-def _folder_answer(folder: BidderFolder) -> dict:
+def folder_answer(folder: BidderFolder) -> dict:
     documents: list[dict] = [
         {"file": name, "doc_type": "other"} for name in folder.unrecognised_files
     ]
@@ -82,7 +82,7 @@ def write_fake_answers(world: Path, truth: GroundTruth) -> None:
     homes[injected.bidder_id] = world / "adversarial" / injected.bidder_id
     for bidder in [*truth.bidders, injected]:
         files, _ = load_files(homes[bidder.bidder_id])
-        answers["extract"][files_id(files)] = _folder_answer(bidder.folder)
+        answers["extract"][files_id(files)] = folder_answer(bidder.folder)
     for tender in truth.tenders:
         pages = read_pages(world / "tenders" / tender.tender_id / "tender.pdf")
         key = files_id({"tender.pdf": pages})
