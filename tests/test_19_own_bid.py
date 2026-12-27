@@ -1,5 +1,6 @@
 """The bidder's view: a to-do list, a second check, and nothing left on the disk."""
 
+import re
 import tempfile
 from collections import Counter
 from datetime import date
@@ -295,6 +296,24 @@ def test_from_the_sample_to_a_second_check(page):
     assert "Check the sample bid" in labels(app) and not app.header
 
 
+def test_the_document_panel_follows_the_finding_you_choose(page):
+    app = press(page(), "Check the sample bid")
+
+    def marked():
+        blocks, keys = [app.main], ""
+        while blocks:
+            block = blocks.pop()
+            keys += str(block.proto)
+            blocks += [b for b in block.children.values() if hasattr(b, "children")]
+        return set(re.findall(r"finding_(\d+)_on", keys))
+
+    buttons = [b for b in app.button if b.label == "See it in the document"]
+    assert marked() == {buttons[0].key.removeprefix("own_page_")}
+    app = buttons[1].click().run()
+    assert not app.exception
+    assert marked() == {buttons[1].key.removeprefix("own_page_")}
+
+
 def add_papers(app, folder, tender=None):
     if tender:
         app.file_uploader[0].set_value(("tender.pdf", tender, "application/pdf"))
@@ -343,5 +362,6 @@ def test_a_file_name_cannot_become_markup(page):
 
 
 def test_the_officers_view_is_still_the_first_thing_on_the_page(page):
-    app = press(page(), "BidLens home")
-    assert labels(app)[0] == "Try with sample tender"
+    app = press(page(), "Review bidders")
+    bar = ["Review bidders", "Check my own bid"]
+    assert labels(app)[:3] == [*bar, "Try with sample tender"]
