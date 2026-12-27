@@ -38,9 +38,12 @@ def crop_to_marks(page: MarkedPage, margin: float = 0.07) -> bytes:
     return out.getvalue()
 
 
-def marked_page(path: Path, page_number: int, quotes: list[str]) -> MarkedPage:
-    if page_number in scanned_pages(path):
-        lines = rows(path, page_number)
+def marked_page(
+    path: Path, page_number: int, quotes: list[str], scan: list[Line] | None = None
+) -> MarkedPage:
+    """`scan` is where the words are, if this scanned page has been read before."""
+    if scan is not None or page_number in scanned_pages(path):
+        lines = scan if scan is not None else rows(path, page_number)
         with PDFIUM:
             return _draw(path, page_number, quotes, lines)
     with PDFIUM:

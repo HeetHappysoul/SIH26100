@@ -7,11 +7,13 @@ using the free limit. Each file says which model made it and when.
 import json
 from dataclasses import dataclass
 from datetime import date
+from functools import cache
 from pathlib import Path
 
 from bidlens.ai import AIProvider
 from bidlens.own_bid import OwnBid, check_own_bid, read_own_tender
 from bidlens.portals import MockPortals
+from bidlens.scans import Line, Word, rows, scanned_pages
 from bidlens.service import TenderRun, run_tender
 from bidlens.synth.hard import HARD, HardCase, build_hard_cases
 from bidlens.synth.own import OWN, TRIES, build_own_bid
@@ -124,3 +126,43 @@ def load_own(name: str) -> OwnBid | None:
     if saved != bid.audit.report.verdict:
         raise ValueError(f"{path.name} was changed after it was saved.")
     return bid
+
+
+# --- Where the words are on the sample scans ---
+# Reading a scan again only to mark a quote takes many seconds, so it is done once.
+
+SCAN_WORDS = SAVED / "scan_words.json"
+
+
+def _scan_key(path: Path, page: int) -> str:
+    return f"{path.parent.name}/{path.name}, page {page}"
+
+
+def save_scan_words(world: Path = WORLD, hard: Path = HARD, own: Path = OWN) -> int:
+    files = [f for home in (world / "tenders", hard, own) for f in home.rglob("*.pdf")]
+    found = {
+        _scan_key(path, page): [
+            [
+                [word.text, [[round(n, 4) for n in xy] for xy in word.corners]]
+                for word in line
+            ]
+            for line in rows(path, page)
+        ]
+        for path in sorted(files)
+        for page in scanned_pages(path)
+    }
+    lines = (f"{json.dumps(key)}: {json.dumps(found[key])}" for key in found)
+    text = "{\n" + ",\n".join(lines) + "\n}\n"
+    SCAN_WORDS.write_text(text, encoding="utf-8", newline="\n")
+    return len(found)
+
+
+@cache
+def _saved_scan_words() -> dict:
+    return json.loads(SCAN_WORDS.read_text(encoding="utf-8"))
+
+
+def scan_words(path: Path, page: int) -> list[Line] | None:
+    """The words of a sample scan, or None if this page isn't one."""
+    lines = _saved_scan_words().get(_scan_key(path, page))
+    return lines and [[Word(text, corners) for text, corners in line] for line in lines]
