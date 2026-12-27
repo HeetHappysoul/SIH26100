@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 import streamlit as st
+from screen import given, open_bidder, send
 from streamlit.testing.v1 import AppTest
 
 import bidlens.synth.hard as hard_module
@@ -17,7 +18,7 @@ from bidlens.ai.fake import FakeProvider
 from bidlens.decisions import Choice, DecisionLog, audit_file, evidence_hash
 from bidlens.schemas import Verdict
 from bidlens.service import run_tender
-from bidlens.web import words
+from bidlens.web import review, words
 
 APP = Path(__file__).parent.parent / "src" / "bidlens" / "web" / "app.py"
 REASON = "The registry record settles this."
@@ -155,21 +156,105 @@ def html(app):
 
 def test_from_first_click_to_recorded_decision(page):
     app = press(page(), "Try with sample tender")
-    opens = [b.label for b in app.button if b.label.startswith("Open bidder")]
-    assert len(opens) == len(set(opens)) == 12
+    shown = given(app)
+    assert len(shown["bidders"]) == 12 and shown["chosen"] is None
+    assert shown["page"] is None  # no document is drawn until a bidder is open
 
-    app = press(app, "Open bidder 1")
-    assert app.radio[0].value is None  # BidLens never suggests a decision
-    app = press(app, "Record decision")
-    assert "Choose a decision" in app.error[0].value
+    first = shown["bidders"][0]["id"]
+    app = open_bidder(app, first)
+    shown = given(app)
+    assert shown["chosen"]["bidder"] == shown["page"]["bidder"] == first
+    assert shown["page"]["src"].startswith("data:image/png;base64,")
+    assert shown["bidders"][0]["decisions"] == []  # BidLens never suggests one
 
-    app.radio[0].set_value(Choice.FAILS)
-    app.text_area[0].set_value(REASON)
-    app = press(app, "Record decision")
-    assert not app.error
+    app = send(app, "record", bidder=first, choice="", reason=REASON)
+    assert "Choose a decision" in given(app)["saved"]["error"]
+    app = send(app, "record", bidder=first, choice=Choice.FAILS, reason="no")
+    assert "at least 10 characters" in given(app)["saved"]["error"]
     log = DecisionLog(Path("var/bidlens.db"))
+    assert log.of_run(app.session_state.run_id) == {}
+
+    app = send(app, "record", bidder=first, choice=Choice.FAILS, reason=REASON)
+    assert given(app)["saved"]["error"] == ""
+    assert given(app)["bidders"][0]["decisions"][0]["reason"] == REASON
     [[decision]] = log.of_run(app.session_state.run_id).values()
     assert (decision.choice, decision.reason) == (Choice.FAILS, REASON)
+
+    app = send(app, "grid")
+    assert given(app)["chosen"] is None and app.get("download_button")
+    app = send(app, "home")
+    assert "Try with sample tender" in [b.label for b in app.button]
+
+
+def test_the_screen_keeps_its_place_so_typed_words_are_not_lost(page):
+    """If its place on the page moves, the browser builds it again from nothing."""
+    app = press(page(), "Try with sample tender")
+    app = open_bidder(app, "false_correction")
+
+    def place():
+        return [i for i, x in app.main.children.items() if "review_screen" in keys(x)]
+
+    def keys(block):
+        inside = getattr(block, "children", {}).values()
+        return f"{getattr(block, 'key', '')} " + " ".join(keys(x) for x in inside)
+
+    before = place()
+    app = send(app, "record", bidder="false_correction", choice="", reason="")
+    assert before and place() == before
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        {"bidder": "nobody", "finding": 0, "place": 0},
+        {"bidder": "false_correction", "finding": 999, "place": 0},
+        {"bidder": "false_correction", "finding": -1, "place": 0},
+        {"bidder": "false_correction", "finding": 0, "place": 50},
+        {"bidder": "false_correction", "finding": "0", "place": True},
+        {"bidder": ["false_correction"], "finding": 0, "place": 0},
+        {},
+    ],
+)
+def test_a_place_that_does_not_exist_is_ignored(page, wrong):
+    app = send(press(page(), "Try with sample tender"), "open", **wrong)
+    assert given(app)["chosen"] is None
+    app = send(app, "record", **wrong, choice=Choice.MEETS, reason=REASON)
+    ignored = "false_correction" != wrong.get("bidder")
+    assert bool(given(app)["saved"]["error"]) == ignored
+
+
+def test_an_unknown_choice_is_not_recorded(page):
+    app = open_bidder(press(page(), "Try with sample tender"), "false_correction")
+    bidder = "false_correction"
+    app = send(app, "record", bidder=bidder, choice="Approved", reason=REASON)
+    assert "Choose a decision" in given(app)["saved"]["error"]
+
+
+def test_the_grid_shows_the_worst_result_of_every_check(page):
+    shown = given(press(page(), "Try with sample tender"))
+    columns = {key for key, _ in shown["columns"]}
+    for bidder in shown["bidders"]:
+        assert set(bidder["cells"]) <= columns
+        kinds = set(bidder["cells"].values())
+        worst = {"red": "problem", "amber": "look"}.get(bidder["verdict"])
+        assert (worst in kinds) if worst else kinds <= {"passed", "skipped", "look"}
+        for finding in bidder["findings"]:
+            cell = bidder["cells"][finding["id"]]
+            assert review.WORST.index(cell) <= review.WORST.index(finding["kind"])
+
+
+def test_every_page_that_proves_a_problem_can_be_opened(page):
+    app = press(page(), "Try with sample tender")
+    opened = 0
+    for bidder in given(app)["bidders"]:
+        for number, finding in enumerate(bidder["findings"]):
+            if finding["kind"] != "problem":
+                continue
+            for place in range(len(finding["pages"])):
+                app = open_bidder(app, bidder["id"], number, place)
+                assert given(app)["page"]["marks"], (bidder["id"], finding["name"])
+                opened += 1
+    assert opened > 5
 
 
 def test_two_visitors_do_not_see_each_others_decisions(page):
@@ -241,33 +326,39 @@ def test_the_sample_needs_no_live_ai_and_says_who_read_it(page, monkeypatch):
     app = page()
     assert "were read by gemini-" in html(app) and "saved" in html(app)
     app = press(app, "Try with sample tender")
-    assert "Saved result: read by gemini-" in html(app)
+    assert "Saved result: read by gemini-" in given(app)["tender"]["about"]
 
 
 def test_the_forged_certificate_shows_both_figures_and_the_page(page):
-    app = press(page(), "Try with sample tender")
-    app.session_state.view = "bidder"
-    app.session_state.bidder_id = "false_correction"
-    app = app.run()
-    assert "The trap" in app.info[0].value
-    assert "two figures for" in html(app) and "99.00" in html(app)
-    app = press(app, "See it in the document")
+    app = open_bidder(press(page(), "Try with sample tender"), "false_correction")
+    shown = given(app)
+    bidder = next(b for b in shown["bidders"] if b["id"] == "false_correction")
+    assert bidder["trap"]
+    finding = bidder["findings"][shown["chosen"]["finding"]]
+    assert "two figures for" in finding["message"] and "99.00" in finding["message"]
+    assert finding["pages"][0] == "turnover, page 1" and shown["page"]["marks"]
 
 
 def test_uploads_have_no_document_view_because_the_files_are_gone(page):
     app = press(page(), "Try with sample tender")
     app.session_state.source = "upload"
-    app = press(app, "Open bidder 1")
-    assert "See it in the document" not in [b.label for b in app.button]
+    app = open_bidder(app.run(), "false_correction")
+    shown = given(app)
+    assert shown["uploaded"] and shown["page"] is None
+    assert not any(f["pages"] for b in shown["bidders"] for f in b["findings"])
 
 
 def test_text_from_documents_cannot_become_markup(page):
+    """Names and quotes reach the screen as data, never as part of its code, and
+    review.js can only add them to the page as text."""
     app = press(page(), "Try with sample tender")
     nasty = "<img src=x onerror=alert(1)>"
     app.session_state.run.bidders[0].reading.folder.bidder_name = nasty
-    app.session_state.view = "results"
     app = app.run()
-    assert not app.exception
-    shown = json.dumps([str(e.proto) for e in app.get("html")])
-    assert "&lt;img src=x" in shown
-    assert "<img src=x" not in shown
+    assert nasty in [b["name"] for b in given(app)["bidders"]]
+    [drawn] = app.get("bidi_component")
+    assert nasty not in drawn.proto.js_content + drawn.proto.html_content
+    assert nasty not in html(app)
+    script = (APP.parent / "review.js").read_text(encoding="utf-8")
+    for risky in ("innerHTML", "outerHTML", "insertAdjacentHTML", "write(", "eval("):
+        assert risky not in script

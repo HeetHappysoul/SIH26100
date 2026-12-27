@@ -7,7 +7,7 @@ from PIL import Image, ImageChops
 
 import bidlens.samples as samples_module
 from bidlens.agent.flow import Flow
-from bidlens.page_image import page_with_highlight
+from bidlens.page_image import marked_page, page_with_highlight
 from bidlens.pdf_text import quote_on_page, read_pages
 from bidlens.reading.answers import FolderAnswer
 from bidlens.reading.extract import assemble, finish, load_files
@@ -16,6 +16,7 @@ from bidlens.samples import (
     SampleData,
     bidder_folder,
     load_saved,
+    scan_words,
     tender_file,
 )
 from bidlens.scans import UNCLEAR, read_scan, scanned_pages
@@ -122,3 +123,27 @@ def test_no_saved_hard_case_is_wrongly_green(data):
         expected = data[0].traps[audit.bidder_id].expected
         if audit.report.verdict == Verdict.GREEN:
             assert expected == Verdict.GREEN
+
+
+def test_no_sample_scan_has_to_be_read_again_while_someone_waits(data):
+    _, world, hard = data
+    scans = [
+        (path, page)
+        for home in (world / "tenders", hard, hard.parent / "own")
+        for path in home.rglob("*.pdf")
+        for page in scanned_pages(path)
+    ]
+    assert scans and all(scan_words(path, page) for path, page in scans)
+
+
+def test_the_saved_words_mark_the_same_place_as_reading_the_scan_again(data):
+    path = data[2] / "scan_low" / "turnover.pdf"
+    [audit] = [a for a in load_saved("hard").bidders if a.bidder_id == "scan_low"]
+    quotes = [
+        e.quote
+        for check in audit.report.checks
+        for e in check.evidence
+        if e.source == "turnover.pdf"
+    ]
+    saved = marked_page(path, 1, quotes, scan_words(path, 1)).marks
+    assert saved == pytest.approx(marked_page(path, 1, quotes).marks, abs=0.02)

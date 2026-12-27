@@ -8,14 +8,12 @@ import logging
 import tempfile
 import uuid
 import zipfile
-from datetime import date, datetime
-from html import escape
+from datetime import date
 from io import BytesIO
 from pathlib import Path
 
 import streamlit as st
 
-from bidlens.agent.flow import AuditRecord
 from bidlens.ai import AIError, get_provider
 from bidlens.decisions import Choice, DecisionLog, audit_file
 from bidlens.page_image import crop_to_marks
@@ -28,7 +26,7 @@ from bidlens.samples import (
     run_sample,
     tender_file,
 )
-from bidlens.schemas import CheckResult, Evidence, Verdict
+from bidlens.schemas import Evidence, Verdict
 from bidlens.service import TenderRun, run_tender
 from bidlens.settings import load_settings
 from bidlens.synth.hard import HARD
@@ -40,22 +38,14 @@ from bidlens.uploads import (
     check_pdf,
     unpack_bidders,
 )
-from bidlens.web import words
+from bidlens.web import review, words
 from bidlens.web.own import own_screen
 from bidlens.web.parts import (
     Pages,
-    chosen_finding,
     day,
     draw_page,
-    facts,
-    finding_box,
     go,
-    pick,
     plain,
-    show_evidence,
-    show_rule_sources,
-    show_rules,
-    show_viewer,
     text,
 )
 from bidlens.web.style import STYLE
@@ -95,23 +85,6 @@ def verdict_badge(verdict: Verdict) -> None:
     st.badge(label, icon=icon, color=colour)
 
 
-def show_check(
-    check: CheckResult, pages: Pages, number: int, chosen: int | None
-) -> None:
-    with finding_box(number, chosen):
-        st.html(f"<strong>{escape(words.CHECKS.get(check.check_id, 'Check'))}</strong>")
-        text(check.message)
-        show_evidence(check.evidence)
-        if pages:
-            st.button(
-                "See it in the document",
-                key=f"page_{number}",
-                icon=":material/description:",
-                on_click=pick,
-                args=(number,),
-            )
-
-
 def pages_behind(evidence: list[Evidence], bidder_id: str, source: str) -> Pages:
     """The document pages that prove a check. Uploads are deleted, so only samples
     can still be shown."""
@@ -133,8 +106,14 @@ def pages_behind(evidence: list[Evidence], bidder_id: str, source: str) -> Pages
 
 
 def start_at_top(screen: str) -> None:
-    """Streamlit keeps the old scroll position when the screen changes."""
+    """Streamlit keeps the old scroll position when the screen changes.
+
+    Something is always drawn here. If this place were sometimes missing, everything
+    below would move up, and Streamlit would rebuild the review screen and lose what
+    the officer was typing.
+    """
     if st.session_state.get("last_screen") == screen:
+        st.empty()
         return
     st.session_state.last_screen = screen
     # The comment makes each script new, so the browser runs it again.
@@ -152,6 +131,7 @@ def start_run(run: TenderRun, source: str) -> None:
     st.session_state.run = run
     st.session_state.run_id = uuid.uuid4().hex
     st.session_state.source = source
+    st.session_state.chosen = st.session_state.saved = None
     go("results")
 
 
@@ -334,288 +314,91 @@ def run_label(run: TenderRun) -> str:
     return f"{kind}: read by {run.ai_model} on {day(run.created)}."
 
 
-def in_order(run: TenderRun) -> list[AuditRecord]:
-    """The bidders with problems first."""
-    return sorted(
-        run.bidders,
-        key=lambda a: (words.ORDER.index(a.report.verdict), a.bidder_id),
-    )
-
-
-def results_screen() -> None:
+def review_screen() -> None:
+    """The grid, or the workbench once a bidder is open."""
     run: TenderRun = st.session_state.run
-    rules = run.tender.rules
-    decided = decision_log().of_run(st.session_state.run_id)
-    st.button(
-        "Check another tender",
-        icon=":material/arrow_back:",
-        type="tertiary",
-        on_click=go,
-        args=("home",),
-    )
-    st.html(f"<h1>{escape(rules.item)}</h1>")
-    text(f"Bid {rules.bid_number}. {run_label(run)}", "bl-muted")
-    for problem in run.tender.problems:
-        st.warning(
-            f"Check the tender yourself. {plain(problem)}", icon=":material/warning:"
+    source, run_id = st.session_state.source, st.session_state.run_id
+    decided = decision_log().of_run(run_id)
+    pages = {
+        audit.bidder_id: [
+            pages_behind(check.evidence, audit.bidder_id, source)
+            for _, check in review.ordered_checks(audit)
+        ]
+        for audit in run.bidders
+    }
+    traps = sample_data().traps if source == "hard" else {}
+    bidders = [
+        review.bidder_data(
+            audit,
+            pages[audit.bidder_id],
+            decided.get(audit.bidder_id, []),
+            traps[audit.bidder_id].trap if traps else "",
         )
+        for audit in review.in_order(run)
+    ]
+    chosen = review.valid_choice(st.session_state.get("chosen"), run, pages)
 
-    table, side = st.columns([7, 3], gap="medium")
-    with table:
-        counts = {
-            v: sum(a.report.verdict == v for a in run.bidders) for v in words.ORDER
-        }
-        names = {v: f"{words.VERDICTS[v][0]} ({counts[v]})" for v in words.ORDER}
-        only = st.segmented_control(
-            "Show",
-            [v for v in words.ORDER if counts[v]],
-            format_func=names.get,
-            selection_mode="multi",
-            help="Choose one or more. With none chosen, every bidder is shown.",
-        )
-        with st.container(border=True, key="panel_table"):
-            st.html(
-                '<div class="bl-head" aria-hidden="true"><span>Bidder</span>'
-                "<span>Main finding</span><span>Result</span><span></span></div>"
-            )
-            for place, audit in enumerate(in_order(run), start=1):
-                if not only or audit.report.verdict in only:
-                    bidder_row(place, audit, decided.get(audit.bidder_id, []))
-    with side:
-        with st.container(border=True, key="panel_progress"):
-            done, total = len(decided), len(run.bidders)
-            st.subheader("Your decisions")
-            st.progress(done / total, f"{done} of {total} bidders decided")
+    def act() -> None:
+        sent = st.session_state.review_screen.action or {}
+        kind = sent.get("kind")
+        if kind == "home":
+            go("home")
+        elif kind == "grid":
+            go("results")
+        elif kind == "open" and (place := review.valid_choice(sent, run, pages)):
+            st.session_state.view = "bidder"
+            st.session_state.chosen = place
+        elif kind == "record":
+            save_decision(sent, run)
+
+    picture = None
+    if chosen and st.session_state.view == "bidder":
+        found = pages[chosen["bidder"]][chosen["finding"]]
+        picture = review.page_picture(chosen, found)
+    review.draw(
+        {
+            "run": run_id,
+            "chosen": chosen if st.session_state.view == "bidder" else None,
+            "tender": review.tender_data(run, run_label(run)),
+            "columns": check_columns(run),
+            "bidders": bidders,
+            "page": picture,
+            "choices": list(Choice),
+            "saved": st.session_state.get("saved"),
+            "demo": load_settings().demo == "on",
+            "uploaded": source == "upload",
+        },
+        act,
+    )
+    if st.session_state.view == "results":
+        with st.container(key="download"):
             st.download_button(
                 "Download the audit record (JSON)",
-                audit_file(run, st.session_state.run_id, decided),
-                f"bidlens-{rules.bid_number.replace('/', '-')}.json",
+                audit_file(run, run_id, decided),
+                f"bidlens-{run.tender.rules.bid_number.replace('/', '-')}.json",
                 "application/json",
                 icon=":material/download:",
             )
-        with st.container(border=True, key="panel_rules"):
-            st.subheader("What the tender asks for")
-            show_rules(rules)
-            with st.expander("Where the tender says so"):
-                show_rule_sources(rules)
 
 
-def bidder_row(place: int, audit: AuditRecord, decisions: list) -> None:
-    with st.container(key=f"row_{place}"):
-        name, finding, result, action = st.columns(
-            [3, 5, 2.3, 1.7], vertical_alignment="center"
-        )
-        with name:
-            lines = escape(audit.reading.folder.bidder_name)
-            lines = f'<p class="bl-name">{lines}</p>'
-            if decisions:
-                choice = escape(decisions[-1].choice)
-                lines += f'<p class="bl-muted">Your decision: {choice}</p>'
-            st.html(lines)
-        with finding:
-            text(words.headline(audit))
-        with result, st.container(gap="xxsmall"):
-            verdict_badge(audit.report.verdict)
-            text(words.count_text(words.flag_count(audit)), "bl-muted")
-        with action:
-            # The number keeps each button's name different for screen readers.
-            st.button(
-                f"Open bidder {place}",
-                key=f"open_{place}",
-                type="tertiary",
-                on_click=go,
-                args=("bidder", audit.bidder_id),
-            )
+def check_columns(run: TenderRun) -> list[tuple[str, str]]:
+    """The checks that were made for at least one bidder."""
+    used = {check.check_id for a in run.bidders for check in a.report.checks}
+    return [(key, name) for key, name in words.CHECKS.items() if key in used]
 
 
-def bidder_screen() -> None:
-    run: TenderRun = st.session_state.run
-    order = in_order(run)
-    ids = [a.bidder_id for a in order]
-    if st.session_state.bidder_id not in ids:
-        go("results")
-        st.rerun()
-    place = ids.index(st.session_state.bidder_id)
-    audit = order[place]
-    bidder_heading(audit, place, ids)
-
-    groups = words.split_checks(audit.report.checks)
-    checks = [check for group in groups.values() for check in group]
-    source = st.session_state.source
-    found = [pages_behind(c.evidence, audit.bidder_id, source) for c in checks]
-    chosen = chosen_finding(found)
-    findings, side = st.columns([5, 6], gap="medium")
-    with findings:
-        if source == "hard":
-            trap = sample_data().traps[audit.bidder_id].trap
-            st.info(plain(f"The trap: {trap}"), icon=":material/visibility:")
-        if audit.reading.error:
-            st.error(plain(audit.reading.error), icon=":material/error:")
-        show_checks(audit, groups, found, chosen)
-    # Uploaded files are gone by now, so the decision takes the document's place.
-    with side if chosen is None else findings:
-        decision_form(audit)
-    if chosen is not None:
-        with side:
-            show_viewer(found[chosen], chosen)
-
-
-def bidder_heading(audit: AuditRecord, place: int, ids: list[str]) -> None:
-    with st.container(horizontal=True, vertical_alignment="center"):
-        st.button(
-            "All bidders",
-            icon=":material/arrow_back:",
-            type="tertiary",
-            on_click=go,
-            args=("results",),
-        )
-        st.space("stretch")
-        text(f"Bidder {place + 1} of {len(ids)}", "bl-muted")
-        st.button(
-            "Previous",
-            icon=":material/chevron_left:",
-            disabled=place == 0,
-            on_click=go,
-            args=("bidder", ids[place - 1]),
-        )
-        st.button(
-            "Next",
-            icon=":material/chevron_right:",
-            icon_position="right",
-            disabled=place == len(ids) - 1,
-            on_click=go,
-            args=("bidder", ids[(place + 1) % len(ids)]),
-        )
-    st.html(f"<h1>{escape(audit.reading.folder.bidder_name)}</h1>")
-    with st.container(horizontal=True, vertical_alignment="center"):
-        verdict_badge(audit.report.verdict)
-        text(words.count_text(words.flag_count(audit)), "bl-muted")
-
-
-def show_checks(
-    audit: AuditRecord,
-    groups: dict[str, list[CheckResult]],
-    found: list[Pages],
-    chosen: int | None,
-) -> None:
-    """Each check keeps its number from the full list, whichever tab it is in."""
-    starts, number = {}, 0
-    for name, group in groups.items():
-        starts[name] = number
-        number += len(group)
-
-    def show_group(name: str) -> None:
-        for place, check in enumerate(groups[name], start=starts[name]):
-            show_check(check, found[place], place, chosen)
-
-    sections = [
-        ("problems", "Problems"),
-        ("unclear", "Needs a closer look"),
-        ("notes", "Notes"),
-    ]
-    listed = sum(len(groups[name]) for name, _ in sections)
-    findings, passed, background = st.tabs(
-        [f"Findings ({listed})", f"Passed ({len(groups['passed'])})", "Files"]
-    )
-    with findings:
-        for name, title in sections:
-            if groups[name]:
-                st.subheader(f"{title} ({len(groups[name])})")
-                show_group(name)
-        if not listed:
-            text("Every check passed. The proof is in the Passed tab.")
-    with passed:
-        if not groups["passed"]:
-            text("No check has passed.")
-        show_group("passed")
-        if groups["skipped"]:
-            st.subheader(f"Didn't apply ({len(groups['skipped'])})")
-            show_group("skipped")
-    with background:
-        show_background(audit)
-
-
-def show_background(audit: AuditRecord) -> None:
-    reading, found = audit.reading, audit.investigation
-    with st.container(border=True, key="panel_files"):
-        st.subheader("How each file was read")
-        rows = [
-            (d.source_file, f"{words.DOCUMENTS[d.doc_type]}, {d.page_count} page(s)")
-            for d in reading.folder.documents
-        ]
-        rows += [
-            (n, "Not a document BidLens checks")
-            for n in reading.folder.unrecognised_files
-        ]
-        rows += [(n, "Could not be read") for n in reading.unreadable_files]
-        rows += [
-            (n, "Scan, read with OCR. Compare the marked words with the picture.")
-            for n in reading.scanned_files
-        ]
-        facts(rows)
-        for item in reading.rejected:
-            text(
-                f"BidLens discarded a value for {item.field} in {item.file}: "
-                f"{item.reason}.",
-                "bl-muted",
-            )
-    if found:
-        with st.container(border=True, key="panel_lookups"):
-            st.subheader(f"Extra lookups ({len(found.lookups)})")
-            text(found.conclusion)
-            facts(
-                [
-                    (
-                        f"Registry: {e.argument}"
-                        if e.tool == "registry"
-                        else f"{e.tool}: {e.argument}",
-                        e.outcome,
-                    )
-                    for e in found.lookups
-                ]
-            )
-
-
-def decision_form(audit: AuditRecord) -> None:
-    log, run_id = decision_log(), st.session_state.run_id
-    with st.container(border=True, key="panel_decision"):
-        st.subheader("Your decision")
-        past = log.of_run(run_id).get(audit.bidder_id, [])
-        for entry in past:
-            with st.container(border=True):
-                st.html(f"<strong>{escape(entry.choice)}</strong>")
-                text(entry.reason)
-                by = f" by {entry.recorded_by}" if entry.recorded_by else ""
-                when = datetime.fromisoformat(entry.created)
-                text(f"Recorded{by} on {when:%d %b %Y, %H:%M} UTC", "bl-muted")
-        if past:
-            text("A new decision is added below the earlier one. Nothing is erased.")
-        demo = load_settings().demo == "on"
-        if demo:
-            text(
-                "This is a public demo. Please don't type personal details. Decisions "
-                "are erased when the demo restarts.",
-                "bl-muted",
-            )
-        with st.form(
-            f"decision_{audit.bidder_id}", clear_on_submit=False, border=False
-        ):
-            choice = st.radio("Decision", list(Choice), index=None)
-            reason = st.text_area(
-                "Reason", help="An auditor may read this later.", max_chars=1000
-            )
-            name = ""
-            if not demo:
-                name = st.text_input("Your name or initials (optional)", max_chars=60)
-            sent = st.form_submit_button("Record decision", type="primary")
-        if sent:
-            try:
-                log.record(run_id, audit, choice, reason, name)
-            except ValueError as error:
-                st.error(plain(str(error)), icon=":material/error:")
-            else:
-                st.toast("Decision recorded.", icon=":material/check_circle:")
-                st.rerun()
+def save_decision(sent: dict, run: TenderRun) -> None:
+    demo, message = load_settings().demo == "on", ""
+    try:
+        review.record(sent, run, st.session_state.run_id, decision_log(), demo)
+    except ValueError as error:
+        message = str(error)
+    number = (st.session_state.get("saved") or {}).get("number", 0) + 1
+    st.session_state.saved = {
+        "number": number,
+        "bidder": sent.get("bidder"),
+        "error": message,
+    }
 
 
 def top_bar(view: str) -> None:
@@ -658,17 +441,10 @@ def footer() -> None:
 def screen_slot(view: str):
     """A place on the page for this screen, with every other screen's place emptied.
 
-    Otherwise Streamlit leaves the old screen up while a slow page loads, and one
-    bidder's document could stand beside another bidder's findings. Neighbouring
-    bidders use different places for the same reason.
+    Otherwise Streamlit leaves the old screen up while a slow page loads.
     """
-    places = ["home", "own", "results", "bidder 0", "bidder 1"]
-    if view == "bidder":
-        ids = [a.bidder_id for a in in_order(st.session_state.run)]
-        bidder = st.session_state.bidder_id
-        view = f"bidder {ids.index(bidder) % 2 if bidder in ids else 0}"
     chosen = None
-    for place in places:
+    for place in ("home", "own", "review"):
         if place == view:
             chosen = st.container()
         else:
@@ -682,22 +458,21 @@ def main() -> None:
     )
     st.html(STYLE)
     view = st.session_state.get("view", "home")
-    if view in ("results", "bidder") and "run" not in st.session_state:
-        view = "home"
+    if view in ("results", "bidder"):
+        view = "review" if "run" in st.session_state else "home"
     top_bar(view)
     checks = len(st.session_state.get("own_checks", []))
-    start_at_top(f"{view} {st.session_state.get('bidder_id', '')} {checks}")
+    start_at_top(f"{st.session_state.get('view')} {checks}")
     with screen_slot(view):
         if view == "own":
             sample_data()
             own_screen(WORLD, OWN)
         elif view == "home":
             home_screen()
-        elif view == "results":
-            results_screen()
         else:
-            bidder_screen()
-    footer()
+            review_screen()
+    if st.session_state.get("view") != "bidder":  # the workbench fills the window
+        footer()
 
 
 def run_page() -> None:

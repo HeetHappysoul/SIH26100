@@ -29,6 +29,9 @@ STYLE = """
   .st-key-nav_on button { color: #0B4F6C; border-bottom-color: #0B4F6C; }
   .st-key-nav_on button p { font-weight: 600; }
 
+  /* The bar's line is wider than the window, so nothing may scroll sideways. */
+  [data-testid="stMain"] { overflow-x: hidden; }
+
   /* Text */
   :where([data-testid="stHtml"]) h1 { margin: 0; padding: 0; line-height: 1.2;
     overflow-wrap: anywhere; }
@@ -56,20 +59,18 @@ STYLE = """
   [class*="st-key-finding_"][class*="_on"] { border-color: #0B4F6C;
     box-shadow: inset 3px 0 0 #0B4F6C; }
 
-  /* The list of bidders */
-  .st-key-panel_table { padding: 0; gap: 0; overflow: hidden; }
-  .bl-head { display: grid; grid-template-columns: 3fr 5fr 2.3fr 1.7fr; gap: 1rem;
-    margin: 0; padding: .625rem 1.25rem; font-size: .9375rem; color: #465361;
-    border-bottom: 1px solid #D5DCE3; }
-  [class*="st-key-row_"] { position: relative; padding: .75rem 1.25rem; }
-  [class*="st-key-row_"]:not(.st-key-row_1) { border-top: 1px solid #E4E9EE; }
-  [class*="st-key-row_"]:hover { background: #F3F7F9; }
-  [class*="st-key-row_"] button { color: #0B4F6C; }
-  /* The whole row opens the bidder */
-  [class*="st-key-row_"] button::after { content: ""; position: absolute; inset: 0; }
-  [class*="st-key-row_"] [data-testid="stColumn"] * { position: static; }
-  [class*="st-key-row_"]:focus-within { outline: 2px solid #0B4F6C;
-    outline-offset: -2px; }
+  /* The officer's review draws itself (review.css) and uses the full width */
+  .block-container:has(.st-key-review) { max-width: none; padding: 0 0 3rem; }
+  .block-container:has(.st-key-review):not(:has(.st-key-download)) {
+    padding-bottom: 0; }
+  .block-container:has(.st-key-review) :is(.st-key-topbar, .st-key-topbar_demo) {
+    padding-left: 1.75rem; padding-right: 1.75rem; }
+  .block-container:has(.st-key-review) .st-key-topbar_demo { padding-right: 8rem; }
+  .block-container:has(.st-key-review) > div,
+  .st-key-review { gap: 0; }
+  .st-key-download { padding: 1rem 1.75rem 0; }
+  .block-container:has(.st-key-review) .st-key-footer { margin: 1rem 1.75rem 0;
+    width: auto; }
 
   /* The document beside the findings */
   [data-testid="stColumn"]:has(.st-key-panel_viewer) { position: sticky; top: 1rem;
@@ -92,9 +93,9 @@ STYLE = """
     .st-key-topbar_demo > :has(> .st-key-brand) { flex: 1 0 100%; width: 100%; }
     .st-key-topbar button, .st-key-topbar_demo button { min-height: 2.75rem; }
     .st-key-topbar_demo { padding-right: 0; }
+    .block-container:has(.st-key-review) :is(.st-key-topbar, .st-key-topbar_demo) {
+      padding-left: 1rem; padding-right: 1rem; }
     .st-key-topbar_marks { display: none; }
-    .bl-head { display: none; }
-    [class*="st-key-row_"] [data-testid="stHorizontalBlock"] { gap: .5rem; }
     [data-testid="stColumn"]:has(.st-key-panel_viewer) { position: static; }
     .st-key-viewer_page.st-key-viewer_page { max-height: 70vh; }
     :has(> .st-key-viewer_back) { display: flex; }

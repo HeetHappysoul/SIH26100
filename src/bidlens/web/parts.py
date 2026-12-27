@@ -10,6 +10,7 @@ import streamlit as st
 
 from bidlens.checks.parse import show_rupees
 from bidlens.page_image import MarkedPage, marked_page
+from bidlens.samples import scan_words
 from bidlens.schemas import Evidence, TenderRules
 from bidlens.web import words
 
@@ -50,7 +51,7 @@ Pages = dict[tuple[Path, int], list[str]]
 
 @st.cache_data(show_spinner=False, max_entries=60)
 def draw_page(path: Path, number: int, quotes: list[str]) -> MarkedPage:
-    return marked_page(path, number, quotes)
+    return marked_page(path, number, quotes, scan_words(path, number))
 
 
 def pick(number: int) -> None:
@@ -97,7 +98,7 @@ def show_viewer(pages: Pages, number: int) -> None:
             )
         place = places[0]
         if len(places) > 1:
-            names = [_page_name(p) for p in places]
+            names = [page_name(p) for p in places]
             shown = st.segmented_control(
                 "Document",
                 range(len(places)),
@@ -109,7 +110,7 @@ def show_viewer(pages: Pages, number: int) -> None:
             )
             place = places[shown or 0]
         else:
-            text(_page_name(place), "bl-name")
+            text(page_name(place), "bl-name")
         with st.spinner("Opening the page. A scan takes a few seconds."):
             page = draw_page(*place, pages[place])
         with st.container(key="viewer_page"):
@@ -127,7 +128,7 @@ def _short_hash(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()[:12]
 
 
-def _page_name(place: tuple[Path, int]) -> str:
+def page_name(place: tuple[Path, int]) -> str:
     path, number = place
     name = "Tender" if path.name == "tender.pdf" else path.stem
     return f"{name}, page {number}"
@@ -162,9 +163,8 @@ def _scroll(top: float, place: tuple[Path, int]) -> None:
     )
 
 
-def go(view: str, bidder_id: str = "") -> None:
+def go(view: str) -> None:
     st.session_state.view = view
-    st.session_state.bidder_id = bidder_id
     forget_pick()
 
 
@@ -183,9 +183,9 @@ RULE_FIELDS = (
 )
 
 
-def show_rules(rules: TenderRules) -> None:
+def rule_rows(rules: TenderRules) -> list[tuple[str, str]]:
     minimum = rules.min_avg_turnover_inr
-    rows = [
+    return [
         ("Quantity", str(rules.quantity or "Not stated")),
         (
             f"Minimum average turnover, {rules.turnover_years} years",
@@ -199,16 +199,14 @@ def show_rules(rules: TenderRules) -> None:
         ),
         ("Debarred bidders ruled out", _yes(rules.check_debarment)),
     ]
-    facts(rows)
 
 
-def show_rule_sources(rules: TenderRules) -> None:
-    evidence = [
+def rule_sources(rules: TenderRules) -> list[Evidence]:
+    return [
         Evidence(source="tender", page=source.page, quote=source.quote)
         for name in RULE_FIELDS
         if (source := rules.sources.get(name))
     ]
-    show_evidence(evidence)
 
 
 def _yes(value: bool) -> str:

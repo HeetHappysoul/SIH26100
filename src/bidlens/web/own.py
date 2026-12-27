@@ -38,9 +38,9 @@ from bidlens.web.parts import (
     forget_pick,
     pick,
     plain,
+    rule_rows,
+    rule_sources,
     show_evidence,
-    show_rule_sources,
-    show_rules,
     show_viewer,
     text,
 )
@@ -241,8 +241,8 @@ def show_list(
     with st.expander("What BidLens found in order"):
         show_passed(bid)
     with st.expander("Rules read from this tender"):
-        show_rules(bid.tender.reading.rules)
-        show_rule_sources(bid.tender.reading.rules)
+        facts(rule_rows(bid.tender.reading.rules))
+        show_evidence(rule_sources(bid.tender.reading.rules))
     text(LIMITS, "bl-muted")
     with st.container(horizontal=True):
         st.download_button(
