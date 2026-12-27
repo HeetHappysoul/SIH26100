@@ -8,11 +8,11 @@
 
 On India's Government e-Marketplace (GeM), each company bidding on a tender uploads a folder of certificates. An officer compares every document with every rule by hand. That is slow, and one missed detail can let a bad bidder through or remove an honest one.
 
-![A flag in BidLens with the exact line highlighted in the document](docs/images/proof.jpg)
+![A finding in BidLens, with the document beside it and the exact lines marked](docs/images/proof.jpg)
 
 ## Try it in two minutes
 
-In the [live demo](https://sih26100-hjclqmbsdcxkhnr3kgypz5.streamlit.app/), choose **Twelve tricky bidders** and select **Try with sample tender**. Open the bidder with "two figures for 2025-26", then select **See it in the document**.
+In the [live demo](https://sih26100-hjclqmbsdcxkhnr3kgypz5.streamlit.app/), choose **Twelve tricky bidders** and select **Try with sample tender**. Open the bidder with "two figures for 2025-26". Its certificate opens beside the finding, with both lines marked.
 
 To run it on your own computer, you need [uv](https://docs.astral.sh/uv/). No API key is needed.
 
