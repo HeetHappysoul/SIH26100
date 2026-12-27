@@ -8,11 +8,13 @@
 
 On India's Government e-Marketplace (GeM), each company bidding on a tender uploads a folder of certificates. An officer compares every document with every rule by hand. That is slow, and one missed detail can let a bad bidder through or remove an honest one.
 
-![A flag in BidLens with the exact line highlighted in the document](docs/images/proof.jpg)
+![Every bidder against every check, with the problems in red](docs/images/grid.jpg)
+
+![One bidder open: the document in the middle with the exact lines marked, the finding and the decision on the right](docs/images/proof.jpg)
 
 ## Try it in two minutes
 
-In the [live demo](https://sih26100-hjclqmbsdcxkhnr3kgypz5.streamlit.app/), choose **Twelve tricky bidders** and select **Try with sample tender**. Open the bidder with "two figures for 2025-26", then select **See it in the document**.
+In the [live demo](https://sih26100-hjclqmbsdcxkhnr3kgypz5.streamlit.app/), choose **Twelve tricky bidders** and select **Try with sample tender**. You see every bidder against every check. Open **Sulentu Electricals**: its certificate gives two figures for the same year, and both lines are marked. Then record a decision, and the next bidder opens.
 
 To run it on your own computer, you need [uv](https://docs.astral.sh/uv/). No API key is needed.
 
@@ -140,6 +142,7 @@ Python, Pydantic, LangGraph, Gemini, RapidOCR, Streamlit, SQLite, FastAPI (mock 
 |---|---|
 | Reading documents and checking quotes | [reading/extract.py](src/bidlens/reading/extract.py), [pdf_text.py](src/bidlens/pdf_text.py) |
 | Reading scans twice | [scans.py](src/bidlens/scans.py) |
+| The officer's screen, and what it accepts back | [review.js](src/bidlens/web/review.js), [review.py](src/bidlens/web/review.py) |
 | Every pass or flag, in plain code | [checks/engine.py](src/bidlens/checks/engine.py), sources in [docs/RULES.md](docs/RULES.md) |
 | The three-step name investigation | [agent/](src/bidlens/agent/) |
 | Synthetic bidders with an answer key | [synth/](src/bidlens/synth/) |

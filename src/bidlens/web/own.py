@@ -30,13 +30,18 @@ from bidlens.todo import (
 from bidlens.uploads import MAX_PAPERS, BadUpload, check_pdf, save_papers
 from bidlens.web import words
 from bidlens.web.parts import (
+    Pages,
+    chosen_finding,
     day,
     facts,
-    go,
+    finding_box,
+    forget_pick,
+    pick,
     plain,
+    rule_rows,
+    rule_sources,
     show_evidence,
-    show_pages,
-    show_rules,
+    show_viewer,
     text,
 )
 
@@ -45,12 +50,10 @@ RUN_IT = "https://github.com/HeetHappysoul/SIH26100#try-it-in-two-minutes"
 
 
 def own_screen(world: Path, own: Path) -> None:
-    st.button("BidLens home", icon=":material/arrow_back:", on_click=go, args=("home",))
     st.title("Check your own bid")
     checks: list[OwnBid] = st.session_state.get("own_checks", [])
     if checks:
-        show_list(checks, world, own)
-        check_again(checks, world, own)
+        show_result(checks, world, own)
     else:
         start(world, own)
 
@@ -58,10 +61,12 @@ def own_screen(world: Path, own: Path) -> None:
 def _keep(bid: OwnBid, source: str) -> None:
     st.session_state.own_checks = [*st.session_state.get("own_checks", []), bid]
     st.session_state.own_source = source
+    forget_pick()
 
 
 def _start_over() -> None:
     st.session_state.own_checks = []
+    forget_pick()
 
 
 # --- Before the first check ---
@@ -71,14 +76,21 @@ def start(world: Path, own: Path) -> None:
     text(
         "See what is missing or wrong in your papers before the buyer does.", "bl-lead"
     )
-    text(
-        "The sample is an invented company bidding for gate valves. Some of its papers "
-        "aren't ready."
-    )
-    if st.button("Check the sample bid", type="primary"):
-        open_sample(TRIES[0], world, own)
-    st.divider()
-    st.subheader("Check your own papers")
+    sample, papers = st.columns(2, gap="medium")
+    with sample, st.container(border=True, key="panel_own_sample"):
+        st.subheader("See how it works")
+        text(
+            "The sample is an invented company bidding for gate valves. Some of its "
+            "papers aren't ready."
+        )
+        if st.button("Check the sample bid", type="primary"):
+            open_sample(TRIES[0], world, own)
+    with papers, st.container(border=True, key="panel_own_papers"):
+        st.subheader("Check your own papers")
+        own_papers(world, own)
+
+
+def own_papers(world: Path, own: Path) -> None:
     if load_settings().uploads != "on":
         text(
             "This public demo takes no files. To check your own papers, run BidLens on "
@@ -187,7 +199,7 @@ def run_upload(
 # --- The list ---
 
 
-def show_list(checks: list[OwnBid], world: Path, own: Path) -> None:
+def show_result(checks: list[OwnBid], world: Path, own: Path) -> None:
     bid, steps = checks[-1], steps_for(checks[-1])
     rules = bid.tender.reading.rules
     st.header(summary(steps))
@@ -195,24 +207,42 @@ def show_list(checks: list[OwnBid], world: Path, own: Path) -> None:
         f'<p class="bl-line">{escape(rules.item)}. Bid {escape(rules.bid_number)}.</p>'
         f'<p class="bl-muted">{escape(_read_by(bid))}</p>'
     )
-    if len(checks) > 1:
-        show_progress(steps_for(checks[-2]), steps)
+    # The order they are listed in, so a step's number is its place on the page.
+    steps = [step for kind in HEADINGS for step in steps if step.kind == kind]
+    found = [pages_behind(step.evidence, world, own) for step in steps]
+    chosen = chosen_finding(found)
+    todo, side = st.columns([5, 6], gap="medium")
+    with todo:
+        if len(checks) > 1:
+            show_progress(steps_for(checks[-2]), steps)
+        show_list(bid, steps, found, chosen)
+    with todo if chosen is not None else side:
+        check_again(checks, world, own)
+    if chosen is not None:
+        with side:
+            show_viewer(found[chosen], chosen)
+
+
+def show_list(
+    bid: OwnBid, steps: list[Step], found: list[Pages], chosen: int | None
+) -> None:
     number = 0
     for kind, heading in HEADINGS.items():
-        chosen = [step for step in steps if step.kind == kind]
-        if not chosen:
+        listed = [step for step in steps if step.kind == kind]
+        if not listed:
             continue
-        st.subheader(f"{heading} ({len(chosen)})")
+        st.subheader(f"{heading} ({len(listed)})")
         if kind == Kind.FIX:
             text(FORGERY, "bl-muted")
-        for step in chosen:
-            show_step(step, number, world, own)
+        for step in listed:
+            show_step(step, number, found[number], chosen)
             number += 1
-    show_mentions(bid, world, own)
+    show_mentions(bid)
     with st.expander("What BidLens found in order"):
         show_passed(bid)
     with st.expander("Rules read from this tender"):
-        show_rules(rules)
+        facts(rule_rows(bid.tender.reading.rules))
+        show_evidence(rule_sources(bid.tender.reading.rules))
     text(LIMITS, "bl-muted")
     with st.container(horizontal=True):
         st.download_button(
@@ -235,7 +265,7 @@ def _read_by(bid: OwnBid) -> str:
 
 def show_progress(before: list[Step], now: list[Step]) -> None:
     progress = compare(before, now)
-    with st.container(border=True):
+    with st.container(border=True, key="panel_progress"):
         st.html("<strong>Since your last check</strong>")
         if not progress.gone and not progress.new:
             text("Nothing on the list has changed.")
@@ -245,33 +275,33 @@ def show_progress(before: list[Step], now: list[Step]) -> None:
             st.markdown(f":material/add_circle: New: {plain(title)}")
 
 
-def show_step(step: Step, number: int, world: Path, own: Path) -> None:
-    with st.container(border=True):
+def show_step(step: Step, number: int, pages: Pages, chosen: int | None) -> None:
+    with finding_box(number, chosen):
         st.html(
             f"<strong>{escape(step.title)}</strong>"
             f'<p class="bl-line">{escape(step.found)}</p>'
             f'<p class="bl-do">{escape(step.do)}</p>'
         )
         show_evidence(step.evidence)
-        pages = pages_behind(step.evidence, world, own)
         with st.container(horizontal=True):
             if step.link:
                 st.link_button(
                     "Open the portal", step.link, icon=":material/open_in_new:"
                 )
-            if pages and st.button(
-                "See it in the document",
-                key=f"own_page_{number}",
-                icon=":material/description:",
-            ):
-                show_pages(pages)
+            if pages:
+                st.button(
+                    "See it in the document",
+                    key=f"own_page_{number}",
+                    icon=":material/description:",
+                    on_click=pick,
+                    args=(number,),
+                )
 
 
-def pages_behind(
-    evidence: list[Evidence], world: Path, own: Path
-) -> dict[tuple[Path, int], list[str]]:
+def pages_behind(evidence: list[Evidence], world: Path, own: Path) -> Pages:
     """Uploads are deleted, so only the sample's pages can still be shown."""
-    source, pages = st.session_state.own_source, {}
+    source = st.session_state.own_source
+    pages: Pages = {}
     if source == "upload":
         return pages
     for item in evidence:
@@ -284,7 +314,7 @@ def pages_behind(
     return pages
 
 
-def show_mentions(bid: OwnBid, world: Path, own: Path) -> None:
+def show_mentions(bid: OwnBid) -> None:
     mentions = bid.tender.mentions
     if not mentions:
         return
@@ -312,20 +342,21 @@ def show_passed(bid: OwnBid) -> None:
 
 
 def check_again(checks: list[OwnBid], world: Path, own: Path) -> None:
-    st.divider()
     source = st.session_state.own_source
     if source == TRIES[0]:
-        st.subheader("Fixed something?")
-        text(
-            "In the sample, the company adds its PAN card and gets a new turnover "
-            "certificate from its accountant."
-        )
-        if st.button("Check the corrected papers", type="primary"):
-            open_sample(TRIES[1], world, own)
+        with st.container(border=True, key="panel_again"):
+            st.subheader("Fixed something?")
+            text(
+                "In the sample, the company adds its PAN card and gets a new turnover "
+                "certificate from its accountant."
+            )
+            if st.button("Check the corrected papers", type="primary"):
+                open_sample(TRIES[1], world, own)
     elif source == "upload" and load_settings().uploads == "on":
-        st.subheader("Fixed something?")
-        text(
-            "Add all your papers again, with the corrected ones. BidLens deleted the "
-            "earlier files, but it remembers the tender's rules."
-        )
-        upload_form(checks[-1].tender, world, own)
+        with st.container(border=True, key="panel_again"):
+            st.subheader("Fixed something?")
+            text(
+                "Add all your papers again, with the corrected ones. BidLens deleted "
+                "the earlier files, but it remembers the tender's rules."
+            )
+            upload_form(checks[-1].tender, world, own)

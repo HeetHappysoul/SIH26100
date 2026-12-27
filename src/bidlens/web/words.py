@@ -69,15 +69,19 @@ def split_checks(checks: list[CheckResult]) -> dict[str, list[CheckResult]]:
     return groups
 
 
+def main_check(audit: AuditRecord) -> CheckResult | None:
+    """The check that matters most, or None when every check passed."""
+    groups = split_checks(audit.report.checks)
+    listed = [*groups["problems"], *groups["unclear"], *groups["notes"]]
+    return listed[0] if listed else None
+
+
 def headline(audit: AuditRecord) -> str:
     """One line on why the bidder has its colour."""
     if audit.reading.error:
         return audit.reading.error
-    groups = split_checks(audit.report.checks)
-    for name in ("problems", "unclear", "notes"):
-        if groups[name]:
-            return groups[name][0].message
-    return "Every check passed."
+    check = main_check(audit)
+    return check.message if check else "Every check passed."
 
 
 def flag_count(audit: AuditRecord) -> int:

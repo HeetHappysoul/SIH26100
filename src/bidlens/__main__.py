@@ -119,11 +119,16 @@ def save_samples(args: argparse.Namespace) -> None:
         SampleData,
         run_own_sample,
         run_sample,
+        save_scan_words,
     )
     from bidlens.settings import load_settings
 
     keep_scans()
     data = SampleData.prepare()
+    if args.only in ("all", "scans"):  # needs no key
+        print(f"Saved where the words are on {save_scan_words()} scanned pages")
+    if args.only == "scans":
+        return
     settings = load_settings().model_copy(update={"ai": "gemini"})
     provider = get_provider(settings, WORLD)
     SAVED.mkdir(exist_ok=True)
@@ -288,7 +293,9 @@ def main() -> None:
     traps.set_defaults(run=hard)
 
     keep = commands.add_parser("save-samples", help="save real runs for the web page")
-    keep.add_argument("--only", choices=["all", "tenders", "own"], default="all")
+    keep.add_argument(
+        "--only", choices=["all", "tenders", "own", "scans"], default="all"
+    )
     keep.set_defaults(run=save_samples)
 
     search = commands.add_parser("retrieval", help="score keyword search, no AI")

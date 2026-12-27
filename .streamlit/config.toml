@@ -13,12 +13,14 @@ base = "light"
 font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
 baseFontSize = 16
 primaryColor = "#0B4F6C"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F1F4F7"
+backgroundColor = "#F4F6F8"
+secondaryBackgroundColor = "#FFFFFF"
 textColor = "#17212B"
 linkColor = "#0B4F6C"
 borderColor = "#CBD3DB"
-baseRadius = "4px"
+baseRadius = "6px"
+showWidgetBorder = true
+headingFontSizes = ["1.875rem", "1.5rem", "1.1875rem"]
 redTextColor = "#9B1C1C"
 redBackgroundColor = "#FBE9E9"
 orangeTextColor = "#7A4B00"
