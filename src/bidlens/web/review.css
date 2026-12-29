@@ -149,6 +149,8 @@ aside h2 { margin-bottom: 8px !important; }
 .choices button:hover { background: #EFF5F8; }
 .choices button[aria-checked=true] { background: var(--blue); border-color: var(--blue); color: #FFF; font-weight: 600; }
 .decision label { display: grid; gap: 4px; font-size: 14px; color: var(--mute); }
+/* The demo's host puts its own badges over the bottom right corner. */
+.demo .decision { padding-bottom: 60px; }
 .decision :is(textarea, input) { font: inherit; font-size: 16px; color: var(--ink); width: 100%;
   border: 1px solid #8E9BA7; border-radius: 6px; padding: 8px 10px; resize: vertical; background: #FFF; }
 .decision input { min-height: 44px; }
@@ -181,5 +183,5 @@ aside h2 { margin-bottom: 8px !important; }
   .paper.zoomed img { width: 900px; }
   .side { border: 0; }
   .findings, .decision { overflow: visible; max-height: none; }
-  .decision { padding-bottom: 90px; }
+  .review .decision { padding-bottom: 90px; }
 }

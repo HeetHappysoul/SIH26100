@@ -111,7 +111,7 @@ function render(state) {
   const caret = focused && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;
   const scrolled = [...root.querySelectorAll("[data-scroll]")].map((n) => [n.dataset.scroll, n.scrollTop, n.scrollLeft]);
 
-  root.className = `review ${state.screen}`;
+  root.className = `review ${state.screen}${state.data.demo ? " demo" : ""}`;
   root.replaceChildren(...(state.screen === "grid" ? grid(state) : bench(state)));
   root.append(h("p", { class: "toast", role: "status", hidden: !state.message }, state.message));
 
