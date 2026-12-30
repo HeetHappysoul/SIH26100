@@ -49,9 +49,10 @@ flowchart LR
 
 - The AI only copies values, each with its page and an exact quote. It never sees the question "is this bidder OK?"
 - Scans are read with offline OCR, twice, at two sizes. A number that the two readings don't agree on is never used: the officer reads it.
+- Code also compares the text stored in a PDF with what the page shows. If a small picture hides an amount, the officer sees both values and the result is never green.
 - Code checks that the quote is really printed there and holds the whole value. If not, the value is dropped.
 - A gap is never green. Anything missing or contradictory becomes "needs a closer look".
-- BidLens never approves or rejects a bidder. The officer records a decision and a reason in a log that can't be edited.
+- BidLens never approves or rejects a bidder. The officer records a decision and a reason in a log where later changes show. Each row carries a hash of the row before it, so a changed or removed row breaks the chain.
 
 ## New: check your own bid
 
@@ -111,7 +112,7 @@ One bidder costs 1 or 2 AI calls and about 3,000 tokens. Every run is saved in [
 
 ## What went wrong, and what I changed
 
-The practice bidders were too tidy: plain regular expressions got all 20 right. So I wrote nine traps (now twelve) and ran them on a real model (`gemini-3.5-flash-lite`). It got 5 of 9 right, and one failure was dangerous.
+The practice bidders were too tidy: plain regular expressions got all 20 right. So I wrote nine traps (now fourteen) and ran them on a real model (`gemini-3.5-flash-lite`). It got 5 of 9 right, and one failure was dangerous.
 
 | Trap | What happened | Fix |
 |---|---|---|
@@ -124,6 +125,15 @@ Reading the code with the same suspicion found three more: `84,00,000` was accep
 
 The blind run then found one real AI mistake: it quoted the clause that exempts startups, and still answered "not exempt". Code can't prove what a yes/no clause means. So if a later clause changed an exemption, and it decides the result, the officer reads it.
 
+On 30 December 2026 I fixed another dangerous one. A PDF can store one amount and show another, for example under a small white picture. BidLens read the hidden amount, and the bidder went green. Now each stored line is also read as a picture, and a different value goes to the officer. These scores are **not blind**, because I wrote the traps and the fix together:
+
+| All fourteen traps, `gemini-3.5-flash-lite` | Before | After |
+|---|---|---|
+| Right | 12/14 | 14/14 |
+| Wrongly green | 2 | 0 |
+
+The new check flagged none of the 50 practice bidders. It adds about 0.3 seconds for each typed page of a certificate and 1.2 for a page of a tender.
+
 The lesson: a fake AI in tests proves the parts fit together. It can't show how a real model gets fooled.
 
 ## Limits
@@ -131,7 +141,9 @@ The lesson: a fake AI in tests proves the parts fit together. It can't show how 
 - **All data is invented:** companies, documents and portals. Real certificates are messier, so expect lower scores on them.
 - **A forged document that agrees with itself** is caught only if a portal record contradicts it. The portals here are mock ones.
 - **Scans:** printed text only, not handwriting. A page that is too poor becomes "needs a closer look". The scans I tested are made by code, not by a real scanner.
+- **Visible text:** one changed letter in a name can still get through, because OCR makes the same kind of slip. So can a picture that only says something in words, such as "cancelled". A page with a letterhead or stamp takes longer to read, and real ones may cause false alarms that my synthetic ones don't.
 - **Yes/no tender rules,** such as "MSEs are exempt", are read by the AI. Code checks that the quote exists, not that it means yes. The page shows each quote so the officer can.
+- **The decision log can still be rebuilt** by someone who has the database file: they can change a row and make every hash again. The exported audit file holds the latest hash, so `check-log --audit` finds this, but only if that file was kept somewhere else.
 - There is no login, so this is for local use and demos. [How the public demo is kept safe](docs/HOSTING.md).
 
 ## Under the hood
@@ -142,6 +154,7 @@ Python, Pydantic, LangGraph, Gemini, RapidOCR, Streamlit, SQLite, FastAPI (mock 
 |---|---|
 | Reading documents and checking quotes | [reading/extract.py](src/bidlens/reading/extract.py), [pdf_text.py](src/bidlens/pdf_text.py) |
 | Reading scans twice | [scans.py](src/bidlens/scans.py) |
+| Comparing stored text with the visible page | [visible.py](src/bidlens/visible.py) |
 | The officer's screen, and what it accepts back | [review.js](src/bidlens/web/review.js), [review.py](src/bidlens/web/review.py) |
 | Every pass or flag, in plain code | [checks/engine.py](src/bidlens/checks/engine.py), sources in [docs/RULES.md](docs/RULES.md) |
 | The three-step name investigation | [agent/](src/bidlens/agent/) |
@@ -155,7 +168,9 @@ uv run python -m pytest                          # all tests, no key needed
 uv run python -m bidlens build-world             # make the 50 synthetic bidders
 uv run python -m bidlens evaluate --source regex # score the baseline
 uv run python -m bidlens build-world --blind 3   # make the 30 bidders of blind test 3
-uv run python -m bidlens hard                    # the twelve traps, regex baseline
+uv run python -m bidlens check-log               # has the decision log been changed?
+uv run python -m bidlens honest                  # false alarms and time of the visible-text check
+uv run python -m bidlens hard                    # the fourteen traps, regex baseline
 ```
 
 To use real Gemini, copy `.env.example` to `.env`, paste your key after `GEMINI_API_KEY=`, and run `uv run python -m bidlens check-key`. Then add `--source gemini` to the commands above. Google may use free-tier content to improve its products, so send synthetic data only.
