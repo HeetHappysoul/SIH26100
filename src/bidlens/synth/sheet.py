@@ -11,7 +11,7 @@ from fpdf import FPDF
 from bidlens.pdf_text import MARK
 from bidlens.schemas import Extracted
 
-_FIXED_TIME = datetime(2026, 12, 1, tzinfo=UTC)  # same input, same bytes
+FIXED_TIME = datetime(2026, 12, 1, tzinfo=UTC)  # same input, same bytes
 
 
 class Sheet(FPDF):
@@ -27,7 +27,7 @@ class Sheet(FPDF):
         self.body_size = body_size
         self.font_name = rng.choice(["Helvetica", "Times"])
         self.found: dict[str, Extracted] = {}
-        self.set_creation_date(_FIXED_TIME)
+        self.set_creation_date(FIXED_TIME)
         self.set_margins(18, 16)
         self.set_auto_page_break(True, 18)
         self.add_page()
