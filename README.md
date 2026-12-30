@@ -177,6 +177,6 @@ To use real Gemini, copy `.env.example` to `.env`, paste your key after `GEMINI_
 
 ## About this project
 
-The topic comes from problem statement SIH26100 (Smart India Hackathon 2026, problem owner: Chennai Petroleum Corporation Limited). This is a personal project, not a hackathon entry. I direct the work and make the decisions.
+The topic comes from problem statement SIH26100 (Smart India Hackathon 2026, problem owner: Chennai Petroleum Corporation Limited). This is a personal project, not a hackathon entry. I directed it: I chose the problem, set the rules and made the decisions. An AI coding tool wrote the code.
 
 [MIT licence](LICENSE)
