@@ -15,6 +15,7 @@ CHECKS = {
     "tender.rules": "Reading the tender",
     "documents.required": "Required documents",
     "documents.scan": "Unclear scan",
+    "documents.visible": "Visible text",
     "gstin.format": "GSTIN format",
     "pan.format": "PAN format",
     "udyam.format": "Udyam number format",

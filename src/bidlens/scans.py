@@ -91,10 +91,14 @@ def read_scan(path: Path, number: int) -> str:
 
 
 def _cache_file(path: Path, number: int) -> Path | None:
+    return cache_file(path, f"{number}-v{_VERSION}")
+
+
+def cache_file(path: Path, what: str) -> Path | None:
     if CACHE is None:
         return None
     key = hashlib.sha256(path.read_bytes()).hexdigest()
-    return CACHE / f"{key}-{number}-v{_VERSION}.json"
+    return CACHE / f"{key}-{what}.json"
 
 
 def rows(path: Path, number: int, size: int = SIZES[0]) -> list[Line]:
@@ -118,7 +122,9 @@ def _engine():
     from rapidocr import RapidOCR  # slow to load, and only scans need it
 
     logging.getLogger("RapidOCR").setLevel(logging.ERROR)
-    return RapidOCR(params={"Global.log_level": "error"})
+    # Four threads are as fast as all of them, and leave room for other visitors.
+    threads = {"EngineConfig.onnxruntime.intra_op_num_threads": 4}
+    return RapidOCR(params={"Global.log_level": "error", **threads})
 
 
 def _recognise(picture: Image.Image) -> list[tuple[str, list[tuple[float, float]]]]:
@@ -133,6 +139,17 @@ def _recognise(picture: Image.Image) -> list[tuple[str, list[tuple[float, float]
         for text, box in zip(found.txts, found.boxes, strict=True)
         if text.strip()
     ]
+
+
+def read_line(picture: Image.Image) -> str:
+    """One printed line. Quick, because its place is already known."""
+    import numpy as np
+
+    if 0 in picture.size:
+        return ""
+    with _OCR:
+        found = _engine().recognize_txt([np.asarray(picture)[:, :, ::-1]])
+    return found.txts[0].strip()
 
 
 def _into_rows(found, width: int, height: int) -> list[Line]:

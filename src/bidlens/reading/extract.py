@@ -25,6 +25,7 @@ from bidlens.schemas import (
     Strict,
     YearAmount,
 )
+from bidlens.visible import Difference, differences
 
 from .answers import (
     CLASSES,
@@ -108,6 +109,7 @@ class FolderReading(Strict):
     unreadable_files: list[str] = Field(default_factory=list)
     scanned_files: list[str] = Field(default_factory=list)
     unclear_files: list[str] = Field(default_factory=list)
+    differences: list[Difference] = Field(default_factory=list)
     looked_again_for: list[str] = Field(default_factory=list)
     rejected: list[Rejected] = Field(default_factory=list)
     quotes_checked: int = 0
@@ -198,10 +200,12 @@ def read_with_ai(folder: Path, provider: AIProvider) -> FolderReading:
 def finish(
     reading: FolderReading, folder: Path, files: Files, unreadable: list[str]
 ) -> None:
-    """Note which files were scans, and which could not be read in full."""
+    """Note which files were scans, which could not be read in full, and where a page
+    shows something else than the text it stores."""
     known = reading.unreadable_files
     reading.unreadable_files = known + [n for n in unreadable if n not in known]
     reading.scanned_files = [n for n in files if scanned_pages(folder / n)]
+    reading.differences = [d for n in files for d in differences(folder / n)]
 
 
 def _missing(reading: FolderReading, files: Files) -> list[dict]:

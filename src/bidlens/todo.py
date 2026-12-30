@@ -52,6 +52,10 @@ _WRONG_ID = (
 )
 # check_id -> (title, advice). {doc} is the paper that differs from the others.
 _ADVICE = {
+    "documents.visible": (
+        "What your {doc} shows isn't what the file stores",
+        "Don't edit this file. Replace it with the original from whoever issued it.",
+    ),
     "gstin.format": (
         "The GSTIN on your {doc} looks wrong",
         "Download the certificate again from the GST portal and use that copy.",
