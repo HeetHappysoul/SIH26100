@@ -374,7 +374,7 @@ def review_screen() -> None:
         with st.container(key="download"):
             st.download_button(
                 "Download the audit record (JSON)",
-                audit_file(run, run_id, decided),
+                audit_file(run, run_id, decision_log()),
                 f"bidlens-{run.tender.rules.bid_number.replace('/', '-')}.json",
                 "application/json",
                 icon=":material/download:",

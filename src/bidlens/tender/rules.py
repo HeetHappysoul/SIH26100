@@ -11,6 +11,7 @@ from bidlens.checks.parse import parse_amount
 from bidlens.pdf_text import UnreadablePDF, quote_on_page, read_pages, squash, states
 from bidlens.scans import UNCLEAR, read_scan, scanned_pages
 from bidlens.schemas import DocType, RuleSource, Strict, TenderRules
+from bidlens.visible import differences
 
 from .clauses import split_clauses
 from .retrieval import find_clauses
@@ -133,7 +134,8 @@ def load_tender(path: Path) -> tuple[list[str], list[str]]:
         pages[number - 1] = read_scan(path, number)
     if not any(page.strip() for page in pages):
         raise AIError(f"{path.name} has no text that can be read.")
-    return pages, _scan_gaps(pages, scans)
+    hidden = [f"Read the tender yourself. {d.in_words()}" for d in differences(path)]
+    return pages, _scan_gaps(pages, scans) + hidden
 
 
 _ABOUT_BIDDERS = re.compile(

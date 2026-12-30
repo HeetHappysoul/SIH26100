@@ -24,6 +24,7 @@ from bidlens.schemas import (
     TurnoverCertificate,
     UdyamCertificate,
 )
+from bidlens.visible import Difference
 
 from .parse import (
     NameMatch,
@@ -39,6 +40,9 @@ MSE_TYPES = ("MICRO", "SMALL")
 YEARS_OF_GRACE = 3  # S.O. 4926(E), 18 October 2022
 
 
+_MOST_SHOWN = 5  # differences quoted for one file
+
+
 @dataclass
 class Case:
     """Everything the checks may look at for one bidder."""
@@ -51,6 +55,7 @@ class Case:
     unreadable_files: list[str] = field(default_factory=list)
     scanned_files: list[str] = field(default_factory=list)
     unclear_files: list[str] = field(default_factory=list)
+    differences: list[Difference] = field(default_factory=list)
 
     @property
     def gst(self) -> list[GSTCertificate]:
@@ -223,6 +228,29 @@ def check_scans(case: Case) -> Iterator[CheckResult]:
         yield _unable(
             "documents.scan", f"A number in the scan {name} is unclear. Please read it."
         )
+
+
+def check_visible_text(case: Case) -> Iterator[CheckResult]:
+    """Never green: the officer and BidLens may be looking at different values. A few
+    other words only matter where BidLens uses them, as in a company name."""
+    used: dict[str, list[str]] = {}
+    for doc in case.folder.documents:
+        values = [value for _, value in doc if isinstance(value, Extracted)]
+        used.setdefault(doc.source_file, []).extend(v.value for v in values if v.value)
+    important = [
+        d
+        for d in case.differences
+        if not d.few_words or any(map(d.touches, used.get(d.file, [])))
+    ]
+    for name in dict.fromkeys(d.file for d in important):
+        found = [d for d in important if d.file == name]
+        more = f" {len(found) - 1} more like this." if len(found) > 1 else ""
+        evidence = [
+            Evidence(source=name, page=d.page, quote=d.stored or d.shown)
+            for d in found[:_MOST_SHOWN]
+        ]
+        message = found[0].in_words() + more
+        yield _flag("documents.visible", Severity.AMBER, message, *evidence)
 
 
 def _gstin_format(cert: GSTCertificate) -> CheckResult:
@@ -679,6 +707,7 @@ CHECKS = (
     check_tender_rules,
     check_required_documents,
     check_scans,
+    check_visible_text,
     check_id_formats,
     check_pans_agree,
     check_names_agree,

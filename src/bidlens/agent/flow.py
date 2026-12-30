@@ -89,6 +89,7 @@ class Flow:
             unreadable_files=reading.unreadable_files,
             scanned_files=reading.scanned_files,
             unclear_files=reading.unclear_files,
+            differences=reading.differences,
         )
         checks = run_checks(case)
         unclear = None

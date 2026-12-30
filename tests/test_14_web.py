@@ -3,6 +3,7 @@ import json
 import sqlite3
 import tempfile
 import zipfile
+from contextlib import closing
 from datetime import date
 from pathlib import Path
 
@@ -60,6 +61,81 @@ def test_the_database_itself_refuses_changes(tmp_path, tender_run, sql):
     db.close()
 
 
+@pytest.fixture
+def full_log(tmp_path, tender_run):
+    log = DecisionLog(tmp_path / "log.db")
+    for reason in ("The first reason.", "The second reason.", "The third reason."):
+        log.record("run", tender_run.bidders[0], Choice.CLARIFY, reason)
+    return log
+
+
+def tamper(tmp_path, *commands):
+    """What somebody with the file can do: switch the trigger off, then on again."""
+    with closing(sqlite3.connect(tmp_path / "log.db")) as db, db:
+        triggers = db.execute(
+            "SELECT name, sql FROM sqlite_master WHERE type='trigger'"
+        )
+        for name, sql in triggers.fetchall():
+            db.execute(f"DROP TRIGGER {name}")
+            commands += (sql,)
+        for command in commands:
+            db.execute(command)
+
+
+def test_an_untouched_log_has_no_problems(full_log):
+    assert full_log.problems() == full_log.problems(full_log.latest_hash()) == []
+
+
+@pytest.mark.parametrize(
+    ("command", "row"),
+    [
+        ("UPDATE decisions SET choice='Meets the requirements' WHERE id=2", 2),
+        ("UPDATE decisions SET created='2020-01-01' WHERE id=3", 3),
+        ("DELETE FROM decisions WHERE id=1", 2),
+        ("DELETE FROM decisions WHERE id=2", 3),
+    ],
+)
+def test_a_changed_or_removed_row_is_found(tmp_path, full_log, command, row):
+    tamper(tmp_path, command)
+    assert full_log.problems() == [
+        f"Row {row} was changed, or a row before it was removed."
+    ]
+
+
+def test_the_exported_hash_shows_a_missing_last_row(tmp_path, full_log):
+    exported = full_log.latest_hash()
+    tamper(tmp_path, "DELETE FROM decisions WHERE id=3")
+    assert full_log.problems() == []  # the file alone can't tell
+    assert "isn't in this log" in full_log.problems(exported)[0]
+
+
+def test_the_exported_hash_shows_a_rebuilt_log(tmp_path, tender_run, full_log):
+    saved = json.loads(audit_file(tender_run, "run", full_log))["decision_log"]
+    assert saved == {"latest_hash": full_log.latest_hash(), "problems": []}
+    tamper(
+        tmp_path,
+        "UPDATE decisions SET reason='A nicer reason.' WHERE id=1",
+        "ALTER TABLE decisions DROP COLUMN row_hash",
+    )
+    rebuilt = DecisionLog(tmp_path / "log.db")  # hashes every row again
+    assert rebuilt.problems() == []
+    assert "isn't in this log" in rebuilt.problems(saved["latest_hash"])[0]
+
+
+def test_an_older_log_keeps_its_rows_and_gets_hashes(tmp_path, tender_run, full_log):
+    before = full_log.of_run("run")
+    tamper(tmp_path, "ALTER TABLE decisions DROP COLUMN row_hash")
+    log = DecisionLog(tmp_path / "log.db")
+    assert log.of_run("run") == before
+    log.record("run", tender_run.bidders[0], Choice.MEETS, REASON)
+    assert log.problems() == []
+    with (
+        closing(sqlite3.connect(tmp_path / "log.db")) as db,
+        pytest.raises(sqlite3.IntegrityError),
+    ):
+        db.execute("UPDATE decisions SET id=9")
+
+
 @pytest.mark.parametrize(
     ("choice", "reason"), [(None, REASON), (Choice.MEETS, "  ok  "), (Choice.MEETS, "")]
 )
@@ -73,7 +149,7 @@ def test_a_decision_needs_a_choice_and_a_reason(tmp_path, tender_run, choice, re
 def test_the_audit_file_holds_findings_evidence_and_decisions(tmp_path, tender_run):
     log, audit = DecisionLog(tmp_path / "log.db"), tender_run.bidders[0]
     log.record("run", audit, Choice.CLARIFY, REASON)
-    saved = json.loads(audit_file(tender_run, "run", log.of_run("run")))
+    saved = json.loads(audit_file(tender_run, "run", log))
     assert saved["ai_model"] == "fixed-answers"
     assert len(saved["bidders"]) == 10
     first = saved["bidders"][0]

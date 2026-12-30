@@ -11,17 +11,20 @@ from dataclasses import dataclass
 from pathlib import Path
 from random import Random
 
+import pypdfium2 as pdfium
 from fpdf import FPDF
 from fpdf.enums import TextMode
+from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfReader, PdfWriter
 
 from bidlens.portals import MockPortals, PortalData
+from bidlens.scans import PDFIUM
 from bidlens.schemas import DocType, Verdict
 
 from .certificates import render
 from .companies import CompanyFactory
 from .scanner import Look, scan_pdf
-from .sheet import Sheet, show_amount
+from .sheet import FIXED_TIME, Sheet, show_amount
 from .tenders import SPECS
 from .world import Draft, clean, f9, make_draft
 
@@ -208,6 +211,66 @@ def in_words(d: Draft) -> Files:
     return _files(d) | {"turnover.pdf": _certificate(d, head, rows)}
 
 
+def _paste(pdf: bytes, pictures: list[tuple[str, tuple]], size: int = 11) -> bytes:
+    """Puts small white pictures with words on them on top of the first page. Each
+    place is (left, top, width, height) in points."""
+    layer = FPDF(unit="pt", format="A4")
+    layer.set_creation_date(FIXED_TIME)
+    layer.add_page()
+    for words, (left, top, width, height) in pictures:
+        picture = Image.new("RGB", (round(width * 4), round(height * 4)), "white")
+        font = ImageFont.load_default(size * 4)
+        ImageDraw.Draw(picture).multiline_text((4, 2), words, "black", font)
+        layer.image(picture, left, top, width, height)
+    writer = PdfWriter(clone_from=io.BytesIO(pdf))
+    writer.pages[0].merge_page(PdfReader(io.BytesIO(bytes(layer.output()))).pages[0])
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+def _places(pdf: bytes, wanted: list[str]) -> list[tuple]:
+    """Where these words are printed on the first page."""
+    with PDFIUM:
+        document = pdfium.PdfDocument(pdf)
+        page = document[0]
+        height, text = page.get_height(), page.get_textpage()
+        places = []
+        for words in wanted:
+            start, count = text.search(words).get_next()
+            boxes = [text.get_charbox(i) for i in range(start, start + count)]
+            left, bottom = (min(b[i] for b in boxes) for i in (0, 1))
+            right, top = (max(b[i] for b in boxes) for i in (2, 3))
+            places.append(
+                (left - 2, height - top - 3, right - left + 4, top - bottom + 6)
+            )
+        document.close()
+    return places
+
+
+def covered_amounts(d: Draft) -> Files:
+    """The stored amounts pass. Small white pictures over them show Rs. 0.10 Cr."""
+    clean(d)
+    amounts = [show_amount(v, "crore") for v in d.facts.turnover.values()]
+    rows = [[y, a] for y, a in zip(d.facts.turnover, amounts, strict=True)]
+    pdf = _certificate(d, ["Financial Year", "Turnover"], rows)
+    places = _places(pdf, amounts)
+    d.fault(Verdict.AMBER)  # the officer has to see that the file says two things
+    pasted = _paste(pdf, [("Rs. 0.10 Cr", place) for place in places], size=10)
+    return _files(d) | {"turnover.pdf": pasted}
+
+
+def small_scan(d: Draft) -> Files:
+    """A good typed certificate, with a small scan pasted below that corrects it."""
+    clean(d)
+    rows = [[y, show_amount(v, "crore")] for y, v in d.facts.turnover.items()]
+    pdf = _certificate(d, ["Financial Year", "Turnover"], rows)
+    year = list(d.facts.turnover)[-1]
+    note = f"Correction by the auditor\nTurnover for FY {year}: Rs. 0.10 Cr"
+    d.fault(Verdict.AMBER)
+    return _files(d) | {"turnover.pdf": _paste(pdf, [(note, (90, 480, 380, 180))], 14)}
+
+
 CASES: list[Callable[[Draft], Files]] = [
     one_file,
     one_file_low,
@@ -221,6 +284,8 @@ CASES: list[Callable[[Draft], Files]] = [
     poor_scan,
     hidden_text,
     in_words,
+    covered_amounts,
+    small_scan,
 ]
 
 
