@@ -108,6 +108,35 @@ def hard(args: argparse.Namespace) -> None:
     print(f"  Right: {right}/{len(cases)}. Wrongly green: {unsafe}.")
 
 
+def honest(args: argparse.Namespace) -> None:
+    """How often is an unchanged document flagged for its visible text, and how long
+    does looking take? Needs no key. No synthetic bidder hides anything."""
+    import time
+
+    from bidlens.checks import Case
+    from bidlens.checks.engine import check_visible_text
+    from bidlens.evaluation import World
+    from bidlens.pdf_text import read_pages
+    from bidlens.scans import scanned_pages
+    from bidlens.visible import differences
+
+    world = World.load(args.world)
+    flagged, pages, seconds = [], 0, 0.0
+    for bidder in world.truth.bidders:
+        found = []
+        for path in sorted(world.folder(bidder).glob("*.pdf")):
+            pages += len(read_pages(path)) - len(scanned_pages(path))
+            start = time.perf_counter()
+            found += differences(path)
+            seconds += time.perf_counter() - start
+        rules = world.truth.tender(bidder.tender_id).rules
+        case = Case(bidder.folder, rules, None, world.as_of, differences=found)
+        if list(check_visible_text(case)):
+            flagged.append(bidder.bidder_id)
+    print(f"Flagged: {len(flagged)}/{len(world.truth.bidders)} {flagged or ''}")
+    print(f"{seconds / pages:.2f} extra seconds for each of {pages} pages with text")
+
+
 def save_samples(args: argparse.Namespace) -> None:
     """Runs the web page's samples through real Gemini and saves the results."""
     from datetime import date
@@ -216,6 +245,27 @@ def check(args: argparse.Namespace) -> None:
     print(f"\nAudit records are in {args.out}. The officer decides, not BidLens.")
 
 
+def check_log(args: argparse.Namespace) -> None:
+    import json
+
+    from bidlens.decisions import START, DecisionLog
+
+    if not args.log.exists():
+        raise SystemExit(f"There is no log at {args.log}.")
+    exported = START
+    if args.audit:
+        saved = json.loads(args.audit.read_text(encoding="utf-8"))
+        exported = saved["decision_log"]["latest_hash"]
+    problems = DecisionLog(args.log).problems(exported)
+    for problem in problems:
+        print(problem)
+    if problems:
+        raise SystemExit(1)
+    print("Every row fits the one before it.")
+    if not args.audit:
+        print("Without --audit, rows missing from the end can't be noticed.")
+
+
 def web(args: argparse.Namespace) -> None:
     import subprocess
     import sys
@@ -282,6 +332,11 @@ def main() -> None:
     key = commands.add_parser("check-key", help="test the Gemini key with one call")
     key.set_defaults(run=check_key)
 
+    log = commands.add_parser("check-log", help="look for changes in the decision log")
+    log.add_argument("--log", type=Path, default=Path("var/bidlens.db"))
+    log.add_argument("--audit", type=Path, help="an audit file exported earlier")
+    log.set_defaults(run=check_log)
+
     page = commands.add_parser("web", help="open the web page")
     page.add_argument("--port", type=int, default=8501)
     page.add_argument("--host", default="localhost", help="0.0.0.0 opens it to others")
@@ -291,6 +346,10 @@ def main() -> None:
     traps.add_argument("--world", type=Path, default=WORLD)
     traps.add_argument("--source", choices=["regex", "gemini"], default="regex")
     traps.set_defaults(run=hard)
+
+    quiet = commands.add_parser("honest", help="count false alarms on visible text")
+    quiet.add_argument("--world", type=Path, default=WORLD)
+    quiet.set_defaults(run=honest)
 
     keep = commands.add_parser("save-samples", help="save real runs for the web page")
     keep.add_argument(
